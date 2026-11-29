@@ -1,6 +1,6 @@
 import { SvelteMap } from 'svelte/reactivity';
 
-import { dedupeById } from '../filters';
+import { dedupeById } from '../transformations';
 
 import type { EntityType, LoadType, PagedDocument, PagedRelease } from '../types';
 

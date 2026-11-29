@@ -1,134 +1,54 @@
 import { graph } from '../../../graph/graph';
 import { collectDescendants } from '../../../graph/operations/crawl';
-import { loadEntityDocument, runPatchLoadAction } from '../load-runner';
+import { runPatchLoadAction } from '../load-runner';
 import { plugin as source } from '../../../plugins/discogs';
 import { profileState } from '../../../sources/discogs/stores/profile-state.svelte';
 
-import type { EntityInformation, EntityType, LoadType, RelatedEntityType, NavigationPayload } from '../../../plugins/discogs';
+import type { EntityType, LoadType, RelatedEntityType, NavigationPayload } from '../../../plugins/discogs';
 
 class SelectedNodeState {
 	id = $derived(graph.presentation.selectedId);
-
-	attributes = $derived.by(() => {
-		if (!this.id) return undefined;
-
-		return graph.data.nodes.get(this.id);
-	});
-
-	document = $derived.by(() => {
-		if (!this.id) return undefined;
-
-		void source.stores.documentStore.documents;
-
-		return source.stores.documentStore.get(this.id);
-	});
-
-	isBlocked = $derived(
-		this.attributes
-		? source.fetch.isBlocked(this.attributes.type as EntityType, this.attributes.externalId)
-		: false
-	);
-
-	entityDocumentStatus = $derived.by(() => {
-		if (!this.id) return undefined;
-
-		return source.stores.fetchStatus.get(this.id) ?? 'idle';
-	});
-
+	attributes = $derived(this.id ? graph.data.nodes.get(this.id) : undefined);
+	document = $derived(this.id ? source.stores.documentStore.get(this.id) : undefined);
+	isBlocked = $derived(this.attributes? source.fetch.isBlocked(this.attributes.type as EntityType, this.attributes.externalId): false);
+	entityDocumentStatus = $derived(this.id ? source.stores.fetchStatus.get(this.id) ?? 'idle' : undefined);
 	isEntityDocumentLoading = $derived(this.entityDocumentStatus === 'loading');
 	isEntityDocumentLoaded = $derived(this.entityDocumentStatus === 'loaded');
 	isEntityDocumentFailed = $derived(this.entityDocumentStatus === 'failed');
-
-	isLoading = $derived.by(() => {
-		if (!this.id) return false;
-
-		void source.stores.loadProgress.documentsInFlight;
-
-		return source.stores.loadProgress.isInFlight(this.id);
-	});
-
-
-	entityInfo = $derived.by((): EntityInformation | undefined => {
-		if (!this.document || !this.attributes) return undefined;
-
-		return source.queries.getEntityInformation(this.document, this.attributes.type as EntityType);
-	});
-
-	profileStatus = $derived.by(() => {
-		if (!this.id) return undefined;
-
-		return profileState.getStatus(this.id);
-	});
-
-	profileText = $derived.by((): string | undefined => {
-		if (!this.id) return undefined;
-
-		return profileState.getText(this.id) ?? this.entityInfo?.profile;
-	});
-
+	isLoading = $derived(this.id ? source.stores.loadProgress.isInFlight(this.id) : false);
+	entityInfo = $derived(this.document && this.attributes ? source.queries.getEntityInformation(this.document, this.attributes.type as EntityType) : undefined);
+	profileStatus = $derived(this.id ? profileState.getStatus(this.id) : undefined);
+	profileText = $derived(this.id && this.entityInfo ? profileState.getText(this.id) ?? this.entityInfo.profile : undefined);
 	isProfileLoading = $derived(this.profileStatus === 'loading');
 	isProfileFetched = $derived(this.profileStatus === 'fetched');
 	isProfileFailed = $derived(this.profileStatus === 'failed');
+	hasReleaseParentType = $derived(this.attributes ? source.queries.isReleaseParentType(this.attributes.type) : false);
+	hasReleaseData = $derived(this.id ? source.queries.hasReleaseData(this.id) : false);
+	totalReleasesCount = $derived(this.id && this.attributes ? source.queries.getTotalReleasesCount(this.id, this.attributes.type as EntityType) : null);
 
-	hasReleaseParentType = $derived(
-		this.attributes ? source.releases.isReleaseParentType(this.attributes.type) : false
+	navigation = $derived(
+		this.attributes && this.entityInfo
+		? {
+			key: this.attributes.id,
+			label: this.entityInfo.displayName,
+			query: this.entityInfo.displayName,
+			externalId: this.entityInfo.externalId,
+			entityType: this.entityInfo.entityType,
+			artist: this.entityInfo.primaryArtist?.label,
+			year: this.entityInfo.year 
+		}
+		: null
 	);
 
-	hasReleaseData = $derived(this.id ? source.releases.hasReleaseData(this.id) : false);
-
-	totalReleasesCount = $derived.by((): number | null => {
-		if (!this.id || !this.attributes) return null;
-
-		return source.releases.getTotalReleasesCount(this.id, this.attributes.type as EntityType);
-	});
-
-	navigation = $derived.by((): NavigationPayload | null => {
-		if (!this.attributes || !this.entityInfo) return null;
-
-		return {
-			key: this.attributes.id,
-			label: this.entityInfo.displayName, // this.attributes.label
-			query: this.entityInfo.displayName, // this.attributes.label
-			externalId: this.entityInfo.externalId, // this.attributes.externalId
-			entityType: this.entityInfo.entityType, // this.attributes.type
-			artist: this.entityInfo.primaryArtist?.label, // this.attributes.primaryArtist
-			year: this.entityInfo.year // this.attributes.year
-		};
-	});
-
-	hasChildren = $derived.by(() => {
-		if (!this.id) return false;
-
-		const childNodes = graph.expansion.parentChildAdjacencyList.get(this.id) ?? new Set();
-
-		return childNodes.size > 0;
-	});
-
-	releases = $derived.by((): NavigationPayload[] => {
-		if (!this.id || !this.attributes) return [];
-
-		return source.releases.getReleases(this.id, this.attributes.type as EntityType);
-	});
-
-	relatedEntityGroups = $derived.by((): { id: RelatedEntityType; title: string }[] => {
-		if (!this.attributes || !this.document) return [];
-
-		return source.relatedEntities.getRelatedEntityGroups(
-			this.document,
-			this.attributes.type as EntityType
-		);
-	});
-
-	neighborTypes = $derived.by((): LoadType[] => {
-		if (!this.attributes || this.isBlocked) return [];
-
-		return source.constants.neighborTypes[this.attributes.type as EntityType] ?? [];
-	});
+	hasChildren = $derived(this.id ? (graph.expansion.parentChildAdjacencyList.get(this.id) ?? new Set()).size > 0 : false);
+	releases = $derived(this.id && this.attributes ? source.queries.getReleases(this.id, this.attributes.type as EntityType) : []);
+	relatedEntityGroups = $derived(this.attributes && this.document ? source.queries.getRelatedEntityGroups(this.document, this.attributes.type as EntityType) : []);
+	neighborTypes = $derived(this.attributes && !this.isBlocked ? source.constants.neighborTypes[this.attributes.type as EntityType] ?? [] : []);
 
 	relatedEntities(relatedEntityType: RelatedEntityType): NavigationPayload[] {
 		if (!this.attributes || !this.document) return [];
 
-		return source.relatedEntities.getRelatedEntities(
+		return source.queries.getRelatedEntities(
 			this.document,
 			this.attributes.type as EntityType,
 			relatedEntityType
@@ -138,7 +58,7 @@ class SelectedNodeState {
 	isLoadTypeCompleted(loadType: LoadType): boolean {
 		if (!this.id || !this.document || !this.attributes) return true;
 
-		const relatedEntities = source.relatedEntities.getRelatedEntities(this.document, this.attributes.type as EntityType, loadType as RelatedEntityType);
+		const relatedEntities = source.queries.getRelatedEntities(this.document, this.attributes.type as EntityType, loadType as RelatedEntityType);
 		const relatedEntityType = source.constants.relatedEntityTypeMap[loadType];
 
 		if (!relatedEntities || !relatedEntityType) return true;
@@ -197,7 +117,7 @@ class SelectedNodeState {
 	async loadEntityDocument() {
 		if (!this.attributes) return;
 
-		await loadEntityDocument(this.attributes);
+		void source.queries.getEntityDocument(this.attributes.type as EntityType, this.attributes.externalId);
 	}
 
 	async runLoadAction(loadType: LoadType) {
@@ -216,7 +136,7 @@ class SelectedNodeState {
 		profileState.setLoading(this.id);
 
 		try {
-			const profileText = await source.transformations.normalizeProfileText(this.entityInfo.profile);
+			const profileText = await source.queries.normalizeProfileText(this.entityInfo.profile);
 
 			profileState.setFetched(this.id, profileText);
 		} catch {

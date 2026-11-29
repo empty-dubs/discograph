@@ -23,7 +23,7 @@ export const DISCOGS_WEB_SEGMENTS: Record<EntityType, string> = {
 };
 
 export const BLOCKED_DISCOGS_IDS: Record<EntityType, ReadonlySet<number>> = {
-	artist: new Set([0, 194, 355]),
+	artist: new Set([0, 194, 355, 199655]),//, 252354]),
 	label: new Set([0, 1818]),
 	release: new Set([0]),
 	master: new Set([0])

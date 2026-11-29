@@ -21,10 +21,8 @@ import type {
 	EntityDocument,
 	EntityType,
 	LoadType,
-	Master,
 	PagedDocument,
 	PagedFetchParams,
-	Release
 } from './types';
 
 type DocumentFetchMethod = (id: number) => Promise<EntityDocument>;
@@ -75,21 +73,15 @@ const PAGED_DOCUMENT_FETCH_PARAMS: Partial<Record<EntityType, PagedDocumentFetch
 };
 
 export function isBlocked(type: EntityType, id: number): boolean {
-	return BLOCKED_DISCOGS_IDS[type]?.has(id) ?? true;
+	const blockedEntities = BLOCKED_DISCOGS_IDS[type];
+
+	if (!blockedEntities || !id) return true;
+
+	return blockedEntities.has(id);
 }
 
-export async function fetchEntityDocument(entityExternalId: number, entityType: EntityType): Promise<EntityDocument | undefined> {
-	const fetch = DOCUMENT_FETCH_METHOD[entityType];
-
-	if (!fetch) return;
-	
+export async function fetchEntityDocument(entityType: EntityType, entityExternalId: number) {
 	const entityId = getEntityId(entityType, entityExternalId);
-
-	if (isBlocked(entityType, entityExternalId)) {
-		fetchStatus.set(entityId, 'loaded');
-
-		return;
-	}
 
 	const status = fetchStatus.get(entityId);
 
@@ -98,19 +90,21 @@ export async function fetchEntityDocument(entityExternalId: number, entityType: 
 	fetchStatus.set(entityId, 'loading');
 
 	try {
+		const fetch = DOCUMENT_FETCH_METHOD[entityType];
+		
 		const payload = await fetch(entityExternalId);
 
 		if (!payload) return;
 
 		documentStore.set(entityId, payload);
 		fetchStatus.set(entityId, 'loaded');
-
-		return payload;
-	} catch (err) {
+	} catch {
 		const errorMessage = DOCUMENT_FETCH_ERROR_MESSAGE[entityType] ?? 'Failed to load document';
 
 		fetchStatus.set(entityId, 'failed');
-		fetchError.set(err instanceof Error ? err.message : errorMessage);
+		fetchError.set(errorMessage);
+
+		console.error(errorMessage);
 
 		return;
 	}
@@ -156,24 +150,4 @@ export async function fetchPagedDocument(
 
 		return;
 	}
-}
-
-export async function fetchMainReleaseDocument(master: EntityDocument): Promise<EntityDocument | undefined> {
-	const mainReleaseId = (master as Master).main_release;
-
-	if (!mainReleaseId) {
-		throw new Error('This master has no main release');
-	}
-
-	return await fetchEntityDocument(mainReleaseId, 'release');
-}
-
-export async function fetchLinkedMasterDocument(release: EntityDocument): Promise<EntityDocument | undefined> {
-	const masterId = (release as Release).master_id;
-
-	if (!masterId) {
-		throw new Error('This release has no linked master');
-	}
-
-	return await fetchEntityDocument(masterId, 'master');
 }

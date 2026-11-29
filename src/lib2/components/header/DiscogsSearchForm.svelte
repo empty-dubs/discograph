@@ -78,7 +78,7 @@
 						onclick={() => pick(result)}
 					>
 						<span class="text-muted mr-2 uppercase">{result.type}</span>
-						{source.transformations.entityLabel(result)}
+						{source.queries.getEntityDisplayName(result, result.type)}
 						{#if result.year}
 							<span class="text-muted"> {result.year}</span>
 						{/if}

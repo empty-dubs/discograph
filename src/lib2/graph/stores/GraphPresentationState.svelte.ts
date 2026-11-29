@@ -74,8 +74,6 @@ class GraphPresentationState {
 	}
 
 	selectNode(id: string | null) {
-		if (this.selectedId === id) return;
-
 		this.selectedId = id;
 	}
 
