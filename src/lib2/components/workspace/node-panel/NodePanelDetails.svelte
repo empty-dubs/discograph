@@ -74,8 +74,8 @@
 
 {#if node.isEntityDocumentLoading && !entityInfo}
 	<p class="text-muted m-0 text-sm">Loading node information...</p>
-{:else if node.isEntityDocumentFailed}
-	<p class="text-muted m-0 text-sm">Could not load information.</p>
+{:else if node.isEntityDocumentFailed || node.isBlocked}
+	<p class="text-muted m-0 text-sm">Failed to load information.</p>
 {:else if !node.isEntityDocumentLoaded}
 	<p class="text-muted m-0 text-sm">Select a node to view information.</p>
 {:else}

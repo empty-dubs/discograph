@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { isDev } from '$lib/app/dev';
 	import { seedFromGraphNode } from '../../nexus/bridge';
 	import { plugin as source } from '../../plugins/discogs';
 
+	import { crawlState } from '../../nexus/discogs/stores/CrawlState.svelte';
 	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import NavigationButton from './NavigationButton.svelte';
 
@@ -16,9 +18,10 @@
 	let { item, layout = 'panel', onAction }: Props = $props();
 
 	const isResetDisabled = $derived(
-		!item ||
-		!item.externalId ||
-		SelectedNodeState.isLoading
+		!item
+		|| !item.externalId
+		|| SelectedNodeState.isLoading
+		|| crawlState.isRunning
 	);
 
 	function handleReset() {
@@ -59,10 +62,24 @@
 		View on Discogs
 	</NavigationButton>
 
+	{const discogsApiUrl = $derived(source.compositions.getDiscogsApiUrl(item.entityType as EntityType, item.externalId as number))}
+
+	{#if isDev && discogsApiUrl}
+		<NavigationButton
+			{layout}
+			role={menuRole}
+			href={discogsApiUrl}
+			disabled={!discogsApiUrl || isBlocked}
+			onclick={() => onAction?.()}
+		>
+			View Payload
+		</NavigationButton>
+	{/if}
+
 	{const youtubeUrl = $derived(
 		source.compositions.getYouTubeSearchUrl({
 			query: item.query,
-			entityType: item.entityType as EntityType,
+			entityType: item.entityType,
 			artist: item.artist,
 			year: item.year
 		})

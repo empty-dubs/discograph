@@ -2,6 +2,7 @@
 	import { Icon } from 'svelte-awesome';
 	import { chevronDown, chevronUp, gear, lightbulbO } from 'svelte-awesome/icons';
 
+	import { crawlState } from '../../../nexus/discogs/stores/CrawlState.svelte';
 	import SelectedNodeState from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
 
 	import ControlPanelDiscover from './discover/ControlPanelDiscover.svelte';
@@ -49,16 +50,14 @@
 				type="button"
 				role="tab"
 				id="control-panel-tab-discover"
-				class="ui-tab pointer-events-auto {activeTab === 'discover'
-					? 'ui-tab-active-bottom'
-					: 'ui-tab-inactive-bottom'}"
+				class="ui-tab pointer-events-auto {activeTab === 'discover' ? 'ui-tab-active-bottom' : 'ui-tab-inactive-bottom'}"
 				aria-selected={activeTab === 'discover'}
 				aria-controls="control-panel-panel-discover"
 				onclick={() => selectTab('discover')}
 			>
 				<span class="control-panel-subtab-inner">
 					<span class="control-panel-subtab-icon-slot">
-						{#if SelectedNodeState.isLoading}
+						{#if SelectedNodeState.isLoading || crawlState.isRunning}
 							<LoadingIcon />
 						{:else}
 							<Icon data={lightbulbO} class="inline-block shrink-0" scale={0.875} />
@@ -71,9 +70,7 @@
 				type="button"
 				role="tab"
 				id="control-panel-tab-settings"
-				class="ui-tab pointer-events-auto {activeTab === 'settings'
-					? 'ui-tab-active-bottom'
-					: 'ui-tab-inactive-bottom'}"
+				class="ui-tab pointer-events-auto {activeTab === 'settings' ? 'ui-tab-active-bottom' : 'ui-tab-inactive-bottom'}"
 				aria-selected={activeTab === 'settings'}
 				aria-controls="control-panel-panel-settings"
 				onclick={() => selectTab('settings')}
@@ -100,9 +97,7 @@
 						id="control-panel-panel-discover"
 						aria-labelledby="control-panel-tab-discover"
 						aria-hidden={activeTab !== 'discover' || !isExpanded}
-						class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'discover' || !isExpanded
-							? 'hidden'
-							: ''}"
+						class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'discover' || !isExpanded ? 'hidden' : ''}"
 					>
 						<ControlPanelDiscover />
 					</div>
@@ -111,9 +106,7 @@
 						id="control-panel-panel-settings"
 						aria-labelledby="control-panel-tab-settings"
 						aria-hidden={activeTab !== 'settings' || !isExpanded}
-						class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'settings' || !isExpanded
-							? 'hidden'
-							: ''}"
+						class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'settings' || !isExpanded ? 'hidden' : ''}"
 					>
 						<ControlPanelSettings />
 					</div>

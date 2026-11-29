@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { plugin as source } from '../../plugins/discogs';
 
+	import { crawlState } from '../../nexus/discogs/stores/CrawlState.svelte';
 	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import NavigationElementContextMenu from './NavigationElementContextMenu.svelte';
 
@@ -20,6 +21,7 @@
 			!item.externalId ||
 			!item.entityType ||
 			SelectedNodeState.isLoading ||
+			crawlState.isRunning ||
 			source.fetch.isBlocked(item.entityType, item.externalId)
 		)
 

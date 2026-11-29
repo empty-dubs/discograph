@@ -6,23 +6,6 @@ import type { EntityDocument, EntityType, LoadType } from '../../plugins/discogs
 import type { GraphNode, GraphPatch } from '../../graph/types';
 import type { LoadAction } from './patch-config';
 
-function displayLabelFromDocument(document: {
-	title?: string;
-	name?: string;
-}): string | undefined {
-	return document.title ?? document.name;
-}
-
-export async function loadEntityDocument(node: GraphNode): Promise<void> {
-	const payload = await source.fetch.fetchEntityDocument(node.externalId, node.type as EntityType);
-
-	if (!payload) return;
-
-	const label = displayLabelFromDocument(payload);
-
-	if (label) graph.data.updateNode(node.id, { label });
-}
-
 function getLoadAction(node: GraphNode, loadType: LoadType): LoadAction | undefined {
 	return LOAD_ACTION_CONFIG[loadType]?.[node.type as EntityType];
 }
@@ -61,8 +44,8 @@ async function getCustomPatch(
 	if (!document) return;
 
 	const fetch = loadType === 'main_release'
-		? source.fetch.fetchMainReleaseDocument
-		: source.fetch.fetchLinkedMasterDocument;
+		? source.queries.getMainReleaseDocument
+		: source.queries.getLinkedMasterDocument;
 
 	const response = await fetch(document as EntityDocument);
 
@@ -86,18 +69,16 @@ export async function runPatchLoadAction(
 	try {
 		let patch: GraphPatch | undefined;
 
-		if (loadAction.source === 'custom') {
-			await loadEntityDocument(node);
-			patch = await getCustomPatch(node, loadAction, loadType);
-		}
-
-		if (loadAction.source === 'document') {
-			await loadEntityDocument(node);
-			patch = getDocumentPatch(node, loadAction);
-		}
-
-		if (loadAction.source === 'releases') {
-			patch = await getReleasesPatch(node, loadAction, loadType);
+		switch (loadAction.source) {
+			case 'custom':
+				patch = await getCustomPatch(node, loadAction, loadType);
+				break;
+			case 'document':
+				patch = getDocumentPatch(node, loadAction);
+				break;
+			case 'releases':
+				patch = await getReleasesPatch(node, loadAction, loadType);
+				break;
 		}
 
 		if (patch) graph.applyPatchFromExpansion(node.id, patch);

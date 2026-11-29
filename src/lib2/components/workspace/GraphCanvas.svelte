@@ -5,6 +5,8 @@
 	import { graph } from '../../graph/graph';
 	import { nodePresentation } from '../../nexus/bridge';
 
+	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
+
 	let container = $state<HTMLDivElement | null>(null);
 	let tooltip = $state<{ x: number; y: number; text: string } | null>(null);
 	let forceGraph: ForceGraph | null = null;
@@ -13,7 +15,10 @@
 		forceGraph = new ForceGraph(container!, {
 			nodePresentation: nodePresentation,
 			onNodeClick: (id) => {
+				if (id === graph.presentation.selectedId) return;
+
 				graph.presentation.selectNode(id);
+				void SelectedNodeState.loadEntityDocument();
 			},
 			onTooltip: (t) => {
 				tooltip = t;

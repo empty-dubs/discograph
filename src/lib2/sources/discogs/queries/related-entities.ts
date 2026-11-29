@@ -1,5 +1,5 @@
 import { getReleaseNavigationLabel } from './releases';
-import { dedupeById } from '../filters';
+import { dedupeById } from '../transformations';
 
 import type {
 	Artist,
@@ -123,9 +123,7 @@ export function getRelatedEntities(
 				case 'labels':
 					return dedupeById(sublabels.concat(parentLabel ? [parentLabel] : [])).map((label) => getLabelNavigationPayload(label));
 				case 'parent_label':
-					if (!parentLabel) return [];
-
-					return [getLabelNavigationPayload(parentLabel)];
+					return parentLabel ? [getLabelNavigationPayload(parentLabel)] : [];
 				case 'sublabels':
 					return dedupeById(sublabels).map((sublabel) => getLabelNavigationPayload(sublabel));
 				default:
@@ -141,9 +139,7 @@ export function getRelatedEntities(
 				case 'artists':
 					return dedupeById(masterArtists).map((artist) => getArtistNavigationPayload(artist));
 				case 'main_release':
-					if (!mainRelease) return [];
-
-					return [getMasterMainReleaseNavigationPayload(master)];
+					return mainRelease ? [getMasterMainReleaseNavigationPayload(master)] : [];
 				default:
 					return [];
 			}
@@ -193,8 +189,7 @@ export function getRelatedEntities(
 						return getLabelNavigationPayload(label, navigationKey, navigationLabel);
 					});
 				case 'linked_master':
-					if (!releaseMaster) return [];
-					return [getReleaseLinkedMasterNavigationPayload(release)];
+					return releaseMaster ? [getReleaseLinkedMasterNavigationPayload(release)] : [];
 				default:
 					return [];
 			}

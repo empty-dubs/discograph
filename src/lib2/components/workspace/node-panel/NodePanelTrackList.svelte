@@ -20,7 +20,7 @@
 		if (!trackTitle) return;
 
 		return source.compositions.getYouTubeSearchUrl({
-			query: trackTitle,
+			query: `${entityInfo?.displayName.trim()} ${trackTitle.trim()}`,
 			entityType,
 			artist,
 			year

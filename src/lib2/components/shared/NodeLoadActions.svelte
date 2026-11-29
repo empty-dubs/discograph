@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { plugin as source } from '../../plugins/discogs';
 
+	import { crawlState } from '../../nexus/discogs/stores/CrawlState.svelte';
 	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import NodeLoadButton from './NodeLoadButton.svelte';
 
@@ -57,7 +58,7 @@
 
 	function isButtonDisabled(buttonState: LoadButtonState): boolean {
 		if (!node.id || !node.attributes) return true;
-		if (node.isBlocked || node.isLoading || !node.isEntityDocumentLoaded) return true;
+		if (node.isBlocked || node.isLoading || crawlState.isRunning || !node.isEntityDocumentLoaded) return true;
 		if (!node.neighborTypes.includes(buttonState.type as LoadType)) return true;
 
 		return buttonState.exhausted;

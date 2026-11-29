@@ -2,6 +2,7 @@ import { search } from '../sources/discogs/client';
 import {
 	getRelationshipId,
 	getEntityId,
+	getDiscogsApiUrl,
 	getDiscogsWebsiteUrl,
 	getYouTubeSearchUrl,
 } from '../sources/discogs/compositions';
@@ -18,20 +19,24 @@ import {
 	RELEASES_TAB_LOAD_TYPES,
 } from '../sources/discogs/constants';
 import {
-	fetchEntityDocument,
-	fetchLinkedMasterDocument,
-	fetchMainReleaseDocument,
 	fetchPagedDocument,
 	isBlocked
 } from '../sources/discogs/fetch';
 import { presentation } from '../sources/discogs/presentation';
+import {
+	getEntityDisplayName,
+	getEntityDocument,
+	getEntityInformation,
+	getLinkedMasterDocument,
+	getMainReleaseDocument,
+	normalizeProfileText
+} from '../sources/discogs/queries/entity';
 import {
 	getRelatedEntities,
 	getRelatedEntityGroups,
 } from '../sources/discogs/queries/related-entities';
 import { getReleases, getTotalReleasesCount, hasReleaseData, isReleaseParentType } from '../sources/discogs/queries/releases';
 import { clear } from '../sources/discogs/session';
-import { entityLabel, normalizeProfileText } from '../sources/discogs/transformations';
 
 import { documentStore } from '../sources/discogs/stores/documents.svelte';
 import { fetchError } from '../sources/discogs/stores/fetch-error.svelte';
@@ -39,8 +44,6 @@ import { fetchStatus } from '../sources/discogs/stores/fetch-statuses.svelte';
 import { loadProgress } from '../sources/discogs/stores/load-progress.svelte';
 import { pagedDocumentStore } from '../sources/discogs/stores/paged-documents.svelte';
 import { releasesStore } from '../sources/discogs/stores/releases.svelte';
-
-import { getEntityInformation } from '../sources/discogs/queries/entity';
 
 export type {
 	Artist,
@@ -75,18 +78,12 @@ export const plugin = {
 		pagedDocumentStore,
 		releasesStore,
 	},
-	queries: {
-		getEntityInformation
-	},
 	client: {
 		search
 	},
 	presentation,
-	transformations: {
-		entityLabel,
-		normalizeProfileText
-	},
 	compositions: {
+		getDiscogsApiUrl,
 		getDiscogsWebsiteUrl,
 		getEntityId,
 		getRelationshipId,
@@ -105,21 +102,22 @@ export const plugin = {
 		relatedEntityTypeMap: RELATED_ENTITY_TYPE_MAP
 	},
 	fetch: {
-		fetchEntityDocument,
 		fetchPagedDocument,
-		fetchMainReleaseDocument,
-		fetchLinkedMasterDocument,
 		isBlocked
 	},
-	relatedEntities: {
+	queries: {
+		getEntityDisplayName,
+		getEntityDocument,
+		getEntityInformation,
+		getMainReleaseDocument,
+		getLinkedMasterDocument,
 		getRelatedEntities,
 		getRelatedEntityGroups,
-	},
-	releases: {
 		getReleases,
 		getTotalReleasesCount,
 		hasReleaseData,
-		isReleaseParentType
+		isReleaseParentType,
+		normalizeProfileText
 	},
 	session: {
 		clear

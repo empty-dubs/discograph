@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fetchSettings } from '../../../../sources/discogs/stores/fetch-settings.svelte';
 
-	import ControlPanelNumberInput from './ControlPanelNumberInput.svelte';
+	import NumberInput from '../../../shared/NumberInput.svelte';
 </script>
 
 <div class="flex w-full flex-col gap-3 md:w-44" role="group" aria-label="Fetch settings">
@@ -13,7 +13,7 @@
 		</select>
 	</div>
 
-	<ControlPanelNumberInput
+	<NumberInput
 		id="fetch-count"
 		label="Release fetch count"
 		max={100}

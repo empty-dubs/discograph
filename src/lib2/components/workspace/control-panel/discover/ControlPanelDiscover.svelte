@@ -4,12 +4,14 @@
 	import { RELATED_ENTITIES_ACCORDION_KEY } from '../../../shared/accordion-context';
 	import { CONTROL_PANEL_INFO_TEXT } from '../constants';
 
+	import { crawlState } from '../../../../nexus/discogs/stores/CrawlState.svelte';
 	import SelectedNodeState from '../../../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import ControlPanelInfo from '../ControlPanelInfo.svelte';
-	import LoadingIcon from '../LoadingIcon.svelte';
+	import ControlPanelCrawl from './related-entities/ControlPanelCrawl.svelte';
 	import ControlPanelExplore from './explore/ControlPanelExplore.svelte';
 	import ControlPanelRelatedEntities from './related-entities/ControlPanelRelatedEntities.svelte';
 	import ControlPanelReleases from './related-entities/ControlPanelReleases.svelte';
+	import LoadingIcon from '../LoadingIcon.svelte';
 
 	import type { Accordion } from '../../../shared/accordion-context';
 
@@ -39,11 +41,7 @@
 </script>
 
 <div class="flex h-full min-h-0 gap-4">
-	<div
-		role="tablist"
-		aria-label="Discover sections"
-		class="control-panel-subtabs overflow-y-auto overflow-x-hidden"
-	>
+	<div role="tablist" aria-label="Discover sections" class="control-panel-subtabs overflow-y-auto overflow-x-hidden">
 		<button
 			type="button"
 			role="tab"
@@ -72,7 +70,11 @@
 			onclick={() => (activeTab = 'crawl')}
 		>
 			<span class="control-panel-subtab-inner">
-				<span class="control-panel-subtab-icon-slot"></span>
+				<span class="control-panel-subtab-icon-slot">
+					{#if crawlState.isRunning}
+						<LoadingIcon />
+					{/if}
+				</span>
 				Crawl
 			</span>
 		</button>
@@ -80,9 +82,7 @@
 			type="button"
 			role="tab"
 			id="discover-subtab-related-entities"
-			class="ui-tab {activeTab === 'related-entities'
-				? 'ui-tab-active-left'
-				: 'ui-tab-inactive-left'}"
+			class="ui-tab {activeTab === 'related-entities' ? 'ui-tab-active-left' : 'ui-tab-inactive-left'}"
 			aria-selected={activeTab === 'related-entities'}
 			aria-controls="discover-panel-related-entities"
 			onclick={() => (activeTab = 'related-entities')}
@@ -132,7 +132,7 @@
 			class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'crawl' ? 'hidden' : ''}"
 		>
 			<ControlPanelInfo helperText={CONTROL_PANEL_INFO_TEXT.discover.crawl}>
-				<p class="text-muted m-0 text-sm">Crawl controls will be added in a later phase.</p>
+				<ControlPanelCrawl />
 			</ControlPanelInfo>
 		</div>
 		<div
@@ -140,9 +140,7 @@
 			id="discover-panel-related-entities"
 			aria-labelledby="discover-subtab-related-entities"
 			aria-hidden={activeTab !== 'related-entities'}
-			class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'related-entities'
-				? 'hidden'
-				: ''}"
+			class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'related-entities' ? 'hidden' : ''}"
 		>
 			<ControlPanelInfo helperText={CONTROL_PANEL_INFO_TEXT.discover.related}>
 				<ControlPanelRelatedEntities />

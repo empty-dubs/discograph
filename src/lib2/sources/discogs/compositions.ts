@@ -1,6 +1,6 @@
-import { DISCOGS_WEB_ORIGIN, DISCOGS_WEB_SEGMENTS, YOUTUBE_SEARCH_BASE } from './constants';
+import { DISCOGS_API_ORIGIN, DISCOGS_WEB_ORIGIN, DISCOGS_WEB_SEGMENTS, YOUTUBE_SEARCH_BASE } from './constants';
 
-import type { EntityPayload, EntityType } from './types';
+import type { EntityType } from './types';
 
 type YouTubeSearchPayload = {
 	query?: string;
@@ -21,14 +21,10 @@ export function getRelationshipId(source: string, type: string, target: string):
 	return `${source}|${type}|${target}`;
 }
 
-export function getEntityDisplayName(payload: EntityPayload | undefined, entityType: EntityType): string {
-	if (!payload) return '';
+export function getDiscogsApiUrl(type: EntityType, externalId: number): string | undefined  {
+	if (!externalId || !type) return undefined;
 
-	if ('title' in payload) return payload.title ?? '';
-
-	if ('name' in payload) return payload.name ?? '';
-
-	return `Unknown ${entityType}`;
+	return `${DISCOGS_API_ORIGIN}/${DISCOGS_WEB_SEGMENTS[type]}s/${externalId}`;
 }
 
 export function getDiscogsWebsiteUrl(type: EntityType, externalId: number): string | undefined {

@@ -5,7 +5,7 @@ import { searchResultPatch } from './discogs/patches/searchResult';
 
 import type { GraphNode } from '../graph/types';
 import type { NodePresentation } from '../graph/presentation';
-import type { SearchResult } from '../plugins/discogs';
+import type { EntityType, SearchResult } from '../plugins/discogs';
 
 export function clearSession() {
 	source.session.clear();
@@ -20,23 +20,33 @@ export function nodePresentation(type: string): NodePresentation {
 	return defaultNodePresentation;
 }
 
-export function seedFromSearchResult(result: SearchResult) {
-	if (source.fetch.isBlocked(result.type, result.id)) return;
-
+export async function seedFromSearchResult(result: SearchResult) {
 	clearSession();
 
-	const id = source.compositions.getEntityId(result.type, result.id);
+	const document = await source.queries.getEntityDocument(result.type, result.id);
 
-	const patch = searchResultPatch(result);
+	if (!document) return;
+
+	const patch = searchResultPatch(document, result.type);
 
 	if (!patch.nodes[0]) return;
 
 	graph.data.applyPatch(patch);
-	graph.presentation.selectNode(id);
+
+	const entityId = source.compositions.getEntityId(result.type, result.id);
+
+	graph.presentation.selectNode(entityId);
 }
 
-export function seedFromGraphNode(node: GraphNode) {
+export async function seedFromGraphNode(node: GraphNode) {
+	const document = await source.queries.getEntityDocument(node.type as EntityType, node.externalId);
+
+	if (!document) return;
+
 	clearSession();
+
+	source.stores.documentStore.set(node.id, document);
+	source.stores.fetchStatus.set(node.id, 'loaded');
 
 	const patch = { nodes: [node], links: [] };
 
