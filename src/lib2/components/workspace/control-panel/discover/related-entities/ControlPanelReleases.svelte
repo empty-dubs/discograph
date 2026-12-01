@@ -11,7 +11,7 @@
 <div class="flex h-full min-h-0 flex-col gap-4">
 	<div class="flex w-full min-w-0 shrink-0 flex-col gap-2">
 		<NodeLoadActions
-			loadTypes={source.constants.releasesTabLoadTypes}
+			neighborGroups={source.constants.releasesTabNeighborGroups}
 			layout="stack"
 			buttonVariant="standard"
 		/>

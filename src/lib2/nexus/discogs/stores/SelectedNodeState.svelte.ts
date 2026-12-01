@@ -4,7 +4,7 @@ import { runPatchLoadAction } from '../load-runner';
 import { plugin as source } from '../../../plugins/discogs';
 import { profileState } from '../../../sources/discogs/stores/profile-state.svelte';
 
-import type { EntityType, LoadType, RelatedEntityType, NavigationPayload } from '../../../plugins/discogs';
+import type { EntityType, NeighborGroup, NavigationPayload } from '../../../plugins/discogs';
 
 class SelectedNodeState {
 	id = $derived(graph.presentation.selectedId);
@@ -45,21 +45,21 @@ class SelectedNodeState {
 	relatedEntityGroups = $derived(this.attributes && this.document ? source.queries.getRelatedEntityGroups(this.document, this.attributes.type as EntityType) : []);
 	neighborTypes = $derived(this.attributes && !this.isBlocked ? source.constants.neighborTypes[this.attributes.type as EntityType] ?? [] : []);
 
-	relatedEntities(relatedEntityType: RelatedEntityType): NavigationPayload[] {
+	relatedEntities(neighborGroup: NeighborGroup): NavigationPayload[] {
 		if (!this.attributes || !this.document) return [];
 
 		return source.queries.getRelatedEntities(
 			this.document,
 			this.attributes.type as EntityType,
-			relatedEntityType
+			neighborGroup
 		);
 	}
 
-	isLoadTypeCompleted(loadType: LoadType): boolean {
+	isNeighborGroupExhausted(neighborGroup: NeighborGroup): boolean {
 		if (!this.id || !this.document || !this.attributes) return true;
 
-		const relatedEntities = source.queries.getRelatedEntities(this.document, this.attributes.type as EntityType, loadType as RelatedEntityType);
-		const relatedEntityType = source.constants.relatedEntityTypeMap[loadType];
+		const relatedEntities = source.queries.getRelatedEntities(this.document, this.attributes.type as EntityType, neighborGroup as NeighborGroup);
+		const relatedEntityType = source.constants.relatedEntityTypeMap[neighborGroup];
 
 		if (!relatedEntities || !relatedEntityType) return true;
 
@@ -98,20 +98,20 @@ class SelectedNodeState {
 		profileState.delete(new Set([this.id]));
 	}
 
-	hasMorePages(loadType: LoadType): boolean {
+	hasMorePages(neighborGroup: NeighborGroup): boolean {
 		if (!this.id) return false;
 
-		const document = source.stores.pagedDocumentStore.get(this.id, loadType);
+		const document = source.stores.pagedDocumentStore.get(this.id, neighborGroup);
 
 		if (!document) return false;
 
 		return document.pagination ? document.pagination.page < document.pagination.pages : false;
 	}
 
-	hasPagedDocument(loadType: LoadType): boolean {
+	hasPagedDocument(neighborGroup: NeighborGroup): boolean {
 		if (!this.id) return false;
 
-		return source.stores.pagedDocumentStore.has(this.id, loadType);
+		return source.stores.pagedDocumentStore.has(this.id, neighborGroup);
 	}
 
 	async loadEntityDocument() {
@@ -120,10 +120,10 @@ class SelectedNodeState {
 		void source.queries.getEntityDocument(this.attributes.type as EntityType, this.attributes.externalId);
 	}
 
-	async runLoadAction(loadType: LoadType) {
+	async runLoadAction(neighborGroup: NeighborGroup) {
 		if (!this.attributes) return;
 
-		await runPatchLoadAction(this.attributes, loadType);
+		await runPatchLoadAction(this.attributes, neighborGroup);
 	}
 
 	async fetchProfile() {

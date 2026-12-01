@@ -10,7 +10,7 @@ export type RelationshipType =
 	| 'sublabel_of'
 	| 'alias_of';
 
-export type RelatedEntityType =
+export type NeighborGroup =
 	| 'aliases'
 	| 'members'
 	| 'groups'
@@ -21,18 +21,9 @@ export type RelatedEntityType =
 	| 'artists'
 	| 'labels'
 	| 'credited_artists'
-	| 'companies';
-
-export type LoadType =
-	| 'artists'
-	| 'labels'
-	| 'releases'
-	| 'master_releases'
-	| 'main_release'
-	| 'linked_master'
 	| 'companies'
-	| 'credited_artists'
-	| 'aliases';
+	| 'releases'
+	| 'master_releases';
 
 interface Pagination {
 	page: number;

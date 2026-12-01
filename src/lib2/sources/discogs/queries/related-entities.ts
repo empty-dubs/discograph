@@ -7,12 +7,14 @@ import type {
 	EntityType,
 	Label,
 	Master,
-	Release,
-	RelatedEntityType,
-	NavigationPayload
+	NavigationPayload,
+	NeighborGroup,
+	Release
 } from '../types';
 
-const RELATED_ENTITY_GROUPS: { id: RelatedEntityType; title: string }[] = [
+type RelatedEntityGroup = { id: NeighborGroup; title: string };
+
+const RELATED_ENTITY_GROUPS: RelatedEntityGroup[] = [
 	{ id: 'aliases', title: 'Aliases' },
 	{ id: 'members', title: 'Members' },
 	{ id: 'groups', title: 'Groups' },
@@ -88,7 +90,7 @@ function getReleaseLinkedMasterNavigationPayload(release: Release): NavigationPa
 export function getRelatedEntities(
 	document: EntityDocument,
 	entityType: EntityType,
-	relatedEntityType: RelatedEntityType
+	neighborGroup: NeighborGroup
 ): NavigationPayload[] {
 	switch (entityType) {
 		case 'artist': {
@@ -97,7 +99,7 @@ export function getRelatedEntities(
 			const members = artist.members ?? [];
 			const groups = artist.groups ?? [];
 
-			switch (relatedEntityType) {
+			switch (neighborGroup) {
 				case 'aliases':
 					return dedupeById(aliases).map((alias) => getArtistNavigationPayload(alias));
 				case 'artists':
@@ -119,7 +121,7 @@ export function getRelatedEntities(
 			const sublabels = label.sublabels ?? [];
 			const parentLabel = label.parent_label;
 
-			switch (relatedEntityType) {
+			switch (neighborGroup) {
 				case 'labels':
 					return dedupeById(sublabels.concat(parentLabel ? [parentLabel] : [])).map((label) => getLabelNavigationPayload(label));
 				case 'parent_label':
@@ -135,7 +137,7 @@ export function getRelatedEntities(
 			const masterArtists = master.artists ?? [];
 			const mainRelease = master.main_release;
 
-			switch (relatedEntityType) {
+			switch (neighborGroup) {
 				case 'artists':
 					return dedupeById(masterArtists).map((artist) => getArtistNavigationPayload(artist));
 				case 'main_release':
@@ -154,7 +156,7 @@ export function getRelatedEntities(
 			const releaseTrackArtists = release.tracklist?.flatMap((track) => (track.extraartists ?? []))?? [];
 			const releaseMaster = release.master_id;
 
-			switch (relatedEntityType) {
+			switch (neighborGroup) {
 				case 'artists':
 					return dedupeById(releaseArtists).map((artist) => getArtistNavigationPayload(artist));
 				case 'companies':
@@ -202,23 +204,23 @@ export function getRelatedEntities(
 function hasRelatedEntities(
 	document: EntityDocument,
 	entityType: EntityType,
-	relatedEntityType: RelatedEntityType
+	neighborGroup: NeighborGroup
 ): boolean {
 	const isMasterOrRelease = entityType === 'master' || entityType === 'release';
 
-	switch (relatedEntityType) {
+	switch (neighborGroup) {
 		case 'artists':
 			return isMasterOrRelease && (getRelatedEntities(document, entityType, 'artists')?.length ?? 0) > 0;
 		case 'labels':
 			return isMasterOrRelease && (getRelatedEntities(document, entityType, 'labels')?.length ?? 0) > 0;
 		default:
-			return (getRelatedEntities(document, entityType, relatedEntityType)?.length ?? 0) > 0;;
+			return (getRelatedEntities(document, entityType, neighborGroup)?.length ?? 0) > 0;;
 	}
 }
 
 export function getRelatedEntityGroups(
 	document: EntityDocument,
 	entityType: EntityType
-): { id: RelatedEntityType; title: string }[] {
+): RelatedEntityGroup[] {
 	return RELATED_ENTITY_GROUPS.filter((group) => hasRelatedEntities(document, entityType, group.id));
 }

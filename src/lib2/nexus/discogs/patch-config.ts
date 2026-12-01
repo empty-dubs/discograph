@@ -26,9 +26,9 @@ import type {
 	EntityType,
 	Label,
 	LabelReleasesResponse,
-	LoadType,
 	Master,
 	MasterVersionsResponse,
+	NeighborGroup,
 	PagedDocument,
 	Release
 } from '../../plugins/discogs';
@@ -51,7 +51,7 @@ type CustomPatchAction = {
 export type LoadAction = DocumentPatchAction | ReleasesPatchAction | CustomPatchAction;
 
 export const LOAD_ACTION_CONFIG: Partial<Record<
-	LoadType,
+	NeighborGroup,
 	Partial<Record<
 		EntityType,
 		LoadAction
