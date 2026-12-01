@@ -1,3 +1,4 @@
+// entities and relationships
 export type EntityType = 'artist' | 'label' | 'release' | 'master';
 
 export type RelationshipType =
@@ -25,6 +26,18 @@ export type NeighborGroup =
 	| 'releases'
 	| 'master_releases';
 
+// source data types
+export interface SearchResult {
+	id: number;
+	main_release?: number;
+	name?: string;
+	resource_url?: string;
+	title?: string;
+	type: EntityType;
+	uri?: string;
+	year?: string;
+}
+
 interface Pagination {
 	page: number;
 	pages: number;
@@ -43,39 +56,6 @@ export type PagedFetchParams = {
 	per_page?: number;
 	sort?: string;
 };
-
-export interface SearchResult {
-	id: number;
-	main_release?: number;
-	name?: string;
-	resource_url?: string;
-	title?: string;
-	type: EntityType;
-	uri?: string;
-	year?: string;
-}
-
-export interface SearchResponse {
-	pagination: Pagination;
-	results: SearchResult[];
-}
-
-export type NavigationPayload = {
-	key: string;
-	externalId: number;
-	label?: string;
-	query?: string;
-	entityType?: EntityType;
-	artist?: string;
-	year?: number | string;
-};
-
-export type ExternalUrl = {
-	href: string;
-	label: string;
-};
-
-export type SourceDocumentStatus = 'idle' | 'loading' | 'loaded' | 'failed';
 
 interface ArtistMember {
 	id: number;
@@ -113,23 +93,6 @@ export interface Artist {
 	namevariations?: string[];
 }
 
-export interface ArtistRelease {
-	id: number;
-	title: string;
-	type: 'release' | 'master';
-	year?: number;
-	resource_url?: string;
-	main_release?: number;
-	artist?: string;
-	role?: string;
-	label?: string;
-}
-
-export interface ArtistReleasesResponse {
-	pagination: Pagination;
-	releases: ArtistRelease[];
-}
-
 interface LabelRef {
 	id: number;
 	name: string;
@@ -153,20 +116,6 @@ export interface Label {
 	urls?: string[];
 	sublabels?: Sublabel[];
 	parent_label?: LabelRef;
-}
-
-export interface LabelRelease {
-	id: number;
-	title: string;
-	year?: string;
-	artist?: string;
-	resource_url?: string;
-	uri?: string;
-}
-
-export interface LabelReleasesResponse {
-	pagination: Pagination;
-	releases: LabelRelease[];
 }
 
 interface ReleaseArtist {
@@ -203,6 +152,21 @@ export interface Track {
 	extraartists?: ReleaseArtist[];
 }
 
+export interface Master {
+	id: number;
+	title: string;
+	year?: number;
+	uri?: string;
+	resource_url?: string;
+	artists?: Artist[];
+	genres?: string[];
+	styles?: string[];
+	versions_url?: string;
+	main_release?: number;
+	main_release_url?: string;
+	tracklist?: Track[];
+}
+
 export interface Release {
 	id: number;
 	title: string;
@@ -226,9 +190,29 @@ export interface Release {
 	formats?: ReleaseFormat[];
 }
 
-interface MasterArtist {
+export type EntityDocument =
+	| Artist
+	| Label
+	| Master
+	| Release;
+
+export interface ArtistRelease {
 	id: number;
-	name: string;
+	title: string;
+	type: 'release' | 'master';
+	year?: number;
+	resource_url?: string;
+	main_release?: number;
+	artist?: string;
+	role?: string;
+	label?: string;
+}
+
+export interface LabelRelease {
+	id: number;
+	title: string;
+	year?: string;
+	artist?: string;
 	resource_url?: string;
 	uri?: string;
 }
@@ -242,19 +226,25 @@ export interface MasterVersion {
 	uri?: string;
 }
 
-export interface Master {
-	id: number;
-	title: string;
-	year?: number;
-	uri?: string;
-	resource_url?: string;
-	artists?: Artist[];
-	genres?: string[];
-	styles?: string[];
-	versions_url?: string;
-	main_release?: number;
-	main_release_url?: string;
-	tracklist?: Track[];
+export type PagedRelease = 
+	| ArtistRelease
+	| LabelRelease
+	| MasterVersion;
+
+// response data types
+export interface SearchResponse {
+	pagination: Pagination;
+	results: SearchResult[];
+}
+
+export interface ArtistReleasesResponse {
+	pagination: Pagination;
+	releases: ArtistRelease[];
+}
+
+export interface LabelReleasesResponse {
+	pagination: Pagination;
+	releases: LabelRelease[];
 }
 
 export interface MasterVersionsResponse {
@@ -262,23 +252,11 @@ export interface MasterVersionsResponse {
 	versions: MasterVersion[];
 }
 
-interface LinkedMaster {
-	id: number;
-}
-
-interface MainRelease {
-	id: number;
-}
 
 export type PagedDocument =
 	| ArtistReleasesResponse
 	| LabelReleasesResponse
 	| MasterVersionsResponse;
-
-export type PagedRelease = 
-	| ArtistRelease
-	| LabelRelease
-	| MasterVersion;
 
 export interface RateLimitInfo {
 	limit: number | null;
@@ -287,30 +265,23 @@ export interface RateLimitInfo {
 	queueClearTimeMs: number | null;
 }
 
-export type EntityPayload =
-	| SearchResult
-	| Artist
-	| ArtistAlias
-	| ArtistMember
-	| ArtistGroup
-	| Label
-	| Sublabel
-	| LabelRef
-	| Release
-	| Master
-	| MasterVersion
-	| ReleaseArtist
-	| ReleaseCompany
-	| LabelRelease
-	| MasterArtist
-	| LinkedMaster
-	| MainRelease;
+export type SourceDocumentStatus = 'idle' | 'loading' | 'loaded' | 'failed';
 
-export type EntityDocument =
-	| Artist
-	| Label
-	| Master
-	| Release;
+// navigation
+export type ExternalUrl = {
+	href: string;
+	label: string;
+};
+
+export type NavigationPayload = {
+	key: string;
+	externalId: number;
+	label?: string;
+	query?: string;
+	entityType?: EntityType;
+	artist?: string;
+	year?: number | string;
+};
 
 export type EntityInformation = {
 	entityType: EntityType;
