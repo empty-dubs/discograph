@@ -3,17 +3,17 @@ import { plugin as source } from '../../plugins/discogs';
 import { runPatchLoadAction } from './load-runner';
 import { crawlState } from './stores/CrawlState.svelte';
 
-import type { EntityDocument, EntityType, LoadType, NavigationPayload, RelatedEntityType } from '../../plugins/discogs';
+import type { EntityDocument, EntityType, NavigationPayload, NeighborGroup } from '../../plugins/discogs';
 import type { GraphNode } from '../../graph/types';
 
 type QueueItem = { nodeId: string; depth: number };
 
-function isLoadTypeCompleted(
+function isNeighborGroupExhausted(
 	nodeId: string,
 	document: EntityDocument,
-	loadType: LoadType
+	neighborGroup: NeighborGroup
 ): boolean {
-	const relatedEntities = source.queries.getRelatedEntities(document, crawlState.entityType, loadType as RelatedEntityType);
+	const relatedEntities = source.queries.getRelatedEntities(document, crawlState.entityType, neighborGroup);
 
 	const eligibleNeighbors = relatedEntities.filter((entity) => {
 		const relatedEntityId = source.compositions.getEntityId(crawlState.entityType, entity.externalId);
@@ -31,8 +31,8 @@ function isLoadTypeCompleted(
 export function getCrawlNeighbors(document: EntityDocument): NavigationPayload[] {
 	const neighbors = new Set<NavigationPayload>();
 
-	for (const loadType of crawlState.loadTypes) {
-		const relatedEntities = source.queries.getRelatedEntities( document, crawlState.entityType, loadType as RelatedEntityType);
+	for (const neighborGroup of crawlState.neighborGroups) {
+		const relatedEntities = source.queries.getRelatedEntities( document, crawlState.entityType, neighborGroup);
 
 		relatedEntities.forEach((entity) => neighbors.add(entity));
 	}
@@ -86,8 +86,8 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 			}
 
 			// run the patch load actions for the node
-			for (const loadType of crawlState.loadTypes) {
-				if (!isLoadTypeCompleted(node.id, document, loadType)) await runPatchLoadAction(node, loadType);
+			for (const neighborGroup of crawlState.neighborGroups) {
+				if (!isNeighborGroupExhausted(node.id, document, neighborGroup)) await runPatchLoadAction(node, neighborGroup);
 			}
 		}
 	} catch (err) {

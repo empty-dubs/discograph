@@ -20,7 +20,7 @@ import { releasesStore } from './stores/releases.svelte';
 import type {
 	EntityDocument,
 	EntityType,
-	LoadType,
+	NeighborGroup,
 	PagedDocument,
 	PagedFetchParams,
 } from './types';
@@ -113,7 +113,7 @@ export async function fetchEntityDocument(entityType: EntityType, entityExternal
 export async function fetchPagedDocument(
 	entityType: EntityType,
 	entityExternalId: number,
-	loadType: LoadType
+	neighborGroup: NeighborGroup
 ): Promise<PagedDocument | undefined> {
 	const fetch = PAGED_DOCUMENT_FETCH_METHOD[entityType];
 	const params = PAGED_DOCUMENT_FETCH_PARAMS[entityType];
@@ -124,7 +124,7 @@ export async function fetchPagedDocument(
 
 	let page: number;
 
-	const pagedDocument = pagedDocumentStore.get(entityId, loadType);
+	const pagedDocument = pagedDocumentStore.get(entityId, neighborGroup);
 
 	if (!pagedDocument) {
 		page = 1;
@@ -139,8 +139,8 @@ export async function fetchPagedDocument(
 
 		if (!payload) return;
 
-		pagedDocumentStore.set(entityId, payload, loadType);
-		releasesStore.set(entityId, payload, loadType, entityType);
+		pagedDocumentStore.set(entityId, payload, neighborGroup);
+		releasesStore.set(entityId, payload, neighborGroup, entityType);
 
 		return payload;
 	} catch (err) {

@@ -1,6 +1,6 @@
 import { dev } from '$app/environment';
 
-import type { EntityType, LoadType } from './types';
+import type { EntityType, NeighborGroup } from './types';
 
 export const DISCOGS_API_ORIGIN = 'https://api.discogs.com';
 export const DISCOGS_WEB_ORIGIN = 'https://www.discogs.com';
@@ -29,36 +29,30 @@ export const BLOCKED_DISCOGS_IDS: Record<EntityType, ReadonlySet<number>> = {
 	master: new Set([0])
 };
 
-export const ENTITY_NEIGHBOR_TYPES: Record<EntityType, LoadType[]> = {
+export const ENTITY_NEIGHBOR_TYPES: Record<EntityType, NeighborGroup[]> = {
 	artist: ['artists', 'aliases', 'releases', 'master_releases'],
 	label: ['labels', 'releases'],
 	release: ['artists', 'labels', 'companies', 'credited_artists', 'linked_master'],
 	master: ['artists', 'releases', 'main_release']
 };
 
-export const RELATED_ENTITY_TYPE_MAP: Record<LoadType, EntityType> = {
+export const RELATED_ENTITY_TYPE_MAP: Record<NeighborGroup, EntityType> = {
 	artists: 'artist',
 	aliases: 'artist',
+	members: 'artist',
+	groups: 'artist',
+	credited_artists: 'artist',
 	labels: 'label',
-	releases: 'release',
-	master_releases: 'master',
-	main_release: 'release',
-	linked_master: 'master',
+	parent_label: 'label',
+	sublabels: 'label',
 	companies: 'label',
-	credited_artists: 'artist'
+	master_releases: 'master',
+	linked_master: 'master',
+	releases: 'release',
+	main_release: 'release',
 };
 
-export const PATCH_LOAD_TYPES = new Set<LoadType>([
-	'artists',
-	'labels',
-	'aliases',
-	'companies',
-	'credited_artists',
-	'main_release',
-	'linked_master'
-]);
-
-export const LOAD_TYPE_LABELS: Record<LoadType, string> = {
+export const NEIGHBOR_GROUP_LABELS: Partial<Record<NeighborGroup, string>> = {
 	artists: 'Load related artists',
 	aliases: 'Load artist aliases',
 	labels: 'Load related labels',
@@ -70,11 +64,11 @@ export const LOAD_TYPE_LABELS: Record<LoadType, string> = {
 	credited_artists: 'Load credited artists'
 };
 
-export const ARTIST_LOAD_TYPES: LoadType[] = ['artists', 'aliases', 'credited_artists'];
-export const LABEL_LOAD_TYPES: LoadType[] = ['labels', 'companies'];
-export const MASTER_RELEASE_LOAD_TYPES: LoadType[] = ['master_releases', 'releases', 'main_release', 'linked_master'];
-export const RELEASES_TAB_LOAD_TYPES: LoadType[] = ['master_releases', 'releases'];
+export const ARTIST_NEIGHBOR_GROUPS: NeighborGroup[] = ['artists', 'aliases', 'credited_artists'];
+export const LABEL_NEIGHBOR_GROUPS: NeighborGroup[] = ['labels', 'companies'];
+export const MASTER_RELEASE_NEIGHBOR_GROUPS: NeighborGroup[] = ['master_releases', 'releases', 'main_release', 'linked_master'];
+export const RELEASES_TAB_NEIGHBOR_GROUPS: NeighborGroup[] = ['master_releases', 'releases'];
 
-export const ARTIST_GROUPS = ['artist'];
-export const MASTER_RELEASE_GROUPS = ['master', 'release'];
-export const LABEL_GROUPS = ['label'];
+export const ARTIST_GROUPS: EntityType[] = ['artist'];
+export const MASTER_RELEASE_GROUPS: EntityType[] = ['master', 'release'];
+export const LABEL_GROUPS: EntityType[] = ['label'];

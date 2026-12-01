@@ -2,12 +2,12 @@ import { graph } from '../../graph/graph';
 import { plugin as source } from '../../plugins/discogs';
 import { LOAD_ACTION_CONFIG } from './patch-config';
 
-import type { EntityDocument, EntityType, LoadType } from '../../plugins/discogs';
+import type { EntityDocument, EntityType, NeighborGroup } from '../../plugins/discogs';
 import type { GraphNode, GraphPatch } from '../../graph/types';
 import type { LoadAction } from './patch-config';
 
-function getLoadAction(node: GraphNode, loadType: LoadType): LoadAction | undefined {
-	return LOAD_ACTION_CONFIG[loadType]?.[node.type as EntityType];
+function getLoadAction(node: GraphNode, neighborGroup: NeighborGroup): LoadAction | undefined {
+	return LOAD_ACTION_CONFIG[neighborGroup]?.[node.type as EntityType];
 }
 
 function getDocumentPatch(
@@ -25,9 +25,9 @@ function getDocumentPatch(
 async function getReleasesPatch(
 	node: GraphNode,
 	loadAction: Extract<LoadAction, { source: 'releases' }>,
-	loadType: LoadType
+	neighborGroup: NeighborGroup
 ) {
-	const response = await source.fetch.fetchPagedDocument(node.type as EntityType, node.externalId, loadType);
+	const response = await source.fetch.fetchPagedDocument(node.type as EntityType, node.externalId, neighborGroup);
 
 	if (!response) return;
 
@@ -37,13 +37,13 @@ async function getReleasesPatch(
 async function getCustomPatch(
 	node: GraphNode,
 	loadAction: Extract<LoadAction, { source: 'custom' }>,
-	loadType: LoadType
+	neighborGroup: NeighborGroup
 ) {
 	const document = source.stores.documentStore.get(node.id);
 
 	if (!document) return;
 
-	const fetch = loadType === 'main_release'
+	const fetch = neighborGroup === 'main_release'
 		? source.queries.getMainReleaseDocument
 		: source.queries.getLinkedMasterDocument;
 
@@ -56,9 +56,9 @@ async function getCustomPatch(
 
 export async function runPatchLoadAction(
 	node: GraphNode,
-	loadType: LoadType
+	neighborGroup: NeighborGroup
 ): Promise<void> {
-	const loadAction = getLoadAction(node, loadType);
+	const loadAction = getLoadAction(node, neighborGroup);
 
 	if (!loadAction) return;
 
@@ -71,13 +71,13 @@ export async function runPatchLoadAction(
 
 		switch (loadAction.source) {
 			case 'custom':
-				patch = await getCustomPatch(node, loadAction, loadType);
+				patch = await getCustomPatch(node, loadAction, neighborGroup);
 				break;
 			case 'document':
 				patch = getDocumentPatch(node, loadAction);
 				break;
 			case 'releases':
-				patch = await getReleasesPatch(node, loadAction, loadType);
+				patch = await getReleasesPatch(node, loadAction, neighborGroup);
 				break;
 		}
 

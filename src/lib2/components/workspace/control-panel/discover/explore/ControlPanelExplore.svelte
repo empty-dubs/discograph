@@ -12,14 +12,14 @@
 	</ControlPanelExploreSection>
 
 	<ControlPanelExploreSection title="Artists" entityTypes={source.constants.artistGroups}>
-		<NodeLoadActions loadTypes={source.constants.artistLoadTypes} />
+		<NodeLoadActions neighborGroups={source.constants.artistNeighborGroups} />
 	</ControlPanelExploreSection>
 
 	<ControlPanelExploreSection title="Masters/Releases" entityTypes={source.constants.masterReleaseGroups}>
-		<NodeLoadActions loadTypes={source.constants.masterReleaseLoadTypes} />
+		<NodeLoadActions neighborGroups={source.constants.masterReleaseNeighborGroups} />
 	</ControlPanelExploreSection>
 
 	<ControlPanelExploreSection title="Labels" entityTypes={source.constants.labelGroups}>
-		<NodeLoadActions loadTypes={source.constants.labelLoadTypes} />
+		<NodeLoadActions neighborGroups={source.constants.labelNeighborGroups} />
 	</ControlPanelExploreSection>
 </div>

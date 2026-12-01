@@ -1,4 +1,4 @@
-import type { EntityType, LoadType } from '../../../plugins/discogs';
+import type { EntityType, NeighborGroup } from '../../../plugins/discogs';
 
 export type CrawlMode = 'artist-artist' | 'label-label';
 
@@ -9,7 +9,7 @@ class CrawlState {
 	cancelRequested = $state(false);
 
 	entityType: EntityType = $derived(this.mode === 'artist-artist' ? 'artist' : 'label');
-	loadTypes: LoadType[] = $derived.by(() => {
+	neighborGroups: NeighborGroup[] = $derived.by(() => {
 		switch (this.mode) {
 			case 'artist-artist':
 				return ['artists', 'aliases'];

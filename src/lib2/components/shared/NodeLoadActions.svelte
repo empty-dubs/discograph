@@ -5,85 +5,85 @@
 	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import NodeLoadButton from './NodeLoadButton.svelte';
 
-	import type { LoadType } from '../../plugins/discogs';
+	import type { NeighborGroup } from '../../plugins/discogs';
 
 	type LoadButtonState = {
 		label: string;
 		loaded: boolean;
 		exhausted: boolean;
-		type: string;
+		type: NeighborGroup;
 	};
 
 	interface Props {
 		layout?: 'menu' | 'stack';
 		buttonVariant?: 'ghost' | 'standard';
-		loadTypes?: LoadType[];
+		neighborGroups?: NeighborGroup[];
 	}
 
 	let {
 		layout = 'stack',
 		buttonVariant = 'ghost',
-		loadTypes
+		neighborGroups
 	}: Props = $props();
 
 	const node = $derived(SelectedNodeState);
 
-	function pagedLoadButtonState(loadType: 'releases' | 'master_releases'): LoadButtonState {
-		const loaded = node.hasPagedDocument(loadType);
+	function pagedLoadButtonState(neighborGroup: NeighborGroup): LoadButtonState {
+		const loaded = node.hasPagedDocument(neighborGroup);
 		const label = loaded
-			? `Load more ${loadType === 'master_releases' ? 'master releases' : 'releases'}`
-			: source.constants.loadTypeLabels[loadType];
+			? `Load more ${neighborGroup === 'master_releases' ? 'master releases' : 'releases'}`
+			: source.constants.neighborGroupLabels[neighborGroup] ?? '';
 
 		return {
 			label,
 			loaded,
-			exhausted: loaded && !node.hasMorePages(loadType),
-			type: loadType
+			exhausted: loaded && !node.hasMorePages(neighborGroup),
+			type: neighborGroup
 		};
 	}
 
-	function documentLoadButtonState(loadType: LoadType): LoadButtonState {
-		const loaded = node.isLoadTypeCompleted(loadType);
-		const label = source.constants.loadTypeLabels[loadType];
+	function documentLoadButtonState(neighborGroup: NeighborGroup): LoadButtonState {
+		const loaded = node.isNeighborGroupExhausted(neighborGroup);
+		const label = source.constants.neighborGroupLabels[neighborGroup] ?? '';
 
-		return { label, loaded, exhausted: loaded, type: loadType };
+		return { label, loaded, exhausted: loaded, type: neighborGroup };
 	}
 
-	function getLoadButtonState(loadType: LoadType): LoadButtonState {
-		if (loadType === 'releases') return pagedLoadButtonState('releases');
-		if (loadType === 'master_releases') return pagedLoadButtonState('master_releases');
+	function getLoadButtonState(neighborGroup: NeighborGroup): LoadButtonState {
+		if (neighborGroup === 'releases') return pagedLoadButtonState('releases');
+		if (neighborGroup === 'master_releases') return pagedLoadButtonState('master_releases');
 
-		return documentLoadButtonState(loadType);
+		return documentLoadButtonState(neighborGroup);
 	}
 
 	function isButtonDisabled(buttonState: LoadButtonState): boolean {
 		if (!node.id || !node.attributes) return true;
 		if (node.isBlocked || node.isLoading || crawlState.isRunning || !node.isEntityDocumentLoaded) return true;
-		if (!node.neighborTypes.includes(buttonState.type as LoadType)) return true;
+		if (!node.neighborTypes.includes(buttonState.type)) return true;
 
 		return buttonState.exhausted;
 	}
 </script>
 
 {#if layout === 'menu'}
-	{#each loadTypes as loadType (loadType)}
-		{const buttonState = $derived(getLoadButtonState(loadType));}
+	{#each neighborGroups as neighborGroup}
+		{const buttonState = $derived(getLoadButtonState(neighborGroup));}
 		<button
 			type="button"
 			class="ui-list-button"
 			disabled={isButtonDisabled(buttonState)}
-			onclick={() => node.runLoadAction(loadType)}
+			onclick={() => node.runLoadAction(neighborGroup)}
 		>
 			{buttonState.label}
 		</button>
 	{/each}
 {:else}
-	{#each loadTypes as loadType (loadType)}
-		{const buttonState = $derived(getLoadButtonState(loadType));}
+	{#each neighborGroups as neighborGroup}
+		{const buttonState = $derived(getLoadButtonState(neighborGroup));}
 		<NodeLoadButton
 			variant={buttonVariant}
 			disabled={isButtonDisabled(buttonState)}
-			onclick={() => node.runLoadAction(loadType)}
+			onclick={() => node.runLoadAction(neighborGroup)}
 		>
 			{buttonState.label}
 		</NodeLoadButton>

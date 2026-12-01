@@ -1,4 +1,4 @@
-import { RELEASES_TAB_LOAD_TYPES } from '../constants';
+import { RELEASES_TAB_NEIGHBOR_GROUPS } from '../constants';
 import { getEntityId } from '../compositions';
 import { documentStore } from '../stores/documents.svelte';
 import { pagedDocumentStore } from '../stores/paged-documents.svelte';
@@ -28,8 +28,8 @@ export function isReleaseParentType(type: string): boolean {
 function collectReleases(id: string): PagedRelease[] {
 	const allReleases: PagedRelease[] = [];
 
-	for (const loadType of RELEASES_TAB_LOAD_TYPES) {
-		const releases = releasesStore.get(id, loadType);
+	for (const neighborGroup of RELEASES_TAB_NEIGHBOR_GROUPS) {
+		const releases = releasesStore.get(id, neighborGroup);
 
 		allReleases.push(...releases);
 	}
@@ -127,8 +127,8 @@ export function getTotalReleasesCount(id: string, entityType: EntityType): numbe
 
 	if (!isReleaseParentType(entityType)) return null;
 
-	for (const loadType of RELEASES_TAB_LOAD_TYPES) {
-		const document = pagedDocumentStore.get(id, loadType);
+	for (const neighborGroup of RELEASES_TAB_NEIGHBOR_GROUPS) {
+		const document = pagedDocumentStore.get(id, neighborGroup);
 
 		if (document?.pagination?.items != null) return document.pagination.items;
 	}

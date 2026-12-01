@@ -2,16 +2,19 @@ import { SvelteMap } from 'svelte/reactivity';
 
 import { dedupeById } from '../transformations';
 
-import type { EntityType, LoadType, PagedDocument, PagedRelease } from '../types';
+import type { EntityType, NeighborGroup, PagedDocument, PagedRelease } from '../types';
 
 function getReleases(
 	document: PagedDocument,
-	loadType: LoadType,
+	neighborGroup: NeighborGroup,
 	parentType: EntityType
 ): PagedRelease[] {
 	if ('versions' in document) {
-		if (parentType !== 'master' || loadType !== 'releases') {
-			throw new Error('Invalid load type for master versions');
+		if (parentType !== 'master') {
+			throw new Error('Invalid parent type for master versions');
+		}
+		if (neighborGroup !== 'releases') {
+			throw new Error('Invalid neighbor group for master versions');
 		}
 
 		return document.versions;
@@ -22,11 +25,11 @@ function getReleases(
 	}
 
 	if (parentType === 'label') {
-		return loadType === 'releases' ? document.releases : [];
+		return neighborGroup === 'releases' ? document.releases : [];
 	}
 
 	if (parentType === 'artist') {
-		const kind = loadType === 'master_releases' ? 'master' : 'release';
+		const kind = neighborGroup === 'master_releases' ? 'master' : 'release';
 
 		return document.releases.filter((release) => 'type' in release && release.type === kind);
 	}
@@ -35,24 +38,24 @@ function getReleases(
 }
 
 class ReleasesStore {
-	releases = $state<SvelteMap<string, Map<LoadType,Array<PagedRelease>>>>(new SvelteMap());
+	releases = $state<SvelteMap<string, Map<NeighborGroup, Array<PagedRelease>>>>(new SvelteMap());
 
-	get(id: string, loadType: LoadType) {
-		return this.releases.get(id)?.get(loadType) ?? [];
+	get(id: string, neighborGroup: NeighborGroup) {
+		return this.releases.get(id)?.get(neighborGroup) ?? [];
 	}
 
-	set(id: string, document: PagedDocument, loadType: LoadType, parentType: EntityType) {
+	set(id: string, document: PagedDocument, neighborGroup: NeighborGroup, parentType: EntityType) {
 		const existing = new SvelteMap(this.releases);
 
 		const releaseGroups = new Map(existing.get(id) ?? []);
 
-		const existingReleases = releaseGroups.get(loadType) ?? [];
+		const existingReleases = releaseGroups.get(neighborGroup) ?? [];
 
-		const newReleases = getReleases(document, loadType, parentType);
+		const newReleases = getReleases(document, neighborGroup, parentType);
 
 		const releases = dedupeById([...existingReleases, ...newReleases]);
 
-		releaseGroups.set(loadType, releases);
+		releaseGroups.set(neighborGroup, releases);
 
 		existing.set(id, releaseGroups);
 
