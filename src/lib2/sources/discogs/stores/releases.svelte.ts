@@ -38,7 +38,7 @@ function getReleases(
 }
 
 class ReleasesStore {
-	releases = $state<SvelteMap<string, Map<NeighborGroup, Array<PagedRelease>>>>(new SvelteMap());
+	releases = $state<SvelteMap<string, SvelteMap<NeighborGroup, Array<PagedRelease>>>>(new SvelteMap());
 
 	get(id: string, neighborGroup: NeighborGroup) {
 		return this.releases.get(id)?.get(neighborGroup) ?? [];
@@ -47,7 +47,7 @@ class ReleasesStore {
 	set(id: string, document: PagedDocument, neighborGroup: NeighborGroup, parentType: EntityType) {
 		const existing = new SvelteMap(this.releases);
 
-		const releaseGroups = new Map(existing.get(id) ?? []);
+		const releaseGroups = existing.get(id) ?? new SvelteMap();
 
 		const existingReleases = releaseGroups.get(neighborGroup) ?? [];
 
