@@ -15,7 +15,7 @@ class SelectedNodeState {
 	isEntityDocumentLoading = $derived(this.entityDocumentStatus === 'loading');
 	isEntityDocumentLoaded = $derived(this.entityDocumentStatus === 'loaded');
 	isEntityDocumentFailed = $derived(this.entityDocumentStatus === 'failed');
-	isLoading = $derived(this.id ? source.stores.loadProgress.isInFlight(this.id) : false);
+	isLoading = $state(false);
 	entityInfo = $derived(this.document && this.attributes ? source.queries.getEntityInformation(this.document, this.attributes.type as EntityType) : undefined);
 	profileStatus = $derived(this.id ? profileState.getStatus(this.id) : undefined);
 	profileText = $derived(this.id && this.entityInfo ? profileState.getText(this.id) ?? this.entityInfo.profile : undefined);
@@ -123,6 +123,8 @@ class SelectedNodeState {
 	async runLoadAction(neighborGroup: NeighborGroup) {
 		if (!this.attributes) return;
 
+		this.isLoading = true;
+
 		if (neighborGroup === 'master_releases' || neighborGroup === 'releases') {
 			const document = await source.fetch.fetchPagedDocument(this.attributes.type as EntityType, this.attributes.externalId, neighborGroup);
 
@@ -130,6 +132,8 @@ class SelectedNodeState {
 		} else {
 			await runPatchLoadAction(this.attributes.id, this.attributes.type as EntityType, neighborGroup, this.document as EntityDocument);
 		}
+
+		this.isLoading = false;
 	}
 
 	async fetchProfile() {

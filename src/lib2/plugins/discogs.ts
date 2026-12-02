@@ -41,7 +41,6 @@ import { clear } from '../sources/discogs/session';
 import { documentStore } from '../sources/discogs/stores/documents.svelte';
 import { fetchError } from '../sources/discogs/stores/fetch-error.svelte';
 import { fetchStatus } from '../sources/discogs/stores/fetch-statuses.svelte';
-import { loadProgress } from '../sources/discogs/stores/load-progress.svelte';
 import { pagedDocumentStore } from '../sources/discogs/stores/paged-documents.svelte';
 import { releasesStore } from '../sources/discogs/stores/releases.svelte';
 
@@ -73,7 +72,6 @@ export const plugin = {
 		documentStore,
 		fetchError,
 		fetchStatus,
-		loadProgress,
 		pagedDocumentStore,
 		releasesStore,
 	},

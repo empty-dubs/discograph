@@ -20,35 +20,27 @@ export async function runPatchLoadAction(
 
 	if (!loadAction) return;
 
-	if (source.stores.loadProgress.documentsInFlight.has(entityId)) return;
+	let patch: GraphPatch | undefined;
 
-	source.stores.loadProgress.documentsInFlight.add(entityId);
+	switch (loadAction.source) {
+		case 'custom':
+			const fetch = neighborGroup === 'main_release'
+				? source.queries.getMainReleaseDocument
+				: source.queries.getLinkedMasterDocument;
 
-	try {
-		let patch: GraphPatch | undefined;
+			const neighborDocument = await fetch(document as EntityDocument);
 
-		switch (loadAction.source) {
-			case 'custom':
-				const fetch = neighborGroup === 'main_release'
-					? source.queries.getMainReleaseDocument
-					: source.queries.getLinkedMasterDocument;
+			if (!neighborDocument) return;
 
-				const neighborDocument = await fetch(document as EntityDocument);
-
-				if (!neighborDocument) return;
-
-				patch = loadAction.patch(neighborDocument, entityId);
-				break;
-			case 'document':
-				patch = loadAction.patch(document);
-				break;
-			case 'releases':
-				patch = loadAction.patch(document, entityId);
-				break;
-		}
-
-		if (patch) graph.applyPatchFromExpansion(entityId, patch);
-	} finally {
-		source.stores.loadProgress.documentsInFlight.delete(entityId);
+			patch = loadAction.patch(neighborDocument, entityId);
+			break;
+		case 'document':
+			patch = loadAction.patch(document);
+			break;
+		case 'releases':
+			patch = loadAction.patch(document, entityId);
+			break;
 	}
+
+	if (patch) graph.applyPatchFromExpansion(entityId, patch);
 }
