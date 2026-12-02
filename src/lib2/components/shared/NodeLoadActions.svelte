@@ -18,15 +18,22 @@
 		layout?: 'menu' | 'stack';
 		buttonVariant?: 'ghost' | 'standard';
 		neighborGroups?: NeighborGroup[];
+		onAction?: () => void;
 	}
 
 	let {
 		layout = 'stack',
 		buttonVariant = 'ghost',
-		neighborGroups
+		neighborGroups,
+		onAction
 	}: Props = $props();
 
 	const node = $derived(SelectedNodeState);
+
+	function handleClick(neighborGroup: NeighborGroup) {
+		void node.runPatch(neighborGroup);
+		onAction?.();
+	}
 
 	function pagedLoadButtonState(neighborGroup: NeighborGroup): LoadButtonState {
 		const loaded = node.hasPagedDocument(neighborGroup);
@@ -72,7 +79,7 @@
 			type="button"
 			class="ui-list-button"
 			disabled={isButtonDisabled(buttonState)}
-			onclick={() => node.runLoadAction(neighborGroup)}
+			onclick={() => handleClick(neighborGroup)}
 		>
 			{buttonState.label}
 		</button>
@@ -83,7 +90,7 @@
 		<NodeLoadButton
 			variant={buttonVariant}
 			disabled={isButtonDisabled(buttonState)}
-			onclick={() => node.runLoadAction(neighborGroup)}
+			onclick={() => handleClick(neighborGroup)}
 		>
 			{buttonState.label}
 		</NodeLoadButton>
