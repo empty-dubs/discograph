@@ -3,6 +3,7 @@ import { getEntityId } from '../compositions';
 import { documentStore } from '../stores/documents.svelte';
 import { pagedDocumentStore } from '../stores/paged-documents.svelte';
 import { releasesStore } from '../stores/releases.svelte';
+import { fetchSettings } from '../stores/fetch-settings.svelte';
 
 import type { EntityType, Master, NavigationPayload, PagedRelease } from '../types';
 
@@ -113,11 +114,15 @@ export function getReleases(id: string, entityType: EntityType): NavigationPaylo
 
 	return collectReleases(id)
 		.sort((a, b) => {
-			const yearDiff = getReleaseYearForSort(b) - getReleaseYearForSort(a);
+			if (fetchSettings.fetchOrder === 'title') {
+				return getReleaseTitle(a).localeCompare(getReleaseTitle(b));
+			} else {
+				const yearDiff = getReleaseYearForSort(a) - getReleaseYearForSort(b);
 
-			if (yearDiff !== 0) return yearDiff;
-
-			return getReleaseTitle(a).localeCompare(getReleaseTitle(b));
+				if (yearDiff !== 0) return yearDiff;
+	
+				return getReleaseTitle(a).localeCompare(getReleaseTitle(b));
+			}
 		})
 		.map((release) => getReleaseNavigationPayload(id, release));
 }

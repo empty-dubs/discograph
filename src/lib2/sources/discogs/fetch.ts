@@ -59,7 +59,7 @@ const PAGED_DOCUMENT_FETCH_PARAMS: Partial<Record<EntityType, PagedDocumentFetch
 	artist: (page) => ({
 		page,
 		per_page: fetchSettings.fetchCount,
-		sort: 'year'
+		sort: fetchSettings.fetchOrder
 	}),
 	label: (page) => ({
 		page,
@@ -68,7 +68,7 @@ const PAGED_DOCUMENT_FETCH_PARAMS: Partial<Record<EntityType, PagedDocumentFetch
 	master: (page) => ({
 		page,
 		per_page: fetchSettings.fetchCount,
-		sort: 'released'
+		sort: fetchSettings.fetchOrder === 'year' ? 'released' : 'title'
 	}),
 };
 

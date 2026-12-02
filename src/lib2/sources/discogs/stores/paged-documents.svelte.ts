@@ -3,7 +3,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import type { NeighborGroup, PagedDocument } from '../types';
 
 class PagedDocumentStore {
-	pagedDocuments = $state<SvelteMap<string, Map<NeighborGroup, PagedDocument>>>(new SvelteMap());
+	pagedDocuments = $state<SvelteMap<string, SvelteMap<NeighborGroup, PagedDocument>>>(new SvelteMap());
 
 	get(id: string, neighborGroup: NeighborGroup) {
 		return this.pagedDocuments.get(id)?.get(neighborGroup);
@@ -16,7 +16,7 @@ class PagedDocumentStore {
 	set(id: string, document: PagedDocument, neighborGroup: NeighborGroup) {
 		const existing = new SvelteMap(this.pagedDocuments);
 
-		const existingDocumentGroups = new Map(existing.get(id) ?? []);
+		const existingDocumentGroups = existing.get(id) ?? new SvelteMap();
 
 		existingDocumentGroups.set(neighborGroup, document);
 

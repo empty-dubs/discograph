@@ -8,13 +8,13 @@ import type {
 	Artist,
 	EntityDocument,
 	EntityInformation,
-	EntityPayload,
 	EntityType,
 	ExternalUrl,
 	Label,
 	Master,
 	Release,
-    ReleaseFormat
+    ReleaseFormat,
+	SearchResult
 } from '../types';
 
 export async function getEntityDocument(entityType: EntityType, entityExternalId: number): Promise<EntityDocument | undefined> {
@@ -54,7 +54,7 @@ export async function getLinkedMasterDocument(release: EntityDocument): Promise<
 }
 
 
-export function getEntityDisplayName(payload: EntityPayload | undefined, entityType: EntityType): string {
+export function getEntityDisplayName(payload: EntityDocument | SearchResult| undefined, entityType: EntityType): string {
 	const defaultDisplayName = `Unknown ${entityType}`;
 
 	if (!payload) return defaultDisplayName;

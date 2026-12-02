@@ -1,10 +1,10 @@
 import { graph } from '../../../graph/graph';
 import { collectDescendants } from '../../../graph/operations/crawl';
-import { runPatchLoadAction } from '../load-runner';
+import { runPatch } from '../patch';
 import { plugin as source } from '../../../plugins/discogs';
 import { profileState } from '../../../sources/discogs/stores/profile-state.svelte';
 
-import type { EntityType, NeighborGroup, NavigationPayload } from '../../../plugins/discogs';
+import type { EntityDocument, EntityType, NeighborGroup, NavigationPayload, PagedDocument } from '../../../plugins/discogs';
 
 class SelectedNodeState {
 	id = $derived(graph.presentation.selectedId);
@@ -15,7 +15,7 @@ class SelectedNodeState {
 	isEntityDocumentLoading = $derived(this.entityDocumentStatus === 'loading');
 	isEntityDocumentLoaded = $derived(this.entityDocumentStatus === 'loaded');
 	isEntityDocumentFailed = $derived(this.entityDocumentStatus === 'failed');
-	isLoading = $derived(this.id ? source.stores.loadProgress.isInFlight(this.id) : false);
+	isLoading = $state(false);
 	entityInfo = $derived(this.document && this.attributes ? source.queries.getEntityInformation(this.document, this.attributes.type as EntityType) : undefined);
 	profileStatus = $derived(this.id ? profileState.getStatus(this.id) : undefined);
 	profileText = $derived(this.id && this.entityInfo ? profileState.getText(this.id) ?? this.entityInfo.profile : undefined);
@@ -123,7 +123,17 @@ class SelectedNodeState {
 	async runLoadAction(neighborGroup: NeighborGroup) {
 		if (!this.attributes) return;
 
-		await runPatchLoadAction(this.attributes, neighborGroup);
+		this.isLoading = true;
+
+		if (neighborGroup === 'master_releases' || neighborGroup === 'releases') {
+			const document = await source.fetch.fetchPagedDocument(this.attributes.type as EntityType, this.attributes.externalId, neighborGroup);
+
+			await runPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, document as PagedDocument);
+		} else {
+			await runPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, this.document as EntityDocument);
+		}
+
+		this.isLoading = false;
 	}
 
 	async fetchProfile() {

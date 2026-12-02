@@ -20,7 +20,7 @@ function listingLabel(item: { title?: string; name?: string; artist?: string }):
 }
 
 export function buildFromArtistReleases(
-	artist: GraphNode,
+	artistId: string,
 	releases: ArtistRelease[],
 	kind: 'master' | 'release'
 ): GraphPatch {
@@ -28,12 +28,11 @@ export function buildFromArtistReleases(
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const linkType: RelationshipType = 'released';
-	const parentNodeId = artist.id;
 
 	for (const item of filtered) {
 		const nodeType = item.type === 'master' ? 'master' : 'release';
 		const nodeId = source.compositions.getEntityId(nodeType, item.id);
-		const linkId = source.compositions.getRelationshipId(parentNodeId, linkType, nodeId);
+		const linkId = source.compositions.getRelationshipId(artistId, linkType, nodeId);
 
 		nodes.push(createNode(nodeId, nodeType, item.title, item.id));
 
@@ -42,7 +41,7 @@ export function buildFromArtistReleases(
 		links.push(
 			createLink(
 				linkId,
-				parentNodeId,
+				artistId,
 				nodeId,
 				linkType,
 				undefined,
@@ -55,64 +54,60 @@ export function buildFromArtistReleases(
 	return dedupePatch({ nodes, links });
 }
 
-export function buildFromLabelReleases(label: GraphNode, releases: LabelRelease[]): GraphPatch {
+export function buildFromLabelReleases(labelId: string, releases: LabelRelease[]): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const linkType: RelationshipType = 'on_label';
-	const parentNodeId = label.id;
 	const nodeType: EntityType = 'release';
 
 	for (const item of releases) {
 		const nodeId = source.compositions.getEntityId(nodeType, item.id);
-		const linkId = source.compositions.getRelationshipId(nodeId, linkType, parentNodeId);
+		const linkId = source.compositions.getRelationshipId(nodeId, linkType, labelId);
 
 		nodes.push(createNode(nodeId, nodeType, listingLabel(item), item.id));
-		links.push(createLink(linkId, parentNodeId, nodeId, linkType, nodeId, parentNodeId));
+		links.push(createLink(linkId, labelId, nodeId, linkType, nodeId, labelId));
 	}
 
 	return dedupePatch({ nodes, links });
 }
 
-export function buildFromMasterVersions(master: GraphNode, versions: MasterVersion[]): GraphPatch {
+export function buildFromMasterVersions(masterId: string, versions: MasterVersion[]): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const linkType: RelationshipType = 'version_of';
-	const parentNodeId = master.id;
 	const nodeType: EntityType = 'release';
 
 	for (const version of versions) {
 		const nodeId = source.compositions.getEntityId(nodeType, version.id);
-		const linkId = source.compositions.getRelationshipId(parentNodeId, linkType, nodeId);
+		const linkId = source.compositions.getRelationshipId(masterId, linkType, nodeId);
 
 		nodes.push(createNode(nodeId, nodeType, version.title ?? `Release ${version.id}`, version.id));
-		links.push(createLink(linkId, parentNodeId, nodeId, linkType));
+		links.push(createLink(linkId, masterId, nodeId, linkType, nodeId, masterId));
 	}
 
 	return dedupePatch({ nodes, links });
 }
 
-export function buildMainReleaseFromMaster(release: Release, master: GraphNode): GraphPatch {
+export function buildMainReleaseFromMaster(release: Release, masterId: string): GraphPatch {
 	const nodeType: EntityType = 'release';
 	const linkType: RelationshipType = 'version_of';
-	const parentNodeId =  master.id;
 	const nodeId = source.compositions.getEntityId(nodeType, release.id);
-	const linkId = source.compositions.getRelationshipId(nodeId, linkType, parentNodeId);
+	const linkId = source.compositions.getRelationshipId(nodeId, linkType, masterId);
 
 	return {
 		nodes: [createNode(nodeId, nodeType, release.title ?? `Release ${release.id}`, release.id)],
-		links: [createLink(linkId, parentNodeId, nodeId, linkType, nodeId, parentNodeId)]
+		links: [createLink(linkId, masterId, nodeId, linkType, nodeId, masterId)]
 	};
 }
 
-export function buildMasterFromRelease(master: Master, release: GraphNode): GraphPatch {
+export function buildMasterFromRelease(master: Master, releaseId: string): GraphPatch {
 	const nodeType: EntityType = 'master';
 	const linkType: RelationshipType = 'version_of';
-	const parentNodeId = release.id;
 	const nodeId = source.compositions.getEntityId(nodeType, master.id);
-	const linkId = source.compositions.getRelationshipId(parentNodeId, linkType, nodeId);
+	const linkId = source.compositions.getRelationshipId(releaseId, linkType, nodeId);
 
 	return {
 		nodes: [createNode(nodeId, nodeType, master.title ?? `Master ${master.id}`, master.id)],
-		links: [createLink(linkId, parentNodeId, nodeId, linkType)]
+		links: [createLink(linkId, releaseId, nodeId, linkType)]
 	};
 }

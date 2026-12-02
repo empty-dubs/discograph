@@ -18,7 +18,7 @@ import {
 	buildMasterFromRelease
 } from './patches/releases';
 
-import type { GraphNode, GraphPatch } from '../../graph/types';
+import type { GraphPatch } from '../../graph/types';
 import type {
 	Artist,
 	ArtistReleasesResponse,
@@ -33,30 +33,12 @@ import type {
 	Release
 } from '../../plugins/discogs';
 
-type DocumentPatchAction = {
-	source: 'document';
-	patch: (payload: EntityDocument) => GraphPatch;
+export type PatchConfig = {
+	source: 'document' | 'releases' | 'custom';
+	patch: (payload: EntityDocument | PagedDocument, entityId?: string) => GraphPatch;
 };
 
-type ReleasesPatchAction = {
-	source: 'releases';
-	patch: (entity: GraphNode, payload: PagedDocument) => GraphPatch;
-};
-
-type CustomPatchAction = {
-	source: 'custom';
-	patch: (node: GraphNode, payload: EntityDocument) => GraphPatch;
-};
-
-export type LoadAction = DocumentPatchAction | ReleasesPatchAction | CustomPatchAction;
-
-export const LOAD_ACTION_CONFIG: Partial<Record<
-	NeighborGroup,
-	Partial<Record<
-		EntityType,
-		LoadAction
-	>>
->> = {
+export const PATCH_CONFIG: Partial<Record<NeighborGroup, Partial<Record<EntityType, PatchConfig>>>> = {
 	artists: {
 		artist: {
 			source: 'document',
@@ -102,33 +84,33 @@ export const LOAD_ACTION_CONFIG: Partial<Record<
 	releases: {
 		artist: {
 			source: 'releases',
-			patch: (artist, payload) => buildFromArtistReleases(artist, (payload as ArtistReleasesResponse).releases, 'release')
+			patch: (payload, entityId) => buildFromArtistReleases(entityId!, (payload as ArtistReleasesResponse).releases, 'release')
 		},
 		label: {
 			source: 'releases',
-			patch: (label, payload) => buildFromLabelReleases(label, (payload as LabelReleasesResponse).releases)
+			patch: (payload, entityId) => buildFromLabelReleases(entityId!, (payload as LabelReleasesResponse).releases)
 		},
 		master: {
 			source: 'releases',
-			patch: (master, payload) => buildFromMasterVersions(master, (payload as MasterVersionsResponse).versions)
+			patch: (payload, entityId) => buildFromMasterVersions(entityId!, (payload as MasterVersionsResponse).versions)
 		}
 	},
 	master_releases: {
 		artist: {
 			source: 'releases',
-			patch: (artist, payload) => buildFromArtistReleases(artist, (payload as ArtistReleasesResponse).releases, 'master')
+			patch: (payload, entityId) => buildFromArtistReleases(entityId!, (payload as ArtistReleasesResponse).releases, 'master')
 		}
 	},
 	main_release: {
 		master: {
 			source: 'custom',
-			patch: (node, payload) => buildMainReleaseFromMaster(payload as Release, node)
+			patch: (payload, entityId) => buildMainReleaseFromMaster(payload as Release, entityId!)
 		}
 	},
 	linked_master: {
 		release: {
 			source: 'custom',
-			patch: (node, payload) => buildMasterFromRelease(payload as Master, node)
+			patch: (payload, entityId) => buildMasterFromRelease(payload as Master, entityId!)
 		}
 	}
 };
