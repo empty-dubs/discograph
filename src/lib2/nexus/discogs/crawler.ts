@@ -87,7 +87,7 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 
 			// run the patch load actions for the node
 			for (const neighborGroup of crawlState.neighborGroups) {
-				if (!isNeighborGroupExhausted(node.id, document, neighborGroup)) await runPatchLoadAction(node, neighborGroup);
+				if (!isNeighborGroupExhausted(nodeId, document, neighborGroup)) await runPatchLoadAction(nodeId, crawlState.entityType, neighborGroup, document);
 			}
 		}
 	} catch (err) {

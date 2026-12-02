@@ -2,87 +2,53 @@ import { graph } from '../../graph/graph';
 import { plugin as source } from '../../plugins/discogs';
 import { LOAD_ACTION_CONFIG } from './patch-config';
 
-import type { EntityDocument, EntityType, NeighborGroup } from '../../plugins/discogs';
-import type { GraphNode, GraphPatch } from '../../graph/types';
+import type { EntityDocument, EntityType, NeighborGroup, PagedDocument } from '../../plugins/discogs';
+import type { GraphPatch } from '../../graph/types';
 import type { LoadAction } from './patch-config';
 
-function getLoadAction(node: GraphNode, neighborGroup: NeighborGroup): LoadAction | undefined {
-	return LOAD_ACTION_CONFIG[neighborGroup]?.[node.type as EntityType];
-}
-
-function getDocumentPatch(
-	node: GraphNode,
-	loadAction: Extract<LoadAction, { source: 'document' }>
-) {
-	const document = source.stores.documentStore.get(node.id);
-
-	if (!document) return;
-
-	return loadAction.patch(document);
-
-}
-
-async function getReleasesPatch(
-	node: GraphNode,
-	loadAction: Extract<LoadAction, { source: 'releases' }>,
-	neighborGroup: NeighborGroup
-) {
-	const response = await source.fetch.fetchPagedDocument(node.type as EntityType, node.externalId, neighborGroup);
-
-	if (!response) return;
-
-	return loadAction.patch(node, response);
-}
-
-async function getCustomPatch(
-	node: GraphNode,
-	loadAction: Extract<LoadAction, { source: 'custom' }>,
-	neighborGroup: NeighborGroup
-) {
-	const document = source.stores.documentStore.get(node.id);
-
-	if (!document) return;
-
-	const fetch = neighborGroup === 'main_release'
-		? source.queries.getMainReleaseDocument
-		: source.queries.getLinkedMasterDocument;
-
-	const response = await fetch(document as EntityDocument);
-
-	if (!response) return;
-
-	return loadAction.patch(node, response);
+function getLoadAction(entityType: EntityType, neighborGroup: NeighborGroup): LoadAction | undefined {
+	return LOAD_ACTION_CONFIG[neighborGroup]?.[entityType];
 }
 
 export async function runPatchLoadAction(
-	node: GraphNode,
-	neighborGroup: NeighborGroup
+	entityId: string,
+	entityType: EntityType,
+	neighborGroup: NeighborGroup,
+	document: EntityDocument | PagedDocument
 ): Promise<void> {
-	const loadAction = getLoadAction(node, neighborGroup);
+	const loadAction = getLoadAction(entityType, neighborGroup);
 
 	if (!loadAction) return;
 
-	if (source.stores.loadProgress.documentsInFlight.has(node.id)) return;
+	if (source.stores.loadProgress.documentsInFlight.has(entityId)) return;
 
-	source.stores.loadProgress.documentsInFlight.add(node.id);
+	source.stores.loadProgress.documentsInFlight.add(entityId);
 
 	try {
 		let patch: GraphPatch | undefined;
 
 		switch (loadAction.source) {
 			case 'custom':
-				patch = await getCustomPatch(node, loadAction, neighborGroup);
+				const fetch = neighborGroup === 'main_release'
+					? source.queries.getMainReleaseDocument
+					: source.queries.getLinkedMasterDocument;
+
+				const neighborDocument = await fetch(document as EntityDocument);
+
+				if (!neighborDocument) return;
+
+				patch = loadAction.patch(neighborDocument, entityId);
 				break;
 			case 'document':
-				patch = getDocumentPatch(node, loadAction);
+				patch = loadAction.patch(document);
 				break;
 			case 'releases':
-				patch = await getReleasesPatch(node, loadAction, neighborGroup);
+				patch = loadAction.patch(document, entityId);
 				break;
 		}
 
-		if (patch) graph.applyPatchFromExpansion(node.id, patch);
+		if (patch) graph.applyPatchFromExpansion(entityId, patch);
 	} finally {
-		source.stores.loadProgress.documentsInFlight.delete(node.id);
+		source.stores.loadProgress.documentsInFlight.delete(entityId);
 	}
 }

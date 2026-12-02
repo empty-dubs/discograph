@@ -4,7 +4,7 @@ import { runPatchLoadAction } from '../load-runner';
 import { plugin as source } from '../../../plugins/discogs';
 import { profileState } from '../../../sources/discogs/stores/profile-state.svelte';
 
-import type { EntityType, NeighborGroup, NavigationPayload } from '../../../plugins/discogs';
+import type { EntityDocument, EntityType, NeighborGroup, NavigationPayload, PagedDocument } from '../../../plugins/discogs';
 
 class SelectedNodeState {
 	id = $derived(graph.presentation.selectedId);
@@ -123,7 +123,13 @@ class SelectedNodeState {
 	async runLoadAction(neighborGroup: NeighborGroup) {
 		if (!this.attributes) return;
 
-		await runPatchLoadAction(this.attributes, neighborGroup);
+		if (neighborGroup === 'master_releases' || neighborGroup === 'releases') {
+			const document = await source.fetch.fetchPagedDocument(this.attributes.type as EntityType, this.attributes.externalId, neighborGroup);
+
+			await runPatchLoadAction(this.attributes.id, this.attributes.type as EntityType, neighborGroup, document as PagedDocument);
+		} else {
+			await runPatchLoadAction(this.attributes.id, this.attributes.type as EntityType, neighborGroup, this.document as EntityDocument);
+		}
 	}
 
 	async fetchProfile() {
