@@ -1,28 +1,28 @@
 import { graph } from '../../graph/graph';
 import { plugin as source } from '../../plugins/discogs';
-import { LOAD_ACTION_CONFIG } from './patch-config';
+import { PATCH_CONFIG } from './patch-config';
 
 import type { EntityDocument, EntityType, NeighborGroup, PagedDocument } from '../../plugins/discogs';
 import type { GraphPatch } from '../../graph/types';
-import type { LoadAction } from './patch-config';
+import type { PatchConfig } from './patch-config';
 
-function getLoadAction(entityType: EntityType, neighborGroup: NeighborGroup): LoadAction | undefined {
-	return LOAD_ACTION_CONFIG[neighborGroup]?.[entityType];
+function getPatchConfig(entityType: EntityType, neighborGroup: NeighborGroup): PatchConfig | undefined {
+	return PATCH_CONFIG[neighborGroup]?.[entityType];
 }
 
-export async function runPatchLoadAction(
+export async function runPatch(
 	entityId: string,
 	entityType: EntityType,
 	neighborGroup: NeighborGroup,
 	document: EntityDocument | PagedDocument
 ): Promise<void> {
-	const loadAction = getLoadAction(entityType, neighborGroup);
+	const patchConfig = getPatchConfig(entityType, neighborGroup);
 
-	if (!loadAction) return;
+	if (!patchConfig) return;
 
 	let patch: GraphPatch | undefined;
 
-	switch (loadAction.source) {
+	switch (patchConfig.source) {
 		case 'custom':
 			const fetch = neighborGroup === 'main_release'
 				? source.queries.getMainReleaseDocument
@@ -32,13 +32,13 @@ export async function runPatchLoadAction(
 
 			if (!neighborDocument) return;
 
-			patch = loadAction.patch(neighborDocument, entityId);
+			patch = patchConfig.patch(neighborDocument, entityId);
 			break;
 		case 'document':
-			patch = loadAction.patch(document);
+			patch = patchConfig.patch(document);
 			break;
 		case 'releases':
-			patch = loadAction.patch(document, entityId);
+			patch = patchConfig.patch(document, entityId);
 			break;
 	}
 

@@ -33,12 +33,12 @@ import type {
 	Release
 } from '../../plugins/discogs';
 
-export type LoadAction = {
+export type PatchConfig = {
 	source: 'document' | 'releases' | 'custom';
 	patch: (payload: EntityDocument | PagedDocument, entityId?: string) => GraphPatch;
 };
 
-export const LOAD_ACTION_CONFIG: Partial<Record<NeighborGroup, Partial<Record<EntityType, LoadAction>>>> = {
+export const PATCH_CONFIG: Partial<Record<NeighborGroup, Partial<Record<EntityType, PatchConfig>>>> = {
 	artists: {
 		artist: {
 			source: 'document',

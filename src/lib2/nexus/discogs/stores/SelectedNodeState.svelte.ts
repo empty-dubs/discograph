@@ -1,6 +1,6 @@
 import { graph } from '../../../graph/graph';
 import { collectDescendants } from '../../../graph/operations/crawl';
-import { runPatchLoadAction } from '../load-runner';
+import { runPatch } from '../patch';
 import { plugin as source } from '../../../plugins/discogs';
 import { profileState } from '../../../sources/discogs/stores/profile-state.svelte';
 
@@ -128,9 +128,9 @@ class SelectedNodeState {
 		if (neighborGroup === 'master_releases' || neighborGroup === 'releases') {
 			const document = await source.fetch.fetchPagedDocument(this.attributes.type as EntityType, this.attributes.externalId, neighborGroup);
 
-			await runPatchLoadAction(this.attributes.id, this.attributes.type as EntityType, neighborGroup, document as PagedDocument);
+			await runPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, document as PagedDocument);
 		} else {
-			await runPatchLoadAction(this.attributes.id, this.attributes.type as EntityType, neighborGroup, this.document as EntityDocument);
+			await runPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, this.document as EntityDocument);
 		}
 
 		this.isLoading = false;

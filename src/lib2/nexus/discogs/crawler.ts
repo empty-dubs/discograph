@@ -1,6 +1,6 @@
 import { graph } from '../../graph/graph';
 import { plugin as source } from '../../plugins/discogs';
-import { runPatchLoadAction } from './load-runner';
+import { runPatch } from './patch';
 import { crawlState } from './stores/CrawlState.svelte';
 
 import type { EntityDocument, EntityType, NavigationPayload, NeighborGroup } from '../../plugins/discogs';
@@ -87,7 +87,7 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 
 			// run the patch load actions for the node
 			for (const neighborGroup of crawlState.neighborGroups) {
-				if (!isNeighborGroupExhausted(nodeId, document, neighborGroup)) await runPatchLoadAction(nodeId, crawlState.entityType, neighborGroup, document);
+				if (!isNeighborGroupExhausted(nodeId, document, neighborGroup)) await runPatch(nodeId, crawlState.entityType, neighborGroup, document);
 			}
 		}
 	} catch (err) {
