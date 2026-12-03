@@ -47,6 +47,7 @@ interface ForceGraphTooltip {
 interface ForceGraphOptions {
 	nodePresentation: NodePresentationLookup;
 	onNodeClick: (nodeId: string) => void;
+	onNodeContextMenu?: (nodeId: string, event: MouseEvent) => void;
 	onTooltip: (tooltip: ForceGraphTooltip | null) => void;
 }
 
@@ -213,7 +214,7 @@ export class ForceGraph {
 			target: link.tail ?? link.child,
 		}));
 
-		const { onNodeClick, onTooltip } = this.options;
+		const { onNodeClick, onNodeContextMenu, onTooltip } = this.options;
 
 		this.gLinks
 			.selectAll<SVGGElement, SimulationLink>('g.link')
@@ -291,6 +292,11 @@ export class ForceGraph {
 
 		nodeGroups
 			.on('click', (_, d) => onNodeClick(d.id))
+			.on('contextmenu', (event, d) => {
+				event.preventDefault();
+				event.stopPropagation();
+				onNodeContextMenu?.(d.id, event);
+			})
 			.on('mouseenter', (event, d) => {
 				this.tooltipText = `${d.label} (${d.type})`;
 				onTooltip({ x: event.clientX, y: event.clientY, text: this.tooltipText });

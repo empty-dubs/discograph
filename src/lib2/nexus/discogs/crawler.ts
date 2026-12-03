@@ -2,6 +2,7 @@ import { graph } from '../../graph/graph';
 import { plugin as source } from '../../plugins/discogs';
 import { runPatch } from './patch';
 import { crawlState } from './stores/CrawlState.svelte';
+import { rateLimit } from '../../sources/discogs/stores/rate-limit.svelte';
 
 import type { EntityDocument, EntityType, NavigationPayload, NeighborGroup } from '../../plugins/discogs';
 import type { GraphNode } from '../../graph/types';
@@ -69,7 +70,11 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 			if (!node) continue;
 
 			// get the document for the node
-			const document = await source.queries.getEntityDocument(node.type as EntityType, node.externalId);
+			const document = await source.queries.getEntityDocument(
+				node.type as EntityType,
+				node.externalId,
+				() => rateLimit.acquireCrawlSlot()
+			);
 
 			// continue if the document is not found
 			if (!document) continue;

@@ -17,7 +17,11 @@ import type {
 	SearchResult
 } from '../types';
 
-export async function getEntityDocument(entityType: EntityType, entityExternalId: number): Promise<EntityDocument | undefined> {
+export async function getEntityDocument(
+	entityType: EntityType,
+	entityExternalId: number,
+	beforeFetch?: () => Promise<void>
+): Promise<EntityDocument | undefined> {
 	if (isBlocked(entityType, entityExternalId)) return;
 
 	const entityId = getEntityId(entityType, entityExternalId);
@@ -25,6 +29,7 @@ export async function getEntityDocument(entityType: EntityType, entityExternalId
 	let document = documentStore.get(entityId);
 
 	if (!document) {
+		await beforeFetch?.();
 		await fetchEntityDocument(entityType, entityExternalId);
 
 		document = documentStore.get(entityId);

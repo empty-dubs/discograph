@@ -120,20 +120,22 @@ class SelectedNodeState {
 		void source.queries.getEntityDocument(this.attributes.type as EntityType, this.attributes.externalId);
 	}
 
-	async runLoadAction(neighborGroup: NeighborGroup) {
+	async runPatch(neighborGroup: NeighborGroup) {
 		if (!this.attributes) return;
 
 		this.isLoading = true;
 
-		if (neighborGroup === 'master_releases' || neighborGroup === 'releases') {
-			const document = await source.fetch.fetchPagedDocument(this.attributes.type as EntityType, this.attributes.externalId, neighborGroup);
+		try {
+			if (neighborGroup === 'master_releases' || neighborGroup === 'releases') {
+				const document = await source.fetch.fetchPagedDocument(this.attributes.type as EntityType, this.attributes.externalId, neighborGroup);
 
-			await runPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, document as PagedDocument);
-		} else {
-			await runPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, this.document as EntityDocument);
+				await runPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, document as PagedDocument);
+			} else {
+				await runPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, this.document as EntityDocument);
+			}
+		} finally {
+			this.isLoading = false;
 		}
-
-		this.isLoading = false;
 	}
 
 	async fetchProfile() {

@@ -42,6 +42,7 @@ import { documentStore } from '../sources/discogs/stores/documents.svelte';
 import { fetchError } from '../sources/discogs/stores/fetch-error.svelte';
 import { fetchStatus } from '../sources/discogs/stores/fetch-statuses.svelte';
 import { pagedDocumentStore } from '../sources/discogs/stores/paged-documents.svelte';
+import { rateLimit } from '../sources/discogs/stores/rate-limit.svelte';
 import { releasesStore } from '../sources/discogs/stores/releases.svelte';
 
 export type {
@@ -73,6 +74,7 @@ export const plugin = {
 		fetchError,
 		fetchStatus,
 		pagedDocumentStore,
+		rateLimit,
 		releasesStore,
 	},
 	client: {
