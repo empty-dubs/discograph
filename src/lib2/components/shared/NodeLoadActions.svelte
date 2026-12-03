@@ -64,9 +64,16 @@
 	}
 
 	function isButtonDisabled(buttonState: LoadButtonState): boolean {
-		if (!node.id || !node.attributes) return true;
-		if (node.isBlocked || node.isLoading || crawlState.isRunning || !node.isEntityDocumentLoaded) return true;
-		if (!node.neighborTypes.includes(buttonState.type)) return true;
+		if (
+			!node.id
+			|| !node.attributes
+			|| node.isBlocked
+			|| node.isLoading
+			|| crawlState.isRunning
+			|| !node.isEntityDocumentLoaded
+			|| !node.neighborTypes.includes(buttonState.type)
+			|| source.stores.rateLimit.isRateLimited
+		) return true;
 
 		return buttonState.exhausted;
 	}
