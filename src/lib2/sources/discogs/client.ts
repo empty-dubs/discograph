@@ -1,7 +1,7 @@
 import { dev } from '$app/environment';
 
 import { API_BASE } from './constants';
-import { acquireRateLimitSlot } from './rate-limiter';
+import { rateLimit } from './stores/rate-limit.svelte';
 
 import type {
 	Artist,
@@ -30,7 +30,7 @@ async function request<T>(
 	path: string,
 	params?: Record<string, string | number | undefined>
 ): Promise<T> {
-	await acquireRateLimitSlot();
+	await rateLimit.acquireSlot();
 
 	const normalizedPath = path.replace(/^\//, '');
 	const url = dev
