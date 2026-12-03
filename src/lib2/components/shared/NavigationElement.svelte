@@ -18,11 +18,12 @@
 
 	function isDisabled(item: NavigationPayload): boolean {
 		return (
-			!item.externalId ||
-			!item.entityType ||
-			SelectedNodeState.isLoading ||
-			crawlState.isRunning ||
-			source.fetch.isBlocked(item.entityType, item.externalId)
+			!item.externalId
+			|| !item.entityType
+			|| source.fetch.isBlocked(item.entityType, item.externalId as number)
+			|| SelectedNodeState.isLoading
+			|| crawlState.isRunning
+			|| source.stores.rateLimit.isRateLimited
 		)
 
 	}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getCrawlNeighbors, runBFSCrawl } from '../../../../../nexus/discogs/crawler';
+	import { plugin as source } from '../../../../../plugins/discogs';
 	import { crawlState } from '../../../../../nexus/discogs/stores/CrawlState.svelte';
 	import SelectedNodeState from '../../../../../nexus/discogs/stores/SelectedNodeState.svelte';
 
@@ -24,6 +25,7 @@
 		|| !nodeTypeMatchesCrawlMode
 		|| hasNoCrawlNeighbors
 		|| crawlState.isRunning
+		|| source.stores.rateLimit.isRateLimited
 	);
 
 	$effect(() => {
