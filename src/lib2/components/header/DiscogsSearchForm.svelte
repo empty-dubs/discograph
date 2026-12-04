@@ -5,6 +5,7 @@
 	import { plugin as source } from '../../plugins/discogs';
 
 	import NodeTypePill from '../shared/NodeTypePill.svelte';
+	import SelectMenu from '../shared/SelectMenu.svelte';
 	import { searchState as search } from '../../nexus/discogs/stores/SearchState.svelte';
 
 	interface Props {
@@ -39,6 +40,7 @@
 		if (search.results.length === 0 && !search.showEmptyResultsMessage) return;
 
 		document.addEventListener('keydown', handleKeyDown);
+
 		return () => document.removeEventListener('keydown', handleKeyDown);
 	});
 
@@ -146,25 +148,19 @@
 		</div>
 	</form>
 {:else}
-	<div
-		class="hidden w-full min-w-0 items-center justify-start gap-2 sufficient:col-start-2 sufficient:flex"
-	>
-		<select
-			form={SEARCH_FORM_ID}
-			class="ui-field discogs-search-field min-w-0 flex-1 cursor-pointer text-center disabled:cursor-not-allowed"
-			aria-label="Entity type"
+	<div class="hidden w-full min-w-0 grid-cols-2 gap-2 sufficient:col-start-2 sufficient:grid">
+		<SelectMenu
+			id="discogs-search-type"
+			ariaLabel="Entity type"
 			bind:value={search.entityType}
 			disabled={search.isSearchBlocked}
-		>
-			{#each typeOptions as option (option.label)}
-				<option value={option.value}>{option.label}</option>
-			{/each}
-		</select>
+			options={typeOptions}
+		/>
 
 		<button
 			type="submit"
 			form={SEARCH_FORM_ID}
-			class="ui-button inline-flex flex-1 items-center justify-center"
+			class="ui-button inline-flex w-full min-w-0 items-center justify-center"
 			disabled={search.isSubmitDisabled}
 		>
 			{search.searching ? 'Searching…' : 'Search'}
@@ -182,8 +178,4 @@
 		display: none;
 	}
 
-	select.discogs-search-field {
-		appearance: auto;
-		line-height: 1.25rem;
-	}
 </style>

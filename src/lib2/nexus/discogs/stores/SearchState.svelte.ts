@@ -3,6 +3,8 @@ import { crawlState } from './CrawlState.svelte';
 import { seedFromSearchResult } from '../../bridge';
 import { plugin as source } from '../../../plugins/discogs';
 
+import SelectedNodeState from './SelectedNodeState.svelte';
+
 import type { EntityType, SearchResult } from '../../../plugins/discogs';
 
 export type SearchInfoLine = {
@@ -21,7 +23,10 @@ class SearchState {
 	showEmptyResultsMessage = $state(false);
 
 	isSearchBlocked = $derived(
-		this.searching || source.stores.rateLimit.isRateLimited || crawlState.isRunning
+		this.searching
+		|| source.stores.rateLimit.isRateLimited
+		|| crawlState.isRunning
+		|| SelectedNodeState.isLoading
 	);
 
 	isSubmitDisabled = $derived(this.isSearchBlocked || !this.query.trim());
