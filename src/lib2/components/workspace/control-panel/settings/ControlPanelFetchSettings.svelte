@@ -2,16 +2,19 @@
 	import { fetchSettings } from '../../../../sources/discogs/stores/fetch-settings.svelte';
 
 	import NumberInput from '../../../shared/NumberInput.svelte';
+	import SelectMenu from '../../../shared/SelectMenu.svelte';
 </script>
 
 <div class="flex w-full flex-col gap-3 md:w-44" role="group" aria-label="Fetch settings">
-	<div class="ui-stack">
-		<label class="ui-label" for="fetch-order">Release fetch order</label>
-		<select id="fetch-order" class="ui-field w-full" bind:value={fetchSettings.fetchOrder}>
-			<option value="year">Year</option>
-			<option value="title">Title</option>
-		</select>
-	</div>
+	<SelectMenu
+		id="fetch-order"
+		label="Release fetch order"
+		bind:value={fetchSettings.fetchOrder}
+		options={[
+			{ value: 'year', label: 'Year' },
+			{ value: 'title', label: 'Title' }
+		]}
+	/>
 
 	<NumberInput
 		id="fetch-count"

@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { getCrawlNeighbors, runBFSCrawl } from '../../../../../nexus/discogs/crawler';
+	import { plugin as source } from '../../../../../plugins/discogs';
 	import { crawlState } from '../../../../../nexus/discogs/stores/CrawlState.svelte';
 	import SelectedNodeState from '../../../../../nexus/discogs/stores/SelectedNodeState.svelte';
 
 	import NumberInput from '../../../../shared/NumberInput.svelte';
+	import SelectMenu from '../../../../shared/SelectMenu.svelte';
 
 	const node = $derived(SelectedNodeState);
 
@@ -24,6 +26,7 @@
 		|| !nodeTypeMatchesCrawlMode
 		|| hasNoCrawlNeighbors
 		|| crawlState.isRunning
+		|| source.stores.rateLimit.isRateLimited
 	);
 
 	$effect(() => {
@@ -36,18 +39,16 @@
 
 <div class="flex w-full min-w-0 flex-col gap-3" role="group" aria-label="Crawl settings">
 	<div class="grid min-w-0 grid-cols-2 gap-3">
-		<div class="ui-stack min-w-0">
-			<label class="ui-label" for="crawl-mode">Mode</label>
-			<select
-				id="crawl-mode"
-				class="ui-field w-full"
-				bind:value={crawlState.mode}
-				disabled={crawlState.isRunning}
-			>
-				<option value="artist-artist">artist-artist</option>
-				<option value="label-label">label-label</option>
-			</select>
-		</div>
+		<SelectMenu
+			id="crawl-mode"
+			label="Mode"
+			bind:value={crawlState.mode}
+			disabled={crawlState.isRunning}
+			options={[
+				{ value: 'artist-artist', label: 'artist-artist' },
+				{ value: 'label-label', label: 'label-label' }
+			]}
+		/>
 
 		<div class="min-w-0">
 			<NumberInput

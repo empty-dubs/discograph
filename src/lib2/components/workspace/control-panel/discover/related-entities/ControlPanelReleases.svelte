@@ -14,6 +14,7 @@
 			neighborGroups={source.constants.releasesTabNeighborGroups}
 			layout="stack"
 			buttonVariant="standard"
+			buttonLayout="row"
 		/>
 	</div>
 

@@ -17,15 +17,18 @@
 
 	let { item, layout = 'panel', onAction }: Props = $props();
 
-	const isResetDisabled = $derived(
+	const isActionDisabled = $derived(
 		!item
 		|| !item.externalId
+		|| !item.entityType
+		|| source.fetch.isBlocked(item.entityType, item.externalId as number)
 		|| SelectedNodeState.isLoading
 		|| crawlState.isRunning
+		|| source.stores.rateLimit.isRateLimited
 	);
 
 	function handleReset() {
-		if (isResetDisabled) return;
+		if (isActionDisabled) return;
 
 		seedFromGraphNode({
 			id: source.compositions.getEntityId(item.entityType as EntityType, item.externalId as number),
@@ -39,12 +42,11 @@
 
 <div class={layout === 'panel' ? 'flex flex-col gap-2' : ''}>
 	{const menuRole = $derived(layout === 'menu' ? 'menuitem' : undefined)}
-	{const isBlocked = $derived(source.fetch.isBlocked(item.entityType as EntityType, item.externalId as number))}
 
 	<NavigationButton
 		{layout}
 		role={menuRole}
-		disabled={isResetDisabled || isBlocked}
+		disabled={isActionDisabled}
 		onclick={handleReset}
 	>
 		Reset graph to this node
@@ -56,7 +58,7 @@
 		{layout}
 		role={menuRole}
 		href={discogsUrl}
-		disabled={!discogsUrl || isBlocked}
+		disabled={isActionDisabled || !discogsUrl}
 		onclick={() => onAction?.()}
 	>
 		View on Discogs
@@ -69,7 +71,7 @@
 			{layout}
 			role={menuRole}
 			href={discogsApiUrl}
-			disabled={!discogsApiUrl || isBlocked}
+			disabled={isActionDisabled || !discogsApiUrl}
 			onclick={() => onAction?.()}
 		>
 			View Payload
@@ -88,7 +90,7 @@
 		{layout}
 		role={menuRole}
 		href={youtubeUrl}
-		disabled={!youtubeUrl || isBlocked}
+		disabled={isActionDisabled || !youtubeUrl}
 		onclick={() => onAction?.()}
 	>
 		Search on YouTube

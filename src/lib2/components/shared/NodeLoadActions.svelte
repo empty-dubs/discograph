@@ -17,6 +17,7 @@
 	interface Props {
 		layout?: 'menu' | 'stack';
 		buttonVariant?: 'ghost' | 'standard';
+		buttonLayout?: 'column' | 'row';
 		neighborGroups?: NeighborGroup[];
 		onAction?: () => void;
 	}
@@ -24,6 +25,7 @@
 	let {
 		layout = 'stack',
 		buttonVariant = 'ghost',
+		buttonLayout = 'column',
 		neighborGroups,
 		onAction
 	}: Props = $props();
@@ -64,9 +66,16 @@
 	}
 
 	function isButtonDisabled(buttonState: LoadButtonState): boolean {
-		if (!node.id || !node.attributes) return true;
-		if (node.isBlocked || node.isLoading || crawlState.isRunning || !node.isEntityDocumentLoaded) return true;
-		if (!node.neighborTypes.includes(buttonState.type)) return true;
+		if (
+			!node.id
+			|| !node.attributes
+			|| node.isBlocked
+			|| node.isLoading
+			|| crawlState.isRunning
+			|| !node.isEntityDocumentLoaded
+			|| !node.neighborTypes.includes(buttonState.type)
+			|| source.stores.rateLimit.isRateLimited
+		) return true;
 
 		return buttonState.exhausted;
 	}
@@ -84,6 +93,20 @@
 			{buttonState.label}
 		</button>
 	{/each}
+{:else if buttonLayout === 'row'}
+	<div class="flex w-full min-w-0 gap-2">
+		{#each neighborGroups as neighborGroup}
+			{const buttonState = $derived(getLoadButtonState(neighborGroup));}
+			<NodeLoadButton
+				variant={buttonVariant}
+				class="min-w-0 flex-1"
+				disabled={isButtonDisabled(buttonState)}
+				onclick={() => handleClick(neighborGroup)}
+			>
+				{buttonState.label}
+			</NodeLoadButton>
+		{/each}
+	</div>
 {:else}
 	{#each neighborGroups as neighborGroup}
 		{const buttonState = $derived(getLoadButtonState(neighborGroup));}

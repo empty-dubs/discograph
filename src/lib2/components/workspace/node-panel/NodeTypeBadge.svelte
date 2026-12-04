@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { plugin as source } from '../../../plugins/discogs';
 
+	import NodeTypePill from '../../shared/NodeTypePill.svelte';
+
 	interface Props {
 		type: string;
 	}
@@ -12,11 +14,6 @@
 {#if entityPresentation}
 	<dt class="text-muted">Type</dt>
 	<dd class="m-0">
-		<span
-			class="node-type-surface box-border inline-flex w-[4.5rem] shrink-0 items-center justify-center rounded text-sm capitalize"
-			style:--badge-color={entityPresentation.color}
-		>
-			{entityPresentation.label}
-		</span>
+		<NodeTypePill {type}/>
 	</dd>
 {/if}
