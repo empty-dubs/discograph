@@ -33,9 +33,9 @@
 
 <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
 	<NodeDetailRow label="Name">{displayName}</NodeDetailRow>
-	<NodeTypeBadge type={entityType} />
+	<NodeTypeBadge type={entityType}/>
 	<NodeDetailRow label="Artist" show={showPrimaryArtist}>
-		<NavigationElement item={primaryArtist!} class="px-0 py-0.5" />
+		<NavigationElement item={primaryArtist!} hasPill={false} class="px-0 py-0.5" />
 	</NodeDetailRow>
 	<NodeDetailRow label={releaseTotalLabel} show={showReleaseTotal}>
 		{totalReleasesCount!.toLocaleString()}

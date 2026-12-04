@@ -4,15 +4,17 @@
 	import { crawlState } from '../../nexus/discogs/stores/CrawlState.svelte';
 	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import NavigationElementContextMenu from './NavigationElementContextMenu.svelte';
+	import NodeTypePill from './NodeTypePill.svelte';
 
 	import type { NavigationPayload } from '../../plugins/discogs';
 
 	interface Props {
 		item: NavigationPayload;
 		class?: string;
+		hasPill?: boolean;
 	}
 
-	let { item, class: className = '' }: Props = $props();
+	let { item, class: className = '', hasPill = true }: Props = $props();
 
 	let menu = $state<{ x: number; y: number } | null>(null);
 
@@ -49,6 +51,9 @@
 	onclick={openMenu}
 	oncontextmenu={openMenu}
 >
+	{#if hasPill && item.entityType}
+		<NodeTypePill type={item.entityType} />
+	{/if}
 	<span class="min-w-0 truncate">{item.label}</span>
 </button>
 

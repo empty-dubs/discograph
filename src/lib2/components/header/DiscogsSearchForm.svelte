@@ -7,6 +7,8 @@
 	import { seedFromSearchResult } from '../../nexus/bridge';
 	import { plugin as source } from '../../plugins/discogs';
 
+	import NodeTypePill from '../shared/NodeTypePill.svelte';
+
 	import type { EntityType, SearchResult } from '../../plugins/discogs';
 
 	type SearchInfo = {
@@ -199,7 +201,7 @@
 							disabled={source.fetch.isBlocked(result.type, result.id)}
 							onclick={() => pick(result)}
 						>
-							<span class="text-muted mr-2 uppercase">{result.type}</span>
+							<NodeTypePill type={result.type} />
 							{source.queries.getEntityDisplayName(result, result.type)}
 							{#if result.year}
 								<span class="text-muted"> {result.year}</span>
