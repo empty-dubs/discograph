@@ -29,8 +29,8 @@
 	let menu = $state<HTMLDivElement | null>(null);
 	let menuPosition = $state({ top: 0, left: 0, width: 0 });
 
-	const listLabel = $derived(`${id}-label`);
-	const listId = $derived(`${id}-listbox`);
+	const menuLabel = $derived(`${id}-label`);
+	const menuId = $derived(`${id}-listbox`);
 
 	const selectedOption = $derived(options.find((option) => option.value === value)?.label ?? '');
 
@@ -130,10 +130,10 @@
 			class="ui-field inline-flex w-full items-center justify-between gap-2"
 			disabled={disabled}
 			aria-label={label ? undefined : ariaLabel}
-			aria-labelledby={label ? listLabel : undefined}
+			aria-labelledby={label ? menuLabel : undefined}
 			aria-haspopup="listbox"
 			aria-expanded={open}
-			aria-controls={listId}
+			aria-controls={menuId}
 			onclick={toggleMenu}
 			onkeydown={handleKeyDown}
 		>
@@ -145,9 +145,9 @@
 
 		{#if open}
 			<ul
-				id={listId}
+				id={menuId}
 				role="listbox"
-				aria-labelledby={label ? listLabel : id}
+				aria-labelledby={label ? menuLabel : id}
 				tabindex="-1"
 				class="border-border bg-panel fixed z-[200] max-h-48 overflow-y-auto rounded-md border py-1 shadow-lg"
 				style:top="{menuPosition.top}px"
@@ -175,7 +175,7 @@
 
 {#if label}
 	<div class="ui-stack min-w-0">
-		<label class="ui-label" id={listLabel} for={id}>{label}</label>
+		<label class="ui-label" id={menuLabel} for={id}>{label}</label>
 		{@render dropdown()}
 	</div>
 {:else}
