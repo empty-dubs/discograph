@@ -1,8 +1,8 @@
 import { graph } from '../../../graph/graph';
 import { collectDescendants } from '../../../graph/operations/crawl';
+import { isNeighborGroupExhausted } from '../crawler';
 import { runPatch } from '../patch';
 import { plugin as source } from '../../../plugins/discogs';
-import { profileState } from '../../../sources/discogs/stores/profile-state.svelte';
 
 import type { EntityDocument, EntityType, NeighborGroup, NavigationPayload, PagedDocument } from '../../../plugins/discogs';
 
@@ -17,8 +17,8 @@ class SelectedNodeState {
 	isEntityDocumentFailed = $derived(this.entityDocumentStatus === 'failed');
 	isLoading = $state(false);
 	entityInfo = $derived(this.document && this.attributes ? source.queries.getEntityInformation(this.document, this.attributes.type as EntityType) : undefined);
-	profileStatus = $derived(this.id ? profileState.getStatus(this.id) : undefined);
-	profileText = $derived(this.id && this.entityInfo ? profileState.getText(this.id) ?? this.entityInfo.profile : undefined);
+	profileStatus = $derived(this.id ? source.stores.profileState.getStatus(this.id) : undefined);
+	profileText = $derived(this.id && this.entityInfo ? source.stores.profileState.getText(this.id) ?? this.entityInfo.profile : undefined);
 	isProfileLoading = $derived(this.profileStatus === 'loading');
 	isProfileFetched = $derived(this.profileStatus === 'fetched');
 	isProfileFailed = $derived(this.profileStatus === 'failed');
@@ -58,22 +58,12 @@ class SelectedNodeState {
 	isNeighborGroupExhausted(neighborGroup: NeighborGroup): boolean {
 		if (!this.id || !this.document || !this.attributes) return true;
 
-		const relatedEntities = source.queries.getRelatedEntities(this.document, this.attributes.type as EntityType, neighborGroup as NeighborGroup);
-		const relatedEntityType = source.constants.relatedEntityTypeMap[neighborGroup];
-
-		if (!relatedEntities || !relatedEntityType) return true;
-
-		const eligibleNeighbors = relatedEntities.filter((entity) => {
-			const relatedEntityId = source.compositions.getEntityId(relatedEntityType, entity.externalId);
-
-			return (
-				!graph.expansion.parentChildAdjacencyList.get(this.id!)?.has(relatedEntityId) &&
-				!graph.expansion.parentChildAdjacencyList.get(relatedEntityId)?.has(this.id!) &&
-				!source.fetch.isBlocked(relatedEntityType as EntityType, entity.externalId)
-			);
-		});
-
-		return eligibleNeighbors.length === 0;
+		return isNeighborGroupExhausted(
+			this.id,
+			this.document,
+			this.attributes.type as EntityType,
+			neighborGroup
+		);
 	}
 
 	collapseNode() {
@@ -91,11 +81,11 @@ class SelectedNodeState {
 		source.stores.pagedDocumentStore.delete(descendants);
 		source.stores.documentStore.delete(descendants);
 		source.stores.fetchStatus.delete(descendants);
-		profileState.delete(descendants);
+		source.stores.profileState.delete(descendants);
 
 		source.stores.pagedDocumentStore.delete(new Set([this.id]));
 		source.stores.releasesStore.delete(new Set([this.id]));
-		profileState.delete(new Set([this.id]));
+		source.stores.profileState.delete(new Set([this.id]));
 	}
 
 	hasMorePages(neighborGroup: NeighborGroup): boolean {
@@ -141,18 +131,18 @@ class SelectedNodeState {
 	async fetchProfile() {
 		if (!this.id || !this.entityInfo?.profile) return;
 
-		const status = profileState.getStatus(this.id);
+		const status = source.stores.profileState.getStatus(this.id);
 
 		if (status === 'fetched' || status === 'loading' || this.isEntityDocumentLoading) return;
 
-		profileState.setLoading(this.id);
+		source.stores.profileState.setLoading(this.id);
 
 		try {
 			const profileText = await source.queries.normalizeProfileText(this.entityInfo.profile);
 
-			profileState.setFetched(this.id, profileText);
+			source.stores.profileState.setFetched(this.id, profileText);
 		} catch {
-			profileState.setFailed(this.id);
+			source.stores.profileState.setFailed(this.id);
 		}
 	}
 }
