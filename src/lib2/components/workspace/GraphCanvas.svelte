@@ -81,6 +81,10 @@
 		forceGraph.toggleDirectedLinks(graph.presentation.showDirectedLinks);
 		forceGraph.toggleHighlightedLinkType(graph.presentation.highlightedLinkType);
 	});
+
+	$effect(() => {
+		if (graph.presentation.visibleNodes.length < 2) forceGraph?.resetZoom();
+	});
 </script>
 
 <div class="bg-canvas relative h-full w-full overflow-hidden rounded-lg">
