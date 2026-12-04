@@ -40,8 +40,10 @@ import { clear } from '../sources/discogs/session';
 
 import { documentStore } from '../sources/discogs/stores/documents.svelte';
 import { fetchError } from '../sources/discogs/stores/fetch-error.svelte';
+import { fetchSettings } from '../sources/discogs/stores/fetch-settings.svelte';
 import { fetchStatus } from '../sources/discogs/stores/fetch-statuses.svelte';
 import { pagedDocumentStore } from '../sources/discogs/stores/paged-documents.svelte';
+import { profileState } from '../sources/discogs/stores/profile-state.svelte';
 import { rateLimit } from '../sources/discogs/stores/rate-limit.svelte';
 import { releasesStore } from '../sources/discogs/stores/releases.svelte';
 
@@ -72,8 +74,10 @@ export const plugin = {
 	stores: {
 		documentStore,
 		fetchError,
+		fetchSettings,
 		fetchStatus,
 		pagedDocumentStore,
+		profileState,
 		rateLimit,
 		releasesStore,
 	},

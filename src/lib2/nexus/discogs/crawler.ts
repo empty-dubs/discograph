@@ -2,38 +2,46 @@ import { graph } from '../../graph/graph';
 import { plugin as source } from '../../plugins/discogs';
 import { runPatch } from './patch';
 import { crawlState } from './stores/CrawlState.svelte';
-import { rateLimit } from '../../sources/discogs/stores/rate-limit.svelte';
 
 import type { EntityDocument, EntityType, NavigationPayload, NeighborGroup } from '../../plugins/discogs';
 import type { GraphNode } from '../../graph/types';
 
 type QueueItem = { nodeId: string; depth: number };
 
-function isNeighborGroupExhausted(
-	nodeId: string,
-	document: EntityDocument,
-	neighborGroup: NeighborGroup
+function isNeighborCrawlable(
+	parentNodeId: string,
+	neighborEntityType: EntityType,
+	neighborExternalId: number
 ): boolean {
-	const relatedEntities = source.queries.getRelatedEntities(document, crawlState.entityType, neighborGroup);
+	const relatedEntityId = source.compositions.getEntityId(neighborEntityType, neighborExternalId);
 
-	const eligibleNeighbors = relatedEntities.filter((entity) => {
-		const relatedEntityId = source.compositions.getEntityId(crawlState.entityType, entity.externalId);
-
-		return (
-			!source.fetch.isBlocked(crawlState.entityType, entity.externalId)
-			&& !graph.expansion.parentChildAdjacencyList.get(nodeId)?.has(relatedEntityId)
-			&& !graph.expansion.parentChildAdjacencyList.get(relatedEntityId)?.has(nodeId)
-		);
-	});
-
-	return eligibleNeighbors.length === 0;
+	return (
+		!source.fetch.isBlocked(neighborEntityType, neighborExternalId) &&
+		!graph.expansion.parentChildAdjacencyList.get(parentNodeId)?.has(relatedEntityId) &&
+		!graph.expansion.parentChildAdjacencyList.get(relatedEntityId)?.has(parentNodeId)
+	);
 }
 
-export function getCrawlNeighbors(document: EntityDocument): NavigationPayload[] {
+export function isNeighborGroupExhausted(
+	nodeId: string,
+	document: EntityDocument,
+	entityType: EntityType,
+	neighborGroup: NeighborGroup
+): boolean {
+	const neighborEntityType = source.constants.relatedEntityTypeMap[neighborGroup];
+
+	if (!neighborEntityType) return true;
+
+	return !source.queries.getRelatedEntities(document, entityType, neighborGroup).some((entity) =>
+		isNeighborCrawlable(nodeId, entity.entityType ?? neighborEntityType, entity.externalId)
+	);
+}
+
+export function getCrawlNeighbors(document: EntityDocument, entityType: EntityType): NavigationPayload[] {
 	const neighbors = new Set<NavigationPayload>();
 
 	for (const neighborGroup of crawlState.neighborGroups) {
-		const relatedEntities = source.queries.getRelatedEntities( document, crawlState.entityType, neighborGroup);
+		const relatedEntities = source.queries.getRelatedEntities(document, entityType, neighborGroup);
 
 		relatedEntities.forEach((entity) => neighbors.add(entity));
 	}
@@ -69,18 +77,20 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 			// continue if the node is not found
 			if (!node) continue;
 
+			const entityType = node.type as EntityType;
+
 			// get the document for the node
 			const document = await source.queries.getEntityDocument(
-				node.type as EntityType,
+				entityType,
 				node.externalId,
-				() => rateLimit.acquireCrawlSlot()
+				() => source.stores.rateLimit.acquireCrawlSlot()
 			);
 
 			// continue if the document is not found
 			if (!document) continue;
 
 			// get the neighbors for the node
-			const neighbors = getCrawlNeighbors(document);
+			const neighbors = getCrawlNeighbors(document, entityType);
 
 			// push the neighbors to the queue
 			for (const neighbor of neighbors) {
@@ -92,7 +102,9 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 
 			// run the patch load actions for the node
 			for (const neighborGroup of crawlState.neighborGroups) {
-				if (!isNeighborGroupExhausted(nodeId, document, neighborGroup)) await runPatch(nodeId, crawlState.entityType, neighborGroup, document);
+				if (!isNeighborGroupExhausted(nodeId, document, entityType, neighborGroup)) {
+					await runPatch(nodeId, entityType, neighborGroup, document);
+				}
 			}
 		}
 	} catch (err) {

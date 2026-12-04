@@ -7,12 +7,14 @@
 	import NumberInput from '../../../../shared/NumberInput.svelte';
 	import SelectMenu from '../../../../shared/SelectMenu.svelte';
 
+	import type { EntityType } from '../../../../../plugins/discogs';
+
 	const node = $derived(SelectedNodeState);
 
 	const nodeTypeMatchesCrawlMode = $derived(node.attributes?.type === crawlState.entityType);
 	const hasNoCrawlNeighbors = $derived(
-		node.document && nodeTypeMatchesCrawlMode
-		? getCrawlNeighbors(node.document).length === 0
+		node.document && node.attributes && nodeTypeMatchesCrawlMode
+		? getCrawlNeighbors(node.document, node.attributes.type as EntityType).length === 0
 		: true
 	);
 

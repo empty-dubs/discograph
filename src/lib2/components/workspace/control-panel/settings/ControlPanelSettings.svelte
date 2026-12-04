@@ -2,11 +2,11 @@
 	import { CONTROL_PANEL_INFO_TEXT } from '../constants';
 
 	import ControlPanelInfo from '../ControlPanelInfo.svelte';
+	import ControlPanelFetchSettings from './ControlPanelFetchSettings.svelte';
 	import GraphDirectedLinksToggle from './GraphDirectedLinksToggle.svelte';
 	import GraphLinkFilters from './GraphLinkFilters.svelte';
 	import GraphLabelToggle from './GraphLabelToggle.svelte';
 	import GraphNodeFilters from './GraphNodeFilters.svelte';
-	import ControlPanelFetchSettings from './ControlPanelFetchSettings.svelte';
 
 	type SettingsTabId = 'entities' | 'relationships' | 'fetch';
 
