@@ -24,7 +24,7 @@
 	const layoutClass = $derived(layout === 'menu' ? 'ui-list-button' : 'ui-explore-link');
 	const disabledClass = $derived(disabled ? 'cursor-not-allowed opacity-50' : '');
 	const combinedClass = $derived(
-		`${layoutClass} ${disabledClass} ${href && !disabled && layout === 'panel' ? 'block' : ''} ${className}`.trim()
+		`${layoutClass} ${disabledClass} ${layout === 'panel' ? 'block px-0 py-0' : ''} ${className}`.trim()
 	);
 </script>
 

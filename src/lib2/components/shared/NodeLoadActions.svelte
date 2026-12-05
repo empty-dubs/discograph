@@ -94,7 +94,7 @@
 		</button>
 	{/each}
 {:else if buttonLayout === 'row'}
-	<div class="flex w-full min-w-0 gap-2">
+	<div class="flex w-full min-w-0 gap-1.5">
 		{#each neighborGroups as neighborGroup}
 			{const buttonState = $derived(getLoadButtonState(neighborGroup));}
 			<NodeLoadButton
