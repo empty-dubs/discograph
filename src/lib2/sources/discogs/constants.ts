@@ -72,3 +72,9 @@ export const RELEASES_TAB_NEIGHBOR_GROUPS: NeighborGroup[] = ['master_releases',
 export const ARTIST_GROUPS: EntityType[] = ['artist'];
 export const MASTER_RELEASE_GROUPS: EntityType[] = ['master', 'release'];
 export const LABEL_GROUPS: EntityType[] = ['label'];
+
+export const CRAWLABLE_ENTITY_TYPES: ReadonlySet<EntityType> = new Set(['artist', 'label']);
+export const CRAWLABLE_ENTITY_NEIGHBOR_GROUPS: Partial<Record<EntityType, NeighborGroup[]>> = {
+	artist: ['artists', 'aliases'],
+	label: ['labels']
+};
