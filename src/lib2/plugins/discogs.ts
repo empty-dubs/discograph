@@ -9,6 +9,8 @@ import {
 import {
 	ARTIST_GROUPS,
 	ARTIST_NEIGHBOR_GROUPS,
+	CRAWLABLE_ENTITY_TYPES,
+	CRAWLABLE_ENTITY_NEIGHBOR_GROUPS,
 	ENTITY_NEIGHBOR_TYPES,
 	LABEL_GROUPS,
 	LABEL_NEIGHBOR_GROUPS,
@@ -95,14 +97,16 @@ export const plugin = {
 	constants: {
 		artistGroups: ARTIST_GROUPS,
 		artistNeighborGroups: ARTIST_NEIGHBOR_GROUPS,
+		crawlableEntityTypes: CRAWLABLE_ENTITY_TYPES,
+		crawlableEntityNeighborGroups: CRAWLABLE_ENTITY_NEIGHBOR_GROUPS,
 		labelGroups: LABEL_GROUPS,
 		labelNeighborGroups: LABEL_NEIGHBOR_GROUPS,
 		neighborGroupLabels: NEIGHBOR_GROUP_LABELS,
 		masterReleaseGroups: MASTER_RELEASE_GROUPS,
 		masterReleaseNeighborGroups: MASTER_RELEASE_NEIGHBOR_GROUPS,
-		releasesTabNeighborGroups: RELEASES_TAB_NEIGHBOR_GROUPS,
 		neighborTypes: ENTITY_NEIGHBOR_TYPES,
-		relatedEntityTypeMap: RELATED_ENTITY_TYPE_MAP
+		relatedEntityTypeMap: RELATED_ENTITY_TYPE_MAP,
+		releasesTabNeighborGroups: RELEASES_TAB_NEIGHBOR_GROUPS,
 	},
 	fetch: {
 		fetchPagedDocument,

@@ -30,15 +30,15 @@
 	setContext(NODE_PANEL_ACCORDION_KEY, accordion);
 </script>
 
-<aside class="bg-panel flex h-full min-h-0 flex-col rounded-lg p-4">
+<aside class="bg-panel flex h-full min-h-0 flex-col rounded-lg px-4 py-0 overflow-hidden">
 	{#if node.id}
-		<div class="min-h-0 flex-1 overflow-y-auto">
-			<NodePanelDetails />
+		<div class="min-h-0 flex-1 flex flex-col overflow-hidden">
+			<NodePanelDetails/>
 		</div>
 	{/if}
 
 	{#if node.navigation}
-		<div class="border-border/50 mt-3 shrink-0 border-t pt-3">
+		<div class="border-border/50 border-t pt-2 pb-2 shrink-0">
 			<NavigationActions item={node.navigation} layout="panel" />
 		</div>
 	{/if}

@@ -39,8 +39,9 @@ export function isNeighborGroupExhausted(
 
 export function getCrawlNeighbors(document: EntityDocument, entityType: EntityType): NavigationPayload[] {
 	const neighbors = new Set<NavigationPayload>();
+	const crawlableNeighborGroups = source.constants.crawlableEntityNeighborGroups[entityType] ?? [];
 
-	for (const neighborGroup of crawlState.neighborGroups) {
+	for (const neighborGroup of crawlableNeighborGroups) {
 		const relatedEntities = source.queries.getRelatedEntities(document, entityType, neighborGroup);
 
 		relatedEntities.forEach((entity) => neighbors.add(entity));
@@ -99,9 +100,9 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 					depth: depth + 1
 				});
 			}
-
+			const crawlableNeighborGroups = source.constants.crawlableEntityNeighborGroups[entityType] ?? [];
 			// run the patch load actions for the node
-			for (const neighborGroup of crawlState.neighborGroups) {
+			for (const neighborGroup of crawlableNeighborGroups) {
 				if (!isNeighborGroupExhausted(nodeId, document, entityType, neighborGroup)) {
 					await runPatch(nodeId, entityType, neighborGroup, document);
 				}

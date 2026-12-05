@@ -5,15 +5,14 @@
 	import SelectedNodeState from '../../../../../nexus/discogs/stores/SelectedNodeState.svelte';
 
 	import NumberInput from '../../../../shared/NumberInput.svelte';
-	import SelectMenu from '../../../../shared/SelectMenu.svelte';
 
 	import type { EntityType } from '../../../../../plugins/discogs';
 
 	const node = $derived(SelectedNodeState);
 
-	const nodeTypeMatchesCrawlMode = $derived(node.attributes?.type === crawlState.entityType);
+	const isCrawlableEntityType = $derived(source.constants.crawlableEntityTypes.has(node.attributes?.type as EntityType));
 	const hasNoCrawlNeighbors = $derived(
-		node.document && node.attributes && nodeTypeMatchesCrawlMode
+		node.document && node.attributes && isCrawlableEntityType
 		? getCrawlNeighbors(node.document, node.attributes.type as EntityType).length === 0
 		: true
 	);
@@ -25,55 +24,46 @@
 		|| node.isBlocked
 		|| !node.isEntityDocumentLoaded
 		|| node.isLoading
-		|| !nodeTypeMatchesCrawlMode
+		|| !isCrawlableEntityType
 		|| hasNoCrawlNeighbors
 		|| crawlState.isRunning
 		|| source.stores.rateLimit.isRateLimited
 	);
 
-	$effect(() => {
-		if (crawlState.isRunning) return;
-
-		if (node.attributes?.type === 'artist') crawlState.mode = 'artist-artist';
-		else if (node.attributes?.type === 'label') crawlState.mode = 'label-label';
-	});
+	const crawlButtonLabel = $derived(
+		node.attributes?.type === 'artist'
+		? 'Crawl artists'
+		: node.attributes?.type === 'label'
+			? 'Crawl labels'
+			: 'Crawl'
+	);
 </script>
 
-<div class="flex w-full min-w-0 flex-col gap-3" role="group" aria-label="Crawl settings">
-	<div class="grid min-w-0 grid-cols-2 gap-3">
-		<SelectMenu
-			id="crawl-mode"
-			label="Mode"
-			bind:value={crawlState.mode}
+<div class="flex w-full min-w-0 items-end gap-3" role="group" aria-label="Crawl settings">
+	<div class="flex-1">
+		<NumberInput
+			id="crawl-depth"
+			label="Depth"
+			max={5}
 			disabled={crawlState.isRunning}
-			options={[
-				{ value: 'artist-artist', label: 'artist-artist' },
-				{ value: 'label-label', label: 'label-label' }
-			]}
+			bind:value={crawlState.depth}
 		/>
-
-		<div class="min-w-0">
-			<NumberInput
-				id="crawl-depth"
-				label="Depth"
-				max={5}
-				disabled={crawlState.isRunning}
-				bind:value={crawlState.depth}
-			/>
-		</div>
 	</div>
 
-	{#if crawlState.isRunning}
-		<button type="button" class="ui-button w-full" onclick={() => crawlState.cancelCrawl()}>
-			Stop
-		</button>
-	{:else}
-		<button
-			type="button"
-			class="ui-button w-full"
-			disabled={isCrawlDisabled}
-			onclick={async () => { await runBFSCrawl(node.attributes!) }}>
-			Crawl
-		</button>
-	{/if}
+	<div class="flex flex-col flex-1">
+		{#if crawlState.isRunning}
+			<button type="button" class="ui-button" onclick={() => crawlState.cancelCrawl()}>
+				Stop
+			</button>
+		{:else}
+			<button
+				type="button"
+				class="ui-button"
+				disabled={isCrawlDisabled}
+				onclick={async () => { await runBFSCrawl(node.attributes!) }}
+			>
+				{crawlButtonLabel}
+			</button>
+		{/if}
+	</div>
 </div>

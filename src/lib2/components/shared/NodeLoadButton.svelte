@@ -24,7 +24,7 @@
 	type="button"
 	class={
 		variant === 'standard'
-			? `ui-button ${className}`
+			? `ui-button-compact ${className}`
 			: `ui-ghost-button ${className}`
 	}
 	{disabled}

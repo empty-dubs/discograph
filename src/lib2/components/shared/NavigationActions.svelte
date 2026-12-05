@@ -40,7 +40,7 @@
 	}
 </script>
 
-<div class={layout === 'panel' ? 'flex flex-col gap-2' : ''}>
+<div class={layout === 'panel' ? 'flex flex-col gap-1' : ''}>
 	{const menuRole = $derived(layout === 'menu' ? 'menuitem' : undefined)}
 
 	<NavigationButton
