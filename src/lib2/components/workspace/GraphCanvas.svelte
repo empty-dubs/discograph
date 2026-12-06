@@ -3,7 +3,7 @@
 
 	import { ForceGraph } from '../../graph/force-graph';
 	import { graph } from '../../graph/graph';
-	import { nodePresentation } from '../../nexus/bridge';
+	import { nodePresentation } from '../../nexus/presentation';
 
 	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import GraphContextMenu from './GraphContextMenu.svelte';

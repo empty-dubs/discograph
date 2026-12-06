@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { isDev } from '$lib/app/dev';
-	import { seedFromGraphNode } from '../../nexus/bridge';
+	import { seedFromGraphNode } from '../../nexus/discogs/loader';
 	import { plugin as source } from '../../plugins/discogs';
 
 	import { crawlState } from '../../nexus/discogs/stores/CrawlState.svelte';

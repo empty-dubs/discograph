@@ -1,6 +1,6 @@
 import { graph } from '../../graph/graph';
 import { plugin as source } from '../../plugins/discogs';
-import { runPatch } from './patch';
+import { runPatch } from './loader';
 import { crawlState } from './stores/CrawlState.svelte';
 
 import type { EntityDocument, EntityType, NavigationPayload, NeighborGroup } from '../../plugins/discogs';
