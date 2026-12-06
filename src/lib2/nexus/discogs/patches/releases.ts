@@ -34,7 +34,7 @@ function dedupePatch(patch: GraphPatch): GraphPatch {
 	return { nodes, links };
 }
 
-export function buildFromArtistReleases(
+export function artistReleaseBatchPatch(
 	artistId: string,
 	releases: ArtistRelease[],
 	kind: 'master' | 'release'
@@ -66,7 +66,7 @@ export function buildFromArtistReleases(
 	return dedupePatch({ nodes, links });
 }
 
-export function buildFromLabelReleases(labelId: string, releases: LabelRelease[]): GraphPatch {
+export function labelReleaseBatchPatch(labelId: string, releases: LabelRelease[]): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const linkType: RelationshipType = 'on_label';
@@ -82,7 +82,7 @@ export function buildFromLabelReleases(labelId: string, releases: LabelRelease[]
 	return dedupePatch({ nodes, links });
 }
 
-export function buildFromMasterVersions(masterId: string, versions: MasterVersion[]): GraphPatch {
+export function masterVersionBatchPatch(masterId: string, versions: MasterVersion[]): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const linkType: RelationshipType = 'version_of';
@@ -105,14 +105,16 @@ export function buildFromMasterVersions(masterId: string, versions: MasterVersio
 	return dedupePatch({ nodes, links });
 }
 
-export function buildMainReleaseFromMaster(release: Release, masterId: string): GraphPatch {
+export function masterMainReleasePatch(release: Release, masterId: string): GraphPatch {
 	const nodeType: EntityType = 'release';
 	const linkType: RelationshipType = 'version_of';
+
 	return entityNeighborPatch(masterId, release.id, release.title ?? `Release ${release.id}`, nodeType, linkType, false);
 }
 
-export function buildMasterFromRelease(master: Master, releaseId: string): GraphPatch {
+export function releaseMasterPatch(master: Master, releaseId: string): GraphPatch {
 	const nodeType: EntityType = 'master';
 	const linkType: RelationshipType = 'version_of';
+
 	return entityNeighborPatch(releaseId, master.id, master.title ?? `Master ${master.id}`, nodeType, linkType, true);
 }

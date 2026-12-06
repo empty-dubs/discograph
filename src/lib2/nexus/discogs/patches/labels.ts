@@ -5,7 +5,7 @@ import { entityNeighborPatch } from './entity';
 import type { EntityType, Label, RelationshipType, Release } from '../../../plugins/discogs';
 import type { GraphLink, GraphNode, GraphPatch } from '../../../graph/types';
 
-export function buildFromLabel(label: Label): GraphPatch {
+export function labelBatchPatch(label: Label): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const nodeType: EntityType = 'label';
@@ -29,7 +29,7 @@ export function buildFromLabel(label: Label): GraphPatch {
 	return { nodes, links };
 }
 
-export function buildLabelsFromRelease(release: Release): GraphPatch {
+export function releaseLabelBatchPatch(release: Release): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const parentNodeType: EntityType = 'release';
@@ -47,7 +47,7 @@ export function buildLabelsFromRelease(release: Release): GraphPatch {
 	return { nodes, links };
 }
 
-export function buildCompaniesFromRelease(release: Release): GraphPatch {
+export function releaseCompanyBatchPatch(release: Release): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const parentNodeType: EntityType = 'release';

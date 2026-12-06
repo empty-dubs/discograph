@@ -1,21 +1,21 @@
 import {
-	buildAliasesFromArtist,
-	buildArtistsFromMaster,
-	buildArtistsFromRelease,
-	buildCreditedArtistsFromRelease,
-	buildFromArtist
+	artistAliasBatchPatch,
+	artistBatchPatch,
+	masterArtistBatchPatch,
+	releaseArtistBatchPatch,
+	releaseCreditedArtistBatchPatch,
 } from './patches/artists';
 import {
-	buildCompaniesFromRelease,
-	buildFromLabel,
-	buildLabelsFromRelease
+	labelBatchPatch,
+	releaseLabelBatchPatch,
+	releaseCompanyBatchPatch,
 } from './patches/labels';
 import {
-	buildFromArtistReleases,
-	buildFromLabelReleases,
-	buildFromMasterVersions,
-	buildMainReleaseFromMaster,
-	buildMasterFromRelease
+	artistReleaseBatchPatch,
+	labelReleaseBatchPatch,
+	masterVersionBatchPatch,
+	masterMainReleasePatch,
+	releaseMasterPatch,
 } from './patches/releases';
 
 import type { GraphPatch } from '../../graph/types';
@@ -42,75 +42,75 @@ export const PATCH_CONFIG: Partial<Record<NeighborGroup, Partial<Record<EntityTy
 	artists: {
 		artist: {
 			source: 'document',
-			patch: (payload) => buildFromArtist(payload as Artist),
+			patch: (payload) => artistBatchPatch(payload as Artist),
 		},
 		release: {
 			source: 'document',
-			patch: (payload) => buildArtistsFromRelease(payload as Release),
+			patch: (payload) => releaseArtistBatchPatch(payload as Release),
 		},
 		master: {
 			source: 'document',
-			patch: (payload) => buildArtistsFromMaster(payload as Master),
+			patch: (payload) => masterArtistBatchPatch(payload as Master),
 		}
 	},
 	aliases: {
 		artist: {
 			source: 'document',
-			patch: (payload) => buildAliasesFromArtist(payload as Artist),
+			patch: (payload) => artistAliasBatchPatch(payload as Artist),
 		}
 	},
 	labels: {
 		label: {
 			source: 'document',
-			patch: (payload) => buildFromLabel(payload as Label),
+			patch: (payload) => labelBatchPatch(payload as Label),
 		},
 		release: {
 			source: 'document',
-			patch: (payload) => buildLabelsFromRelease(payload as Release),
+			patch: (payload) => releaseLabelBatchPatch(payload as Release),
 		}
 	},
 	companies: {
 		release: {
 			source: 'document',
-			patch: (payload) => buildCompaniesFromRelease(payload as Release),
+			patch: (payload) => releaseCompanyBatchPatch(payload as Release),
 		}
 	},
 	credited_artists: {
 		release: {
 			source: 'document',
-			patch: (payload) => buildCreditedArtistsFromRelease(payload as Release),
+			patch: (payload) => releaseCreditedArtistBatchPatch(payload as Release),
 		}
 	},
 	releases: {
 		artist: {
 			source: 'releases',
-			patch: (payload, entityId) => buildFromArtistReleases(entityId!, (payload as ArtistReleasesResponse).releases, 'release')
+			patch: (payload, entityId) => artistReleaseBatchPatch(entityId!, (payload as ArtistReleasesResponse).releases, 'release')
 		},
 		label: {
 			source: 'releases',
-			patch: (payload, entityId) => buildFromLabelReleases(entityId!, (payload as LabelReleasesResponse).releases)
+			patch: (payload, entityId) => labelReleaseBatchPatch(entityId!, (payload as LabelReleasesResponse).releases)
 		},
 		master: {
 			source: 'releases',
-			patch: (payload, entityId) => buildFromMasterVersions(entityId!, (payload as MasterVersionsResponse).versions)
+			patch: (payload, entityId) => masterVersionBatchPatch(entityId!, (payload as MasterVersionsResponse).versions)
 		}
 	},
 	master_releases: {
 		artist: {
 			source: 'releases',
-			patch: (payload, entityId) => buildFromArtistReleases(entityId!, (payload as ArtistReleasesResponse).releases, 'master')
+			patch: (payload, entityId) => artistReleaseBatchPatch(entityId!, (payload as ArtistReleasesResponse).releases, 'master')
 		}
 	},
 	main_release: {
 		master: {
 			source: 'custom',
-			patch: (payload, entityId) => buildMainReleaseFromMaster(payload as Release, entityId!)
+			patch: (payload, entityId) => masterMainReleasePatch(payload as Release, entityId!)
 		}
 	},
 	linked_master: {
 		release: {
 			source: 'custom',
-			patch: (payload, entityId) => buildMasterFromRelease(payload as Master, entityId!)
+			patch: (payload, entityId) => releaseMasterPatch(payload as Master, entityId!)
 		}
 	}
 };

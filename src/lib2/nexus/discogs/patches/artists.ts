@@ -5,7 +5,7 @@ import { entityNeighborPatch } from './entity';
 import type { Artist, EntityType, Master, RelationshipType, Release } from '../../../plugins/discogs';
 import type { GraphLink, GraphNode, GraphPatch } from '../../../graph/types';
 
-export function buildFromArtist(artist: Artist): GraphPatch {
+export function artistBatchPatch(artist: Artist): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const nodeType: EntityType = 'artist';
@@ -29,7 +29,7 @@ export function buildFromArtist(artist: Artist): GraphPatch {
 	return { nodes, links };
 }
 
-export function buildAliasesFromArtist(artist: Artist): GraphPatch {
+export function artistAliasBatchPatch(artist: Artist): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const nodeType: EntityType = 'artist';
@@ -46,7 +46,7 @@ export function buildAliasesFromArtist(artist: Artist): GraphPatch {
 	return { nodes, links };
 }
 
-export function buildArtistsFromMaster(master: Master): GraphPatch {
+export function masterArtistBatchPatch(master: Master): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const parentNodeType: EntityType = 'master';
@@ -64,7 +64,7 @@ export function buildArtistsFromMaster(master: Master): GraphPatch {
 	return { nodes, links };
 }
 
-export function buildArtistsFromRelease(release: Release): GraphPatch {
+export function releaseArtistBatchPatch(release: Release): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const parentNodeType: EntityType = 'release';
@@ -82,7 +82,7 @@ export function buildArtistsFromRelease(release: Release): GraphPatch {
 	return { nodes, links };
 }
 
-export function buildCreditedArtistsFromRelease(release: Release): GraphPatch {
+export function releaseCreditedArtistBatchPatch(release: Release): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const parentNodeType: EntityType = 'release';
