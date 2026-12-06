@@ -1,11 +1,11 @@
 import { plugin as source } from '../../../plugins/discogs';
 
-import { createLink, createNode } from '../../../graph/factory';
+import { entityNeighborPatch } from './entity';
 
 import type { EntityType, Label, RelationshipType, Release } from '../../../plugins/discogs';
 import type { GraphLink, GraphNode, GraphPatch } from '../../../graph/types';
 
-export function buildFromLabel(label: Label): GraphPatch {
+export function labelBatchPatch(label: Label): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const nodeType: EntityType = 'label';
@@ -13,25 +13,23 @@ export function buildFromLabel(label: Label): GraphPatch {
 	const parentNodeId = source.compositions.getEntityId(nodeType, label.id);
 
 	for (const sublabel of label.sublabels ?? []) {
-		const nodeId = source.compositions.getEntityId(nodeType, sublabel.id);
-		const linkId = source.compositions.getRelationshipId(nodeId, linkType, parentNodeId);
+		const patch = entityNeighborPatch(parentNodeId, sublabel.id, sublabel.name, nodeType, linkType, false);
 
-		nodes.push(createNode(nodeId, nodeType, sublabel.name, sublabel.id));
-		links.push(createLink(linkId, parentNodeId, nodeId, linkType, nodeId, parentNodeId));
+		nodes.push(...patch.nodes);
+		links.push(...patch.links);
 	}
 
 	if (label.parent_label) {
-		const nodeId = source.compositions.getEntityId(nodeType, label.parent_label.id);
-		const linkId = source.compositions.getRelationshipId(parentNodeId, linkType, nodeId);
+		const patch = entityNeighborPatch(parentNodeId, label.parent_label.id, label.parent_label.name, nodeType, linkType, true);
 
-		nodes.push(createNode(nodeId, nodeType, label.parent_label.name, label.parent_label.id));
-		links.push(createLink(linkId, parentNodeId, nodeId, linkType));
+		nodes.push(...patch.nodes);
+		links.push(...patch.links);
 	}
 
 	return { nodes, links };
 }
 
-export function buildLabelsFromRelease(release: Release): GraphPatch {
+export function releaseLabelBatchPatch(release: Release): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const parentNodeType: EntityType = 'release';
@@ -40,17 +38,16 @@ export function buildLabelsFromRelease(release: Release): GraphPatch {
 	const parentNodeId = source.compositions.getEntityId(parentNodeType, release.id);
 
 	for (const label of release.labels ?? []) {
-		const nodeId = source.compositions.getEntityId(nodeType, label.id);
-		const linkId = source.compositions.getRelationshipId(parentNodeId, linkType, nodeId);
+		const patch = entityNeighborPatch(parentNodeId, label.id, label.name, nodeType, linkType, true);
 
-		nodes.push(createNode(nodeId, nodeType, label.name, label.id));
-		links.push(createLink(linkId, parentNodeId, nodeId, linkType));
+		nodes.push(...patch.nodes);
+		links.push(...patch.links);
 	}
 
 	return { nodes, links };
 }
 
-export function buildCompaniesFromRelease(release: Release): GraphPatch {
+export function releaseCompanyBatchPatch(release: Release): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const parentNodeType: EntityType = 'release';
@@ -59,11 +56,18 @@ export function buildCompaniesFromRelease(release: Release): GraphPatch {
 	const parentNodeId = source.compositions.getEntityId(parentNodeType, release.id);
 
 	for (const company of release.companies ?? []) {
-		const nodeId = source.compositions.getEntityId(nodeType, company.id);
-		const linkId = source.compositions.getRelationshipId(nodeId, linkType, parentNodeId);
+		const patch = entityNeighborPatch(
+			parentNodeId,
+			company.id,
+			company.name,
+			nodeType,
+			linkType,
+			false,
+			company.entity_type_name?.toLowerCase()
+		);
 
-		nodes.push(createNode(nodeId, nodeType, company.name, company.id));
-		links.push(createLink(linkId, parentNodeId, nodeId, linkType, nodeId, parentNodeId, company.entity_type_name?.toLowerCase()));
+		nodes.push(...patch.nodes);
+		links.push(...patch.links);
 	}
 
 	return { nodes, links };
