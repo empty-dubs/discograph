@@ -1,7 +1,7 @@
 import { graph } from '../../../graph/graph';
 import { collectDescendants } from '../../../graph/operations/crawl';
 import { isNeighborGroupExhausted } from '../crawler';
-import { runPatch } from '../patch';
+import { runPatch } from '../loader';
 import { plugin as source } from '../../../plugins/discogs';
 
 import type { EntityDocument, EntityType, NeighborGroup, NavigationPayload, PagedDocument } from '../../../plugins/discogs';

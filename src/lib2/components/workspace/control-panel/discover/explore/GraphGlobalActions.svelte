@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { clearSession, seedFromGraphNode } from '../../../../../nexus/bridge';
+	import { seedFromGraphNode } from '../../../../../nexus/discogs/loader';
+	import { resetWorkspace } from '../../../../../nexus/session';
 	import { graph } from '../../../../../graph/graph';
 	import { plugin as source } from '../../../../../plugins/discogs';
 
@@ -23,7 +24,7 @@
 		Reset graph to this node
 	</NodeLoadButton>
 
-	<NodeLoadButton disabled={clearDisabled} onclick={() => clearSession()}>
+	<NodeLoadButton disabled={clearDisabled} onclick={() => resetWorkspace()}>
 		Clear graph
 	</NodeLoadButton>
 </div>

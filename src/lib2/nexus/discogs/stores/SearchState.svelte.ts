@@ -1,6 +1,6 @@
 import { graph } from '../../../graph/graph';
 import { crawlState } from './CrawlState.svelte';
-import { seedFromSearchResult } from '../../bridge';
+import { seedFromSearchResult } from '../loader';
 import { plugin as source } from '../../../plugins/discogs';
 
 import SelectedNodeState from './SelectedNodeState.svelte';
