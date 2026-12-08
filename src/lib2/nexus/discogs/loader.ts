@@ -1,7 +1,7 @@
 import { graph } from '../../graph/graph';
 import { plugin as source } from '../../plugins/discogs';
 import { resetWorkspace } from '../session';
-import { searchResultPatch } from './patches/entity';
+import { nodePatch } from './patches/graph';
 import { PATCH_CONFIG } from './patch-config';
 
 import type { EntityDocument, EntityType, NeighborGroup, PagedDocument, SearchResult } from '../../plugins/discogs';
@@ -55,7 +55,7 @@ export async function seedFromSearchResult(result: SearchResult) {
 
 	if (!document) return;
 
-	const patch = searchResultPatch(document, result.type);
+	const patch = nodePatch(document, result.type);
 
 	if (!patch.nodes[0]) return;
 

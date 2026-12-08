@@ -24,7 +24,7 @@ function createLink(
 	return {id, parent, child, type, head, tail, label};
 }
 
-export function entityNeighborPatch(
+export function linkNodePatch(
     entityId: string,
     neighborId: number,
     neighborName: string,
@@ -50,7 +50,7 @@ export function entityNeighborPatch(
 	};
 }
 
-export function searchResultPatch(document: EntityDocument, entityType: EntityType): GraphPatch {
+export function nodePatch(document: EntityDocument, entityType: EntityType): GraphPatch {
 	return {
 		nodes: [
 			createNode(
