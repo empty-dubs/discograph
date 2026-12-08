@@ -67,6 +67,8 @@ export type {
 	PagedDocument,
 	RelationshipType,
 	Release,
+	ReleaseArtist,
+	ReleaseCompany,
 	SearchResult,
 	Track
 } from '../sources/discogs/types';

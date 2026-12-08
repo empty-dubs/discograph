@@ -1,4 +1,10 @@
-import { DISCOGS_API_ORIGIN, DISCOGS_WEB_ORIGIN, DISCOGS_WEB_SEGMENTS, YOUTUBE_SEARCH_BASE } from './constants';
+import {
+	API_BASE,
+	DISCOGS_API_SEGMENTS,
+	DISCOGS_WEB_ORIGIN,
+	DISCOGS_WEB_SEGMENTS,
+	YOUTUBE_SEARCH_BASE
+} from './constants';
 
 import type { EntityType } from './types';
 
@@ -24,7 +30,7 @@ export function getRelationshipId(source: string, type: string, target: string):
 export function getDiscogsApiUrl(type: EntityType, externalId: number): string | undefined  {
 	if (!externalId || !type) return undefined;
 
-	return `${DISCOGS_API_ORIGIN}/${DISCOGS_WEB_SEGMENTS[type]}s/${externalId}`;
+	return `${API_BASE}/${DISCOGS_API_SEGMENTS[type]}/${externalId}`;
 }
 
 export function getDiscogsWebsiteUrl(type: EntityType, externalId: number): string | undefined {

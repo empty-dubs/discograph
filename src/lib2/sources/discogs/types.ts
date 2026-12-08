@@ -118,7 +118,7 @@ export interface Label {
 	parent_label?: LabelRef;
 }
 
-interface ReleaseArtist {
+export interface ReleaseArtist {
 	id: number;
 	name: string;
 	anv?: string;
@@ -129,7 +129,7 @@ interface ReleaseArtist {
 	uri?: string;
 }
 
-interface ReleaseCompany {
+export interface ReleaseCompany {
 	id: number;
 	name: string;
 	catno?: string;

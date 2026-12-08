@@ -1,4 +1,4 @@
-import { entityNeighborPatch } from './entity';
+import { linkNodePatch } from './graph';
 
 import type {
 	ArtistRelease,
@@ -17,21 +17,63 @@ function dedupePatch(patch: GraphPatch): GraphPatch {
 	const knownLinkIds = new Set<string>();
 	const knownNodeIds = new Set<string>();
 
-	for (const node of patch.nodes) {
-		if (knownNodeIds.has(node.id)) continue;
+	(patch.nodes ?? []).forEach(node => {
+		if (knownNodeIds.has(node.id)) return;
 
 		knownNodeIds.add(node.id);
 		nodes.push(node);
-	}
+	});
 
-	for (const link of patch.links) {
-		if (knownLinkIds.has(link.id)) continue;
+	(patch.links ?? []).forEach(link => {
+		if (knownLinkIds.has(link.id)) return;
 
 		knownLinkIds.add(link.id);
 		links.push(link);
-	}
+	});
 
 	return { nodes, links };
+}
+
+export function artistReleasePatch(artistId: string, release: ArtistRelease, label: string): GraphPatch {
+	const nodeType = release.type === 'master' ? 'master' : 'release';
+	const linkType: RelationshipType = 'released';
+
+	return linkNodePatch(artistId, release.id, release.title, nodeType, linkType, true, label);
+}
+
+export function labelReleasePatch(labelId: string, release: LabelRelease): GraphPatch {
+	const nodeType: EntityType = 'release';
+	const linkType: RelationshipType = 'on_label';
+
+	return linkNodePatch(labelId, release.id, release.title, nodeType, linkType, false);
+}
+
+export function masterVersionPatch(masterId: string, version: MasterVersion): GraphPatch {
+	const nodeType: EntityType = 'release';
+	const linkType: RelationshipType = 'version_of';
+
+	return linkNodePatch(
+		masterId,
+		version.id,
+		version.title ?? `Release ${version.id}`,
+		nodeType,
+		linkType,
+		false
+	);
+}
+
+export function masterMainReleasePatch(release: Release, masterId: string): GraphPatch {
+	const nodeType: EntityType = 'release';
+	const linkType: RelationshipType = 'version_of';
+
+	return linkNodePatch(masterId, release.id, release.title, nodeType, linkType, false);
+}
+
+export function releaseMasterPatch(master: Master, releaseId: string): GraphPatch {
+	const nodeType: EntityType = 'master';
+	const linkType: RelationshipType = 'version_of';
+
+	return linkNodePatch(releaseId, master.id, master.title, nodeType, linkType, true);
 }
 
 export function artistReleaseBatchPatch(
@@ -39,29 +81,21 @@ export function artistReleaseBatchPatch(
 	releases: ArtistRelease[],
 	kind: 'master' | 'release'
 ): GraphPatch {
-	const filteredReleases = releases.filter((item) => item.type === kind);
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
-	const linkType: RelationshipType = 'released';
 
-	for (const release of filteredReleases) {
-		const nodeType = release.type === 'master' ? 'master' : 'release';
+	(releases.filter(release => release.type === kind) ?? []).forEach(release => {
 		const role = release.role?.toLowerCase();
 
-		const patch = entityNeighborPatch(
+		const patch = artistReleasePatch(
 			artistId,
-			release.id,
-			release.title,
-			nodeType,
-			linkType,
-			true,
-			role && role !== 'main' ? role : undefined
+			release,
+			role && role !== 'main' ? role : ''
 		);
 
 		nodes.push(...patch.nodes);
-
 		links.push(...patch.links);
-	}
+	});
 
 	return dedupePatch({ nodes, links });
 }
@@ -69,15 +103,13 @@ export function artistReleaseBatchPatch(
 export function labelReleaseBatchPatch(labelId: string, releases: LabelRelease[]): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
-	const linkType: RelationshipType = 'on_label';
-	const nodeType: EntityType = 'release';
 
-	for (const release of releases) {
-		const patch = entityNeighborPatch(labelId, release.id, release.title, nodeType, linkType, false);
+	(releases ?? []).forEach(release => {
+		const patch = labelReleasePatch(labelId, release);
 
 		nodes.push(...patch.nodes);
 		links.push(...patch.links);
-	}
+	});
 
 	return dedupePatch({ nodes, links });
 }
@@ -85,36 +117,13 @@ export function labelReleaseBatchPatch(labelId: string, releases: LabelRelease[]
 export function masterVersionBatchPatch(masterId: string, versions: MasterVersion[]): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
-	const linkType: RelationshipType = 'version_of';
-	const nodeType: EntityType = 'release';
 
-	for (const version of versions) {
-		const patch = entityNeighborPatch(
-			masterId,
-			version.id,
-			version.title ?? `Release ${version.id}`,
-			nodeType,
-			linkType,
-			false
-		);
+	(versions ?? []).forEach(version => {
+		const patch = masterVersionPatch(masterId, version);
 
 		nodes.push(...patch.nodes);
 		links.push(...patch.links);
-	}
+	});
 
 	return dedupePatch({ nodes, links });
-}
-
-export function masterMainReleasePatch(release: Release, masterId: string): GraphPatch {
-	const nodeType: EntityType = 'release';
-	const linkType: RelationshipType = 'version_of';
-
-	return entityNeighborPatch(masterId, release.id, release.title ?? `Release ${release.id}`, nodeType, linkType, false);
-}
-
-export function releaseMasterPatch(master: Master, releaseId: string): GraphPatch {
-	const nodeType: EntityType = 'master';
-	const linkType: RelationshipType = 'version_of';
-
-	return entityNeighborPatch(releaseId, master.id, master.title ?? `Master ${master.id}`, nodeType, linkType, true);
 }
