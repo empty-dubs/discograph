@@ -4,7 +4,7 @@ import { isNeighborGroupExhausted } from '../crawler';
 import { runPatch } from '../loader';
 import { plugin as source } from '../../../plugins/discogs';
 
-import type { EntityDocument, EntityType, NeighborGroup, NavigationPayload, PagedDocument } from '../../../plugins/discogs';
+import type { EntityDocument, EntityRepresentation, EntityType, NeighborGroup, PagedDocument } from '../../../plugins/discogs';
 
 class SelectedNodeState {
 	id = $derived(graph.presentation.selectedId);
@@ -26,16 +26,24 @@ class SelectedNodeState {
 	hasReleaseData = $derived(this.id ? source.queries.hasReleaseData(this.id) : false);
 	totalReleasesCount = $derived(this.id && this.attributes ? source.queries.getTotalReleasesCount(this.id, this.attributes.type as EntityType) : null);
 
-	navigation = $derived(
+	representation: EntityRepresentation | null = $derived(
 		this.attributes && this.entityInfo
 		? {
 			key: this.attributes.id,
 			label: this.entityInfo.displayName,
-			query: this.entityInfo.displayName,
+			entityName: this.entityInfo.displayName,
 			externalId: this.entityInfo.externalId,
 			entityType: this.entityInfo.entityType,
-			artist: this.entityInfo.primaryArtist?.label,
-			year: this.entityInfo.year 
+			urls: {
+				discogsWebsiteUrl: source.compositions.getDiscogsWebsiteUrl(this.entityInfo.entityType, this.entityInfo.externalId),
+				discogsApiUrl: source.compositions.getDiscogsApiUrl(this.entityInfo.entityType, this.entityInfo.externalId),
+				youtubeSearchUrl: source.compositions.getYouTubeSearchUrl({
+					query: this.entityInfo.displayName,
+					entityType: this.entityInfo.entityType,
+					artist: this.entityInfo.primaryArtist?.entityName,
+					year: this.entityInfo.year,
+				}),
+			},
 		}
 		: null
 	);
@@ -45,25 +53,16 @@ class SelectedNodeState {
 	relatedEntityGroups = $derived(this.attributes && this.document ? source.queries.getRelatedEntityGroups(this.document, this.attributes.type as EntityType) : []);
 	neighborTypes = $derived(this.attributes && !this.isBlocked ? source.constants.neighborTypes[this.attributes.type as EntityType] ?? [] : []);
 
-	relatedEntities(neighborGroup: NeighborGroup): NavigationPayload[] {
+	relatedEntities(neighborGroup: NeighborGroup): EntityRepresentation[] {
 		if (!this.attributes || !this.document) return [];
 
-		return source.queries.getRelatedEntities(
-			this.document,
-			this.attributes.type as EntityType,
-			neighborGroup
-		);
+		return source.queries.getRelatedEntities(this.document, this.attributes.type as EntityType, neighborGroup);
 	}
 
 	isNeighborGroupExhausted(neighborGroup: NeighborGroup): boolean {
 		if (!this.id || !this.document || !this.attributes) return true;
 
-		return isNeighborGroupExhausted(
-			this.id,
-			this.document,
-			this.attributes.type as EntityType,
-			neighborGroup
-		);
+		return isNeighborGroupExhausted(this.id, this.document, this.attributes.type as EntityType, neighborGroup);
 	}
 
 	collapseNode() {

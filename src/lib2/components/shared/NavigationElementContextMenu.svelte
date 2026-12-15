@@ -3,16 +3,16 @@
 
 	import NavigationActions from './NavigationActions.svelte';
 
-	import type { NavigationPayload } from '../../plugins/discogs';
+	import type { EntityRepresentation } from '../../plugins/discogs';
 
 	interface Props {
-		item: NavigationPayload;
+		representation: EntityRepresentation;
 		x: number;
 		y: number;
 		onClose: () => void;
 	}
 
-	let { item, x, y, onClose }: Props = $props();
+	let { representation, x, y, onClose }: Props = $props();
 
 	const VIEWPORT_PAD = 8;
 
@@ -73,5 +73,5 @@
 	style:top="{menuTop}px"
 	role="menu"
 >
-	<NavigationActions {item} layout="menu" onAction={onClose} />
+	<NavigationActions {representation} layout="menu" onAction={onClose} />
 </div>

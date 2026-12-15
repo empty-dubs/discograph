@@ -3,7 +3,7 @@ import { plugin as source } from '../../plugins/discogs';
 import { runPatch } from './loader';
 import { crawlState } from './stores/CrawlState.svelte';
 
-import type { EntityDocument, EntityType, NavigationPayload, NeighborGroup } from '../../plugins/discogs';
+import type { EntityDocument, EntityRepresentation, EntityType, NeighborGroup } from '../../plugins/discogs';
 import type { GraphNode } from '../../graph/types';
 
 type QueueItem = { nodeId: string; depth: number };
@@ -37,8 +37,8 @@ export function isNeighborGroupExhausted(
 	);
 }
 
-export function getCrawlNeighbors(document: EntityDocument, entityType: EntityType): NavigationPayload[] {
-	const neighbors = new Set<NavigationPayload>();
+export function getCrawlNeighbors(document: EntityDocument, entityType: EntityType): EntityRepresentation[] {
+	const neighbors = new Set<EntityRepresentation>();
 	const crawlableNeighborGroups = source.constants.crawlableEntityNeighborGroups[entityType] ?? [];
 
 	for (const neighborGroup of crawlableNeighborGroups) {

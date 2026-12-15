@@ -2,7 +2,7 @@ import { plugin as source } from '../../../plugins/discogs';
 
 import { linkNodePatch } from './graph';
 
-import type { EntityType, Label, RelationshipType, Release, ReleaseCompany } from '../../../plugins/discogs';
+import type { EntityType, Label, LabelDocument, RelationshipType, ReleaseDocument, ReleaseCompany } from '../../../plugins/discogs';
 import type { GraphLink, GraphNode, GraphPatch } from '../../../graph/types';
 
 export function labelSublabelPatch(labelId: string, sublabel: Label): GraphPatch {
@@ -33,7 +33,7 @@ export function releaseCompanyPatch(releaseId: string, company: ReleaseCompany):
 	return linkNodePatch(releaseId, company.id, company.name, nodeType, linkType, false, company.entity_type_name?.toLowerCase() ?? '');
 }
 
-export function labelBatchPatch(label: Label): GraphPatch {
+export function labelBatchPatch(label: LabelDocument): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const nodeType: EntityType = 'label';
@@ -56,7 +56,7 @@ export function labelBatchPatch(label: Label): GraphPatch {
 	return { nodes, links };
 }
 
-export function releaseLabelBatchPatch(release: Release): GraphPatch {
+export function releaseLabelBatchPatch(release: ReleaseDocument): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const parentNodeType: EntityType = 'release';
@@ -72,7 +72,7 @@ export function releaseLabelBatchPatch(release: Release): GraphPatch {
 	return { nodes, links };
 }
 
-export function releaseCompanyBatchPatch(release: Release): GraphPatch {
+export function releaseCompanyBatchPatch(release: ReleaseDocument): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const parentNodeType: EntityType = 'release';

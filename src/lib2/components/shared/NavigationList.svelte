@@ -1,17 +1,17 @@
 <script lang="ts">
 	import NavigationElement from './NavigationElement.svelte';
 
-	import type { NavigationPayload } from '../../plugins/discogs';
+	import type { EntityRepresentation } from '../../plugins/discogs';
 
 	interface Props {
-		items: NavigationPayload[];
+		representations: EntityRepresentation[];
 	}
 
-	let { items }: Props = $props();
+	let { representations }: Props = $props();
 </script>
 
 <div>
-	{#each items as item}
-		<NavigationElement {item} class="border-t border-border" />
+	{#each representations as representation}
+		<NavigationElement {representation} class="border-t border-border" />
 	{/each}
 </div>

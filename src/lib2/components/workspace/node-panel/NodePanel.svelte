@@ -37,9 +37,9 @@
 		</div>
 	{/if}
 
-	{#if node.navigation}
+	{#if node.representation}
 		<div class="border-border/50 border-t pt-2 pb-2 shrink-0">
-			<NavigationActions item={node.navigation} layout="panel" />
+			<NavigationActions representation={node.representation} layout="panel" />
 		</div>
 	{/if}
 </aside>

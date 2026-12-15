@@ -1,18 +1,20 @@
 import { getDiscogsWebsiteUrl, getEntityId } from '../compositions';
 import { fetchEntityDocument, isBlocked } from '../fetch';
 import { presentation } from '../presentation';
-import { getArtistNavigationPayload } from './related-entities';
+import { getArtistRepresentation } from './representation';
 import { documentStore } from '../stores/documents.svelte';
 
 import type {
-	Artist,
+	ArtistDocument,
 	EntityDocument,
 	EntityInformation,
 	EntityType,
 	ExternalUrl,
-	Label,
+	LabelDocument,
 	Master,
-	Release,
+	MasterDocument,
+	ReleaseDocument,
+	ReleaseArtist,
     ReleaseFormat,
 	SearchResult
 } from '../types';
@@ -49,7 +51,7 @@ export async function getMainReleaseDocument(master: EntityDocument): Promise<En
 }
 
 export async function getLinkedMasterDocument(release: EntityDocument): Promise<EntityDocument | undefined> {
-	const masterId = (release as Release).master_id;
+	const masterId = (release as ReleaseDocument).master_id;
 
 	if (!masterId) {
 		throw new Error('This release has no linked master');
@@ -212,7 +214,7 @@ function getCommonFields(
 	};
 }
 
-function getArtistInformation(artist: Artist): EntityInformation {
+function getArtistInformation(artist: ArtistDocument): EntityInformation {
 	return {
 		...getCommonFields(
 			'artist',
@@ -226,7 +228,7 @@ function getArtistInformation(artist: Artist): EntityInformation {
 	};
 }
 
-function getLabelInformation(label: Label): EntityInformation {
+function getLabelInformation(label: LabelDocument): EntityInformation {
 	return {
 		...getCommonFields(
 			'label',
@@ -238,10 +240,8 @@ function getLabelInformation(label: Label): EntityInformation {
 	};
 }
 
-function getMasterInformation(master: Master): EntityInformation {
-	const primaryArtist = master.artists?.[0] as Artist;
-
-	const navigationKey = getEntityId('artist', primaryArtist.id);
+function getMasterInformation(master: MasterDocument): EntityInformation {
+	const primaryArtist = master.artists?.[0] as ReleaseArtist;
 
 	return {
 		...getCommonFields(
@@ -249,7 +249,7 @@ function getMasterInformation(master: Master): EntityInformation {
 			master.id,
 			getEntityDisplayName(master, 'master')
 		),
-		primaryArtist: getArtistNavigationPayload(primaryArtist, navigationKey),
+		primaryArtist: getArtistRepresentation(primaryArtist),
 		year: master.year,
 		genres: master.genres,
 		styles: master.styles,
@@ -261,11 +261,9 @@ function getMasterInformation(master: Master): EntityInformation {
 	};
 }
 
-function getReleaseInformation(release: Release): EntityInformation {
+function getReleaseInformation(release: ReleaseDocument): EntityInformation {
 	const released = release.released ?? release.released_formatted;
-	const primaryArtist = release.artists?.[0] as Artist;
-
-	const navigationKey = getEntityId('artist', primaryArtist.id);
+	const primaryArtist = release.artists?.[0] as ReleaseArtist;
 
 	return {
 		...getCommonFields(
@@ -273,7 +271,7 @@ function getReleaseInformation(release: Release): EntityInformation {
 			release.id,
 			getEntityDisplayName(release, 'release')
 		),
-		primaryArtist: getArtistNavigationPayload(primaryArtist, navigationKey),
+		primaryArtist: getArtistRepresentation(primaryArtist),
 		year: release.year,
 		released,
 		country: release.country,
@@ -295,12 +293,12 @@ export function getEntityInformation(
 ): EntityInformation {
 	switch (entityType) {
 		case 'artist':
-			return getArtistInformation(document as Artist);
+			return getArtistInformation(document as ArtistDocument);
 		case 'label':
-			return getLabelInformation(document as Label);
+			return getLabelInformation(document as LabelDocument);
 		case 'master':
-			return getMasterInformation(document as Master);
+			return getMasterInformation(document as MasterDocument);
 		case 'release':
-			return getReleaseInformation(document as Release);
+			return getReleaseInformation(document as ReleaseDocument);
 	}
 }

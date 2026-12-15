@@ -1,15 +1,23 @@
-import { getReleaseNavigationLabel } from './releases';
 import { dedupeById } from '../transformations';
 
+import {
+	getArtistRepresentation,
+	getLabelRepresentation,
+	getMasterMainReleaseRepresentation,
+	getReleaseMasterRepresentation,
+	getReleaseCreditedArtistRepresentation,
+	getReleaseCompanyRepresentation,
+} from './representation';
+
 import type {
-	Artist,
+	ArtistDocument,
 	EntityDocument,
+	EntityRepresentation,
 	EntityType,
-	Label,
-	Master,
-	NavigationPayload,
+	LabelDocument,
+	MasterDocument,
 	NeighborGroup,
-	Release
+	ReleaseDocument,
 } from '../types';
 
 type RelatedEntityGroup = { id: NeighborGroup; title: string };
@@ -28,170 +36,84 @@ const RELATED_ENTITY_GROUPS: RelatedEntityGroup[] = [
 	{ id: 'companies', title: 'Companies' }
 ];
 
-export function getArtistNavigationPayload(artist: Artist, navigationKey?: string, navigationLabel?: string): NavigationPayload {
-	return {
-		key: navigationKey ?? String(artist.id),
-		externalId: artist.id,
-		label: navigationLabel ?? artist.name,
-		query: artist.name,
-		entityType: 'artist'
-	};
-}
-
-function getLabelNavigationPayload(label: Label, navigationKey?: string, navigationLabel?: string): NavigationPayload {
-	return {
-		key: navigationKey ?? String(label.id),
-		externalId: label.id,
-		label: navigationLabel ?? label.name,
-		query: label.name,
-		entityType: 'label'
-	};
-}
-
-function getMasterMainReleaseNavigationPayload(master: Master): NavigationPayload {
-	const artistName = master.artists?.map(artist => artist.name).join(' / ');
-
-	const navigationLabel = getReleaseNavigationLabel({
-		title: master.title,
-		artist: artistName,
-		year: master.year
-	});
-
-	return {
-		key: `main-release-${master.main_release}`,
-		externalId: master.main_release ?? 0,
-		label: navigationLabel,
-		query: master.title.trim(),
-		entityType: 'release',
-		artist: artistName,
-		year: master.year
-	};
-}
-
-function getReleaseLinkedMasterNavigationPayload(release: Release): NavigationPayload {
-	const artistName = release.artists?.map(artist => artist.name).join(' / ');
-
-	const navigationLabel = getReleaseNavigationLabel({
-		title: release.title,
-		artist: artistName,
-		year: release.year
-	});
-
-	return {
-		key: `linked-master-${release.master_id}`,
-		externalId: release.master_id ?? 0,
-		label: navigationLabel,
-		query: release.title.trim(),
-		entityType: 'master',
-		artist: artistName,
-		year: release.year
-	};
-}
 export function getRelatedEntities(
 	document: EntityDocument,
 	entityType: EntityType,
 	neighborGroup: NeighborGroup
-): NavigationPayload[] {
+): EntityRepresentation[] {
 	switch (entityType) {
 		case 'artist': {
-			const artist = document as Artist;
+			const artist = document as ArtistDocument;
 			const aliases = artist.aliases ?? [];
 			const members = artist.members ?? [];
 			const groups = artist.groups ?? [];
 
 			switch (neighborGroup) {
 				case 'aliases':
-					return dedupeById(aliases).map((alias) => getArtistNavigationPayload(alias));
+					return dedupeById(aliases).map((alias) => getArtistRepresentation(alias));
 				case 'artists':
-					return dedupeById(members.concat(groups)).map((artist) => getArtistNavigationPayload(artist));
+					return dedupeById(members.concat(groups)).map((artist) => getArtistRepresentation(artist));
 				case 'members':
-					return dedupeById(members).map((member) => {
-						const navigationLabel = member.active === false ? `${member.name} (inactive)` : member.name;
-
-						return getArtistNavigationPayload(member, String(member.id), navigationLabel);
-					});
+					return dedupeById(members).map((member) => getArtistRepresentation(member));
 				case 'groups':
-					return dedupeById(groups).map((group) => getArtistNavigationPayload(group));
+					return dedupeById(groups).map((group) => getArtistRepresentation(group));
 				default:
 					return [];
 			}
 		}
 		case 'label': {
-			const label = document as Label;
+			const label = document as LabelDocument;
 			const sublabels = label.sublabels ?? [];
 			const parentLabel = label.parent_label;
 
 			switch (neighborGroup) {
 				case 'labels':
-					return dedupeById(sublabels.concat(parentLabel ? [parentLabel] : [])).map((label) => getLabelNavigationPayload(label));
+					return dedupeById(sublabels.concat(parentLabel ? [parentLabel] : [])).map((label) => getLabelRepresentation(label));
 				case 'parent_label':
-					return parentLabel ? [getLabelNavigationPayload(parentLabel)] : [];
+					return parentLabel ? [getLabelRepresentation(parentLabel)] : [];
 				case 'sublabels':
-					return dedupeById(sublabels).map((sublabel) => getLabelNavigationPayload(sublabel));
+					return dedupeById(sublabels).map((sublabel) => getLabelRepresentation(sublabel));
 				default:
 					return [];
 			}
 		}
 		case 'master': {
-			const master = document as Master;
-			const masterArtists = master.artists ?? [];
-			const mainRelease = master.main_release;
+			const master = document as MasterDocument;
 
 			switch (neighborGroup) {
 				case 'artists':
-					return dedupeById(masterArtists).map((artist) => getArtistNavigationPayload(artist));
+					const masterArtists = master.artists ?? [];
+
+					return dedupeById(masterArtists).map((artist) => getArtistRepresentation(artist));
 				case 'main_release':
-					return mainRelease ? [getMasterMainReleaseNavigationPayload(master)] : [];
+					return master.main_release ? [getMasterMainReleaseRepresentation(master)] : [];
 				default:
 					return [];
 			}
 		}
 		case 'release': {
-			const release = document as Release;
-			const releaseArtists = release.artists ?? [];
-			const releaseCompanies = release.companies ?? [];
-			const releaseCredits = release.credits ?? [];
-			const releaseExtraArtists = release.extraartists ?? [];
-			const releaseLabels = release.labels ?? [];
-			const releaseTrackArtists = release.tracklist?.flatMap((track) => (track.extraartists ?? []))?? [];
-			const releaseMaster = release.master_id;
+			const release = document as ReleaseDocument;
 
 			switch (neighborGroup) {
 				case 'artists':
-					return dedupeById(releaseArtists).map((artist) => getArtistNavigationPayload(artist));
+					const releaseArtists = release.artists ?? [];
+
+					return dedupeById(releaseArtists).map((artist) => getArtistRepresentation(artist));
 				case 'companies':
-					return dedupeById(releaseCompanies).map((company, index) => {
-						const catno = company.catno == null || company.catno === '' || company.catno === 'none' ? '' : company.catno;
+					const releaseCompanies = release.companies ?? [];
 
-						const navigationKey = `${company.id}-${company.entity_type_name ?? ''}-${index}`;
-						const navigationLabel = company.entity_type_name && catno
-							? `${company.name} (${catno}) — ${company.entity_type_name}`
-							: company.entity_type_name
-							? `${company.name} — ${company.entity_type_name}`
-							: company.catno
-							? `${company.name} (${catno})`
-							: company.name;
-
-						return getLabelNavigationPayload(company, navigationKey, navigationLabel);
-					});
+					return dedupeById(releaseCompanies).map((company, index) => getReleaseCompanyRepresentation(company,index));
 				case 'credited_artists':
-					return dedupeById([...releaseExtraArtists, ...releaseCredits, ...releaseTrackArtists]).map((artist, index) => {
-						const navigationKey = `${artist.id}-${artist.role ?? ''}-${index}`;
-						const navigationLabel = artist.role ? `${artist.name} — ${artist.role}` : artist.name;
+					const releaseExtraArtists = release.extraartists ?? [];
+					const releaseTrackArtists = release.tracklist?.flatMap((track) => (track.extraartists ?? []))?? [];
 
-						return getArtistNavigationPayload(artist, navigationKey, navigationLabel);
-					});
+					return dedupeById([...releaseExtraArtists, ...releaseTrackArtists]).map((artist, index) => getReleaseCreditedArtistRepresentation(artist, index));
 				case 'labels':
-					return dedupeById(releaseLabels).map((label) => {
-						const catno = label.catno == null || label.catno === '' || label.catno === 'none' ? '' : label.catno;
+					const releaseLabels = release.labels ?? [];
 
-						const navigationKey = `${label.id}${catno ? `-${catno}` : ''}`;
-						const navigationLabel = catno ? `${label.name} (${catno})` : label.name;
-
-						return getLabelNavigationPayload(label, navigationKey, navigationLabel);
-					});
+					return dedupeById(releaseLabels).map((label) => getLabelRepresentation(label));
 				case 'linked_master':
-					return releaseMaster ? [getReleaseLinkedMasterNavigationPayload(release)] : [];
+					return release.master_id ? [getReleaseMasterRepresentation(release)] : [];
 				default:
 					return [];
 			}
@@ -201,26 +123,6 @@ export function getRelatedEntities(
 	}
 }
 
-function hasRelatedEntities(
-	document: EntityDocument,
-	entityType: EntityType,
-	neighborGroup: NeighborGroup
-): boolean {
-	const isMasterOrRelease = entityType === 'master' || entityType === 'release';
-
-	switch (neighborGroup) {
-		case 'artists':
-			return isMasterOrRelease && (getRelatedEntities(document, entityType, 'artists')?.length ?? 0) > 0;
-		case 'labels':
-			return isMasterOrRelease && (getRelatedEntities(document, entityType, 'labels')?.length ?? 0) > 0;
-		default:
-			return (getRelatedEntities(document, entityType, neighborGroup)?.length ?? 0) > 0;;
-	}
-}
-
-export function getRelatedEntityGroups(
-	document: EntityDocument,
-	entityType: EntityType
-): RelatedEntityGroup[] {
-	return RELATED_ENTITY_GROUPS.filter((group) => hasRelatedEntities(document, entityType, group.id));
+export function getRelatedEntityGroups(document: EntityDocument, entityType: EntityType): RelatedEntityGroup[] {
+	return RELATED_ENTITY_GROUPS.filter((group) => (getRelatedEntities(document, entityType, group.id)?.length ?? 0) > 0);
 }

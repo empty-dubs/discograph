@@ -25,7 +25,7 @@
 {const showPrimaryArtist = $derived(Boolean(primaryArtist))}
 {const showReleaseYear = $derived(Boolean(released) && String(released) !== String(year))}
 {const showStyles = $derived(styles!.length > 0)}
-{const showYear = $derived(year != null && year !== '')}
+{const showYear = $derived(Boolean(year))}
 
 {const totalReleasesCount = $derived(node.totalReleasesCount)}
 {const releaseTotalLabel = $derived(entityInfo?.entityType === 'master' ? 'Versions' : 'Releases')}
@@ -35,7 +35,7 @@
 	<NodeDetailRow label="Name">{displayName}</NodeDetailRow>
 	<NodeTypeBadge type={entityType}/>
 	<NodeDetailRow label="Artist" show={showPrimaryArtist}>
-		<NavigationElement item={primaryArtist!} hasPill={false} class="px-0 py-0.5" />
+		<NavigationElement representation={primaryArtist!} hasPill={false} class="px-0 py-0.5" />
 	</NodeDetailRow>
 	<NodeDetailRow label={releaseTotalLabel} show={showReleaseTotal}>
 		{totalReleasesCount!.toLocaleString()}

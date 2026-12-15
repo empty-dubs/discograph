@@ -3,9 +3,6 @@ import { linkNodePatch } from './graph';
 import type {
 	ArtistRelease,
 	EntityType,
-	LabelRelease,
-	Master,
-	MasterVersion,
 	RelationshipType,
 	Release
 } from '../../../plugins/discogs';
@@ -41,14 +38,14 @@ export function artistReleasePatch(artistId: string, release: ArtistRelease, lab
 	return linkNodePatch(artistId, release.id, release.title, nodeType, linkType, true, label);
 }
 
-export function labelReleasePatch(labelId: string, release: LabelRelease): GraphPatch {
+export function labelReleasePatch(labelId: string, release: Release): GraphPatch {
 	const nodeType: EntityType = 'release';
 	const linkType: RelationshipType = 'on_label';
 
 	return linkNodePatch(labelId, release.id, release.title, nodeType, linkType, false);
 }
 
-export function masterVersionPatch(masterId: string, version: MasterVersion): GraphPatch {
+export function masterVersionPatch(masterId: string, version: Release): GraphPatch {
 	const nodeType: EntityType = 'release';
 	const linkType: RelationshipType = 'version_of';
 
@@ -69,7 +66,7 @@ export function masterMainReleasePatch(release: Release, masterId: string): Grap
 	return linkNodePatch(masterId, release.id, release.title, nodeType, linkType, false);
 }
 
-export function releaseMasterPatch(master: Master, releaseId: string): GraphPatch {
+export function releaseMasterPatch(master: Release, releaseId: string): GraphPatch {
 	const nodeType: EntityType = 'master';
 	const linkType: RelationshipType = 'version_of';
 
@@ -100,7 +97,7 @@ export function artistReleaseBatchPatch(
 	return dedupePatch({ nodes, links });
 }
 
-export function labelReleaseBatchPatch(labelId: string, releases: LabelRelease[]): GraphPatch {
+export function labelReleaseBatchPatch(labelId: string, releases: Release[]): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 
@@ -114,7 +111,7 @@ export function labelReleaseBatchPatch(labelId: string, releases: LabelRelease[]
 	return dedupePatch({ nodes, links });
 }
 
-export function masterVersionBatchPatch(masterId: string, versions: MasterVersion[]): GraphPatch {
+export function masterVersionBatchPatch(masterId: string, versions: Release[]): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 

@@ -26,15 +26,129 @@ export type NeighborGroup =
 	| 'releases'
 	| 'master_releases';
 
+interface Entity {
+	id: number;
+}
+
+// artist representations
+export interface Artist extends Entity {
+	name: string;
+	active?: boolean;
+}
+
+export interface ReleaseArtist extends Artist {
+	role?: string;
+	tracks?: string;
+}
+
+export interface ArtistDocument extends Artist {
+	realname?: string | null;
+	profile?: string;
+	urls?: string[];
+	aliases?: Artist[];
+	groups?: Artist[];
+	members?: Artist[];
+	namevariations?: string[];
+}
+
+// label representations
+export interface Label extends Entity {
+	name: string;
+	catno?: string;
+}
+
+export interface ReleaseCompany extends Label {
+	entity_type_name?: string;
+}
+
+export interface LabelDocument extends Label {
+	profile?: string;
+	urls?: string[];
+	parent_label?: Label;
+	sublabels?: Label[];
+}
+
+// release and master representations
+export interface ReleaseFormat {
+	name: string;
+	qty?: string;
+	descriptions?: string[];
+	text?: string;
+}
+
+export interface Track {
+	position: string;
+	title: string;
+	duration?: string;
+	extraartists?: ReleaseArtist[];
+}
+
+export interface Release extends Entity {
+	title: string;
+	country?: string;
+	format?: string;
+	year?: number;
+}
+
+export interface Master extends Release {
+	main_release?: number;
+}
+
+export interface ArtistRelease extends Master {
+	type: 'release' | 'master';
+	artist?: string;
+	role?: string;
+	label?: string;
+}
+
+interface LabelRelease extends Release {
+	artist?: string;
+}
+
+interface MasterVersion extends Master {
+	released?: string;
+}
+
+export interface MasterDocument extends Master {
+	genres?: string[];
+	styles?: string[];
+	artists?: ReleaseArtist[];
+	tracklist?: Track[];
+}
+
+export interface ReleaseDocument extends Release {
+	genres?: string[];
+	styles?: string[];
+	tracklist?: Track[];
+	released?: string;
+	released_formatted?: string;
+	artists?: ReleaseArtist[];
+	labels?: Label[];
+	companies?: ReleaseCompany[];
+	extraartists?: ReleaseArtist[];
+	master_id?: number;
+	notes?: string;
+	formats?: ReleaseFormat[];
+}
+
+export type EntityDocument =
+	| ArtistDocument
+	| LabelDocument
+	| MasterDocument
+	| ReleaseDocument;
+
+export type PagedRelease = 
+	| ArtistRelease
+	| LabelRelease
+	| MasterVersion;
+
 // source data types
 export interface SearchResult {
 	id: number;
 	main_release?: number;
 	name?: string;
-	resource_url?: string;
 	title?: string;
 	type: EntityType;
-	uri?: string;
 	year?: string;
 }
 
@@ -51,232 +165,69 @@ interface Pagination {
 	};
 }
 
-export type PagedFetchParams = {
+export interface PagedFetchParams {
 	page?: number;
 	per_page?: number;
 	sort?: string;
 };
 
-interface ArtistMember {
-	id: number;
-	name: string;
-	active?: boolean;
-	resource_url?: string;
-	uri?: string;
-}
-
-interface ArtistGroup {
-	id: number;
-	name: string;
-	resource_url?: string;
-	uri?: string;
-}
-
-interface ArtistAlias {
-	id: number;
-	name: string;
-	resource_url?: string;
-}
-
-export interface Artist {
-	id: number;
-	name: string;
-	realname?: string | null;
-	profile?: string;
-	uri?: string;
-	resource_url?: string;
-	releases_url?: string;
-	urls?: string[];
-	members?: ArtistMember[];
-	groups?: ArtistGroup[];
-	aliases?: ArtistAlias[];
-	namevariations?: string[];
-}
-
-interface LabelRef {
-	id: number;
-	name: string;
-	catno?: string;
-	resource_url?: string;
-}
-
-interface Sublabel {
-	id: number;
-	name: string;
-	resource_url?: string;
-}
-
-export interface Label {
-	id: number;
-	name: string;
-	profile?: string;
-	uri?: string;
-	resource_url?: string;
-	releases_url?: string;
-	urls?: string[];
-	sublabels?: Sublabel[];
-	parent_label?: LabelRef;
-}
-
-export interface ReleaseArtist {
-	id: number;
-	name: string;
-	anv?: string;
-	join?: string;
-	resource_url?: string;
-	role?: string;
-	tracks?: string;
-	uri?: string;
-}
-
-export interface ReleaseCompany {
-	id: number;
-	name: string;
-	catno?: string;
-	entity_type?: string;
-	entity_type_name?: string;
-	resource_url?: string;
-}
-
-export interface ReleaseFormat {
-	name: string;
-	qty?: string;
-	descriptions?: string[];
-	text?: string;
-}
-
-export interface Track {
-	position: string;
-	title: string;
-	duration?: string;
-	extraartists?: ReleaseArtist[];
-}
-
-export interface Master {
-	id: number;
-	title: string;
-	year?: number;
-	uri?: string;
-	resource_url?: string;
-	artists?: Artist[];
-	genres?: string[];
-	styles?: string[];
-	versions_url?: string;
-	main_release?: number;
-	main_release_url?: string;
-	tracklist?: Track[];
-}
-
-export interface Release {
-	id: number;
-	title: string;
-	artists?: ReleaseArtist[];
-	year?: number;
-	released?: string;
-	released_formatted?: string;
-	uri?: string;
-	resource_url?: string;
-	labels?: LabelRef[];
-	companies?: ReleaseCompany[];
-	extraartists?: ReleaseArtist[];
-	credits?: ReleaseArtist[];
-	master_id?: number;
-	master_url?: string;
-	genres?: string[];
-	styles?: string[];
-	country?: string;
-	notes?: string;
-	tracklist?: Track[];
-	formats?: ReleaseFormat[];
-}
-
-export type EntityDocument =
-	| Artist
-	| Label
-	| Master
-	| Release;
-
-export interface ArtistRelease {
-	id: number;
-	title: string;
-	type: 'release' | 'master';
-	year?: number;
-	resource_url?: string;
-	main_release?: number;
-	artist?: string;
-	role?: string;
-	label?: string;
-}
-
-export interface LabelRelease {
-	id: number;
-	title: string;
-	year?: string;
-	artist?: string;
-	resource_url?: string;
-	uri?: string;
-}
-
-export interface MasterVersion {
-	id: number;
-	main_release?: number;
-	released?: string;
-	resource_url?: string;
-	title: string;
-	uri?: string;
-}
-
-export type PagedRelease = 
-	| ArtistRelease
-	| LabelRelease
-	| MasterVersion;
-
 // response data types
-export interface SearchResponse {
+interface PagedResponse {
 	pagination: Pagination;
+}
+
+export interface SearchResponse extends PagedResponse {
 	results: SearchResult[];
 }
 
-export interface ArtistReleasesResponse {
-	pagination: Pagination;
+export interface ArtistReleasesDocument extends PagedResponse {
 	releases: ArtistRelease[];
 }
 
-export interface LabelReleasesResponse {
-	pagination: Pagination;
-	releases: LabelRelease[];
+export interface LabelReleasesDocument extends PagedResponse {
+	releases: Release[];
 }
 
-export interface MasterVersionsResponse {
-	pagination: Pagination;
-	versions: MasterVersion[];
+export interface MasterVersionsDocument extends PagedResponse {
+	versions: Release[];
 }
-
 
 export type PagedDocument =
-	| ArtistReleasesResponse
-	| LabelReleasesResponse
-	| MasterVersionsResponse;
+	| ArtistReleasesDocument
+	| LabelReleasesDocument
+	| MasterVersionsDocument;
 
 export type SourceDocumentStatus = 'idle' | 'loading' | 'loaded' | 'failed';
 
-// navigation
-export type ExternalUrl = {
+// representation
+export interface ExternalUrl {
 	href: string;
 	label: string;
 };
 
-export type NavigationPayload = {
+export interface EntityRepresentation {
 	key: string;
+	entityType: EntityType;
 	externalId: number;
+	entityName?: string;
 	label?: string;
-	query?: string;
-	entityType?: EntityType;
-	artist?: string;
-	year?: number | string;
+	urls?: {
+		discogsWebsiteUrl?: string;
+		discogsApiUrl?: string;
+		youtubeSearchUrl?: string;
+	}
+	// extra fields for specific entity types
+	/** Graph node label when it must differ from `query` (defaults to `query` for single-node add). */
+	neighborNodeLabel?: string;
+	/** `releaseCreditedArtistPatch` edge text — artist role. */
+	creditRole?: string;
+	/** Track `extraartists` index for credited edge prefix (`track N —`). */
+	creditTrackNumber?: number;
+	/** `releaseCompanyPatch` edge text — company entity type name. */
+	companyEntityTypeName?: string;
 };
 
-export type EntityInformation = {
+export interface EntityInformation {
 	entityType: EntityType;
 	externalId: number;
 	displayName: string;
@@ -286,8 +237,8 @@ export type EntityInformation = {
 	urls? : ExternalUrl[];
 	realname?: string | null;
 	namevariations?: string[];
-	primaryArtist?: NavigationPayload | null;
-	year?: number | string;
+	primaryArtist?: EntityRepresentation | null;
+	year?: number;
 	released?: string;
 	country?: string;
 	format?: string;

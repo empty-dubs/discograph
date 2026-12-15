@@ -2,11 +2,11 @@
 	import CollapsibleSection from '../../../../shared/CollapsibleSection.svelte';
 	import NavigationList from '../../../../shared/NavigationList.svelte';
 	import SelectedNodeState from '../../../../../nexus/discogs/stores/SelectedNodeState.svelte';
-
-	const node = $derived(SelectedNodeState);
 </script>
 
-{#if !node.attributes || !node.document}
+{const node = $derived(SelectedNodeState)}
+
+{#if !node.attributes && !node.document}
 	<p class="text-muted m-0 text-sm">Select a node to browse related entities.</p>
 {:else if node.isEntityDocumentLoading}
 	<p class="text-muted m-0 text-sm">Loading...</p>
@@ -16,14 +16,15 @@
 	<p class="text-muted m-0 text-sm">No entity groups for this node.</p>
 {:else}
 	{#each node.relatedEntityGroups as group (group.id)}
-		{const items = $derived(node.relatedEntities(group.id))}
+		{const relatedEntities = $derived(node.relatedEntities(group.id))}
+
 		<CollapsibleSection
 			id={group.id}
 			title={group.title}
-			count={items.length}
+			count={relatedEntities.length}
 			useRelatedEntitiesAccordion
 		>
-			<NavigationList {items} />
+			<NavigationList representations={relatedEntities} />
 		</CollapsibleSection>
 	{/each}
 {/if}

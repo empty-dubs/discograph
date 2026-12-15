@@ -4,9 +4,9 @@
 	import NodeLoadActions from '../../../../shared/NodeLoadActions.svelte';
 	import NavigationList from '../../../../shared/NavigationList.svelte';
 	import SelectedNodeState from '../../../../../nexus/discogs/stores/SelectedNodeState.svelte';
-
-	const node = $derived(SelectedNodeState);
 </script>
+
+{const node = $derived(SelectedNodeState)}
 
 <div class="flex h-full min-h-0 flex-col gap-4">
 	<div class="flex w-full min-w-0 shrink-0 flex-col gap-2">
@@ -28,7 +28,7 @@
 		{:else if !node.hasReleaseData}
 			<p>Use buttons above to fetch releases.</p>
 		{:else}
-			<NavigationList items={node.releases} />
+			<NavigationList representations={node.releases} />
 		{/if}
 	</div>
 </div>
