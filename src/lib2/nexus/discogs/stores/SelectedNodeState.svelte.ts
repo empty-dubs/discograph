@@ -26,7 +26,7 @@ class SelectedNodeState {
 	hasReleaseData = $derived(this.id ? source.queries.hasReleaseData(this.id) : false);
 	totalReleasesCount = $derived(this.id && this.attributes ? source.queries.getTotalReleasesCount(this.id, this.attributes.type as EntityType) : null);
 
-	representation: EntityRepresentation | null = $derived(
+	representation: EntityRepresentation | undefined = $derived(
 		this.attributes && this.entityInfo
 		? {
 			key: this.attributes.id,
@@ -45,7 +45,7 @@ class SelectedNodeState {
 				}),
 			},
 		}
-		: null
+		: undefined
 	);
 
 	hasChildren = $derived(this.id ? (graph.expansion.parentChildAdjacencyList.get(this.id) ?? new Set()).size > 0 : false);
