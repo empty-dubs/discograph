@@ -52,12 +52,13 @@
 		Reset graph to this node
 	</NavigationButton>
 
-	{const discogsWebsiteUrl = $derived(representation.urls?.discogsWebsiteUrl)}
+	{const discogsUrl = $derived(representation.urls?.discogsWebsiteUrl)}
+
 	<NavigationButton
 		{layout}
 		role={menuRole}
-		href={discogsWebsiteUrl}
-		disabled={isActionDisabled || !discogsWebsiteUrl}
+		href={discogsUrl}
+		disabled={isActionDisabled || !discogsUrl}
 		onclick={() => onAction?.()}
 	>
 		View on Discogs
