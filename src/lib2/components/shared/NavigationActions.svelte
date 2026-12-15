@@ -52,33 +52,38 @@
 		Reset graph to this node
 	</NavigationButton>
 
+	{const discogsWebsiteUrl = $derived(representation.urls?.discogsWebsiteUrl)}
 	<NavigationButton
 		{layout}
 		role={menuRole}
-		href={representation.urls?.discogsWebsiteUrl}
-		disabled={isActionDisabled || !representation.urls?.discogsWebsiteUrl}
+		href={discogsWebsiteUrl}
+		disabled={isActionDisabled || !discogsWebsiteUrl}
 		onclick={() => onAction?.()}
 	>
 		View on Discogs
 	</NavigationButton>
 
-	{#if isDev && representation.urls?.discogsApiUrl}
+	{const discogsApiUrl = $derived(representation.urls?.discogsApiUrl)}
+
+	{#if isDev && discogsApiUrl}
 		<NavigationButton
 			{layout}
 			role={menuRole}
-			href={representation.urls?.discogsApiUrl}
-			disabled={isActionDisabled || !representation.urls?.discogsApiUrl}
+			href={discogsApiUrl}
+			disabled={isActionDisabled || !discogsApiUrl}
 			onclick={() => onAction?.()}
 		>
 			View Payload
 		</NavigationButton>
 	{/if}
 
+	{const youtubeSearchUrl = $derived(representation.urls?.youtubeSearchUrl)}
+
 	<NavigationButton
 		{layout}
 		role={menuRole}
-		href={representation.urls?.youtubeSearchUrl}
-		disabled={isActionDisabled || !representation.urls?.youtubeSearchUrl}
+		href={youtubeSearchUrl}
+		disabled={isActionDisabled || !youtubeSearchUrl}
 		onclick={() => onAction?.()}
 	>
 		Search on YouTube
