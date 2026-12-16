@@ -8,7 +8,7 @@ import type { GraphNode } from '../../graph/types';
 
 type QueueItem = { nodeId: string; depth: number };
 
-function isNeighborCrawlable(
+export function isNeighborCrawlable(
 	parentNodeId: string,
 	neighborEntityType: EntityType,
 	neighborExternalId: number

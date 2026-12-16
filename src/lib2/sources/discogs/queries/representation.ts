@@ -52,7 +52,7 @@ export function getLabelRepresentation(label: Label): EntityRepresentation {
 export function getReleaseCreditedArtistRepresentation(
 	artist: ReleaseArtist,
 	index: number,
-	creditedOnTrack?: boolean
+	creditedOnTrack: boolean = false
 ): EntityRepresentation {
 	const entityType = 'artist';
 	const key = `${artist.id}-${creditedOnTrack ? `track-${index}` : `release-${index}`}`;
@@ -69,6 +69,7 @@ export function getReleaseCreditedArtistRepresentation(
 		entityName: artist.name,
 		label,
 		creditRole: artist.role,
+		creditedOnTrack,
 		urls: {
 			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, artist.id),
 			discogsApiUrl: getDiscogsApiUrl(entityType, artist.id),
