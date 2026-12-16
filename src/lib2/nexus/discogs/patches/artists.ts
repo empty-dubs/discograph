@@ -2,7 +2,7 @@ import { plugin as source } from '../../../plugins/discogs';
 
 import { linkNodePatch } from './graph';
 
-import type { Artist, EntityType, Master, RelationshipType, Release, ReleaseArtist } from '../../../plugins/discogs';
+import type { Artist, ArtistDocument, EntityType, MasterDocument, RelationshipType, ReleaseDocument, ReleaseArtist } from '../../../plugins/discogs';
 import type { GraphLink, GraphNode, GraphPatch } from '../../../graph/types';
 
 export function artistAliasPatch(artistId: string, alias: Artist): GraphPatch {
@@ -50,7 +50,7 @@ export function releaseCreditedArtistPatch(releaseId: string, artist: ReleaseArt
 	);
 }
 
-export function artistBatchPatch(artist: Artist): GraphPatch {
+export function artistBatchPatch(artist: ArtistDocument): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const nodeType: EntityType = 'artist';
@@ -72,7 +72,7 @@ export function artistBatchPatch(artist: Artist): GraphPatch {
 	return { nodes, links };
 }
 
-export function artistAliasBatchPatch(artist: Artist): GraphPatch {
+export function artistAliasBatchPatch(artist: ArtistDocument): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const nodeType: EntityType = 'artist';
@@ -87,7 +87,7 @@ export function artistAliasBatchPatch(artist: Artist): GraphPatch {
 	return { nodes, links };
 }
 
-export function masterArtistBatchPatch(master: Master): GraphPatch {
+export function masterArtistBatchPatch(master: MasterDocument): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const parentNodeType: EntityType = 'master';
@@ -102,7 +102,7 @@ export function masterArtistBatchPatch(master: Master): GraphPatch {
 	return { nodes, links };
 }
 
-export function releaseArtistBatchPatch(release: Release): GraphPatch {
+export function releaseArtistBatchPatch(release: ReleaseDocument): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const parentNodeType: EntityType = 'release';
@@ -117,18 +117,11 @@ export function releaseArtistBatchPatch(release: Release): GraphPatch {
 	return { nodes, links };
 }
 
-export function releaseCreditedArtistBatchPatch(release: Release): GraphPatch {
+export function releaseCreditedArtistBatchPatch(release: ReleaseDocument): GraphPatch {
 	const nodes: GraphNode[] = [];
 	const links: GraphLink[] = [];
 	const parentNodeType: EntityType = 'release';
 	const parentNodeId = source.compositions.getEntityId(parentNodeType, release.id);
-
-	(release.credits ?? []).forEach(artist => {
-		const patch = releaseCreditedArtistPatch(parentNodeId, artist);
-
-		nodes.push(...patch.nodes);
-		links.push(...patch.links);
-	});
 
 	(release.extraartists ?? []).forEach(artist => {
 		const patch = releaseCreditedArtistPatch(parentNodeId, artist);

@@ -20,17 +20,17 @@ import {
 
 import type { GraphPatch } from '../../graph/types';
 import type {
-	Artist,
-	ArtistReleasesResponse,
+	ArtistDocument,
+	ArtistReleasesDocument,
 	EntityDocument,
 	EntityType,
-	Label,
-	LabelReleasesResponse,
-	Master,
-	MasterVersionsResponse,
+	LabelDocument,
+	LabelReleasesDocument,
+	MasterDocument,
+	MasterVersionsDocument,
 	NeighborGroup,
 	PagedDocument,
-	Release
+	ReleaseDocument
 } from '../../plugins/discogs';
 
 export type PatchConfig = {
@@ -42,75 +42,75 @@ export const PATCH_CONFIG: Partial<Record<NeighborGroup, Partial<Record<EntityTy
 	artists: {
 		artist: {
 			source: 'document',
-			patch: (payload) => artistBatchPatch(payload as Artist),
+			patch: (payload) => artistBatchPatch(payload as ArtistDocument),
 		},
 		release: {
 			source: 'document',
-			patch: (payload) => releaseArtistBatchPatch(payload as Release),
+			patch: (payload) => releaseArtistBatchPatch(payload as ReleaseDocument),
 		},
 		master: {
 			source: 'document',
-			patch: (payload) => masterArtistBatchPatch(payload as Master),
+			patch: (payload) => masterArtistBatchPatch(payload as MasterDocument),
 		}
 	},
 	aliases: {
 		artist: {
 			source: 'document',
-			patch: (payload) => artistAliasBatchPatch(payload as Artist),
+			patch: (payload) => artistAliasBatchPatch(payload as ArtistDocument),
 		}
 	},
 	labels: {
 		label: {
 			source: 'document',
-			patch: (payload) => labelBatchPatch(payload as Label),
+			patch: (payload) => labelBatchPatch(payload as LabelDocument),
 		},
 		release: {
 			source: 'document',
-			patch: (payload) => releaseLabelBatchPatch(payload as Release),
+			patch: (payload) => releaseLabelBatchPatch(payload as ReleaseDocument),
 		}
 	},
 	companies: {
 		release: {
 			source: 'document',
-			patch: (payload) => releaseCompanyBatchPatch(payload as Release),
+			patch: (payload) => releaseCompanyBatchPatch(payload as ReleaseDocument),
 		}
 	},
 	credited_artists: {
 		release: {
 			source: 'document',
-			patch: (payload) => releaseCreditedArtistBatchPatch(payload as Release),
+			patch: (payload) => releaseCreditedArtistBatchPatch(payload as ReleaseDocument),
 		}
 	},
 	releases: {
 		artist: {
 			source: 'releases',
-			patch: (payload, entityId) => artistReleaseBatchPatch(entityId!, (payload as ArtistReleasesResponse).releases, 'release')
+			patch: (payload, entityId) => artistReleaseBatchPatch(entityId!, (payload as ArtistReleasesDocument).releases, 'release')
 		},
 		label: {
 			source: 'releases',
-			patch: (payload, entityId) => labelReleaseBatchPatch(entityId!, (payload as LabelReleasesResponse).releases)
+			patch: (payload, entityId) => labelReleaseBatchPatch(entityId!, (payload as LabelReleasesDocument).releases)
 		},
 		master: {
 			source: 'releases',
-			patch: (payload, entityId) => masterVersionBatchPatch(entityId!, (payload as MasterVersionsResponse).versions)
+			patch: (payload, entityId) => masterVersionBatchPatch(entityId!, (payload as MasterVersionsDocument).versions)
 		}
 	},
 	master_releases: {
 		artist: {
 			source: 'releases',
-			patch: (payload, entityId) => artistReleaseBatchPatch(entityId!, (payload as ArtistReleasesResponse).releases, 'master')
+			patch: (payload, entityId) => artistReleaseBatchPatch(entityId!, (payload as ArtistReleasesDocument).releases, 'master')
 		}
 	},
 	main_release: {
 		master: {
 			source: 'custom',
-			patch: (payload, entityId) => masterMainReleasePatch(payload as Release, entityId!)
+			patch: (payload, entityId) => masterMainReleasePatch(payload as ReleaseDocument, entityId!)
 		}
 	},
 	linked_master: {
 		release: {
 			source: 'custom',
-			patch: (payload, entityId) => releaseMasterPatch(payload as Master, entityId!)
+			patch: (payload, entityId) => releaseMasterPatch(payload as MasterDocument, entityId!)
 		}
 	}
 };

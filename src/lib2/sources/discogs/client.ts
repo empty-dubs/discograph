@@ -4,15 +4,15 @@ import { API_BASE } from './constants';
 import { rateLimit } from './stores/rate-limit.svelte';
 
 import type {
-	Artist,
-	ArtistReleasesResponse,
+	ArtistDocument,
+	ArtistReleasesDocument,
 	EntityType,
-	Label,
-	LabelReleasesResponse,
-	Master,
-	MasterVersionsResponse,
+	LabelDocument,
+	LabelReleasesDocument,
+	MasterDocument,
+	MasterVersionsDocument,
 	PagedFetchParams,
-	Release,
+	ReleaseDocument,
 	SearchResponse,
 } from './types';
 
@@ -71,11 +71,11 @@ export function search(query: string, type?: EntityType, page: number = 1) {
 }
 
 export function getArtist(id: number) {
-	return request<Artist>(`artists/${id}`);
+	return request<ArtistDocument>(`artists/${id}`);
 }
 
 export function getArtistReleases(id: number, params: PagedFetchParams = {}) {
-	return request<ArtistReleasesResponse>(`artists/${id}/releases`, {
+	return request<ArtistReleasesDocument>(`artists/${id}/releases`, {
 		page: params.page ?? 1,
 		per_page: params.per_page,
 		sort: params.sort
@@ -83,26 +83,26 @@ export function getArtistReleases(id: number, params: PagedFetchParams = {}) {
 }
 
 export function getLabel(id: number) {
-	return request<Label>(`labels/${id}`);
+	return request<LabelDocument>(`labels/${id}`);
 }
 
 export function getLabelReleases(id: number, params: PagedFetchParams = {}) {
-	return request<LabelReleasesResponse>(`labels/${id}/releases`, {
+	return request<LabelReleasesDocument>(`labels/${id}/releases`, {
 		page: params.page ?? 1,
 		per_page: params.per_page
 	});
 }
 
 export function getRelease(id: number) {
-	return request<Release>(`releases/${id}`);
+	return request<ReleaseDocument>(`releases/${id}`);
 }
 
 export function getMaster(id: number) {
-	return request<Master>(`masters/${id}`);
+	return request<MasterDocument>(`masters/${id}`);
 }
 
 export function getMasterVersions(id: number, params: PagedFetchParams = {}) {
-	return request<MasterVersionsResponse>(`masters/${id}/versions`, {
+	return request<MasterVersionsDocument>(`masters/${id}/versions`, {
 		page: params.page ?? 1,
 		per_page: params.per_page,
 		sort: params.sort

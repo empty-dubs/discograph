@@ -7,21 +7,21 @@
 	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import NavigationButton from './NavigationButton.svelte';
 
-	import type { EntityType, NavigationPayload } from '../../plugins/discogs';
+	import type { EntityRepresentation } from '../../plugins/discogs';
 
 	interface Props {
-		item: NavigationPayload;
+		representation: EntityRepresentation;
 		layout?: 'panel' | 'menu';
 		onAction?: () => void;
 	}
 
-	let { item, layout = 'panel', onAction }: Props = $props();
+	let { representation, layout = 'panel', onAction }: Props = $props();
 
 	const isActionDisabled = $derived(
-		!item
-		|| !item.externalId
-		|| !item.entityType
-		|| source.fetch.isBlocked(item.entityType, item.externalId as number)
+		!representation
+		|| !representation.externalId
+		|| !representation.entityType
+		|| source.fetch.isBlocked(representation.entityType, representation.externalId)
 		|| SelectedNodeState.isLoading
 		|| crawlState.isRunning
 		|| source.stores.rateLimit.isRateLimited
@@ -31,10 +31,10 @@
 		if (isActionDisabled) return;
 
 		seedFromGraphNode({
-			id: source.compositions.getEntityId(item.entityType as EntityType, item.externalId as number),
-			type: item.entityType as EntityType,
-			label: (item.query ?? '').trim() || 'Unknown',
-			externalId: item.externalId as number
+			id: source.compositions.getEntityId(representation.entityType!, representation.externalId),
+			type: representation.entityType!,
+			label: (representation.entityName ?? '').trim() || 'Unknown',
+			externalId: representation.externalId
 		});
 		onAction?.();
 	}
@@ -52,7 +52,7 @@
 		Reset graph to this node
 	</NavigationButton>
 
-	{const discogsUrl = $derived(source.compositions.getDiscogsWebsiteUrl(item.entityType as EntityType, item.externalId as number))}
+	{const discogsUrl = $derived(representation.urls?.discogsWebsiteUrl)}
 
 	<NavigationButton
 		{layout}
@@ -64,7 +64,7 @@
 		View on Discogs
 	</NavigationButton>
 
-	{const discogsApiUrl = $derived(source.compositions.getDiscogsApiUrl(item.entityType as EntityType, item.externalId as number))}
+	{const discogsApiUrl = $derived(representation.urls?.discogsApiUrl)}
 
 	{#if isDev && discogsApiUrl}
 		<NavigationButton
@@ -78,19 +78,13 @@
 		</NavigationButton>
 	{/if}
 
-	{const youtubeUrl = $derived(
-		source.compositions.getYouTubeSearchUrl({
-			query: item.query,
-			entityType: item.entityType,
-			artist: item.artist,
-			year: item.year
-		})
-	)}
+	{const youtubeSearchUrl = $derived(representation.urls?.youtubeSearchUrl)}
+
 	<NavigationButton
 		{layout}
 		role={menuRole}
-		href={youtubeUrl}
-		disabled={isActionDisabled || !youtubeUrl}
+		href={youtubeSearchUrl}
+		disabled={isActionDisabled || !youtubeSearchUrl}
 		onclick={() => onAction?.()}
 	>
 		Search on YouTube

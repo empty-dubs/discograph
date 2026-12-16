@@ -6,23 +6,23 @@
 	import NavigationElementContextMenu from './NavigationElementContextMenu.svelte';
 	import NodeTypePill from './NodeTypePill.svelte';
 
-	import type { NavigationPayload } from '../../plugins/discogs';
+	import type { EntityRepresentation } from '../../plugins/discogs';
 
 	interface Props {
-		item: NavigationPayload;
+		representation: EntityRepresentation;
 		class?: string;
 		hasPill?: boolean;
 	}
 
-	let { item, class: className = '', hasPill = true }: Props = $props();
+	let { representation, class: className = '', hasPill = true }: Props = $props();
 
 	let menu = $state<{ x: number; y: number } | null>(null);
 
-	function isDisabled(item: NavigationPayload): boolean {
+	function isDisabled(representation: EntityRepresentation): boolean {
 		return (
-			!item.externalId
-			|| !item.entityType
-			|| source.fetch.isBlocked(item.entityType, item.externalId as number)
+			!representation.externalId
+			|| !representation.entityType
+			|| source.fetch.isBlocked(representation.entityType, representation.externalId)
 			|| SelectedNodeState.isLoading
 			|| crawlState.isRunning
 			|| source.stores.rateLimit.isRateLimited
@@ -31,7 +31,7 @@
 	}
 
 	function openMenu(event: MouseEvent) {
-		if (isDisabled(item)) return;
+		if (isDisabled(representation)) return;
 
 		event.preventDefault();
 
@@ -46,17 +46,17 @@
 <button
 	type="button"
 	class="ui-list-button flex items-center gap-2 {className}"
-	disabled={isDisabled(item)}
+	disabled={isDisabled(representation)}
 	aria-haspopup="menu"
 	onclick={openMenu}
 	oncontextmenu={openMenu}
 >
-	{#if hasPill && item.entityType}
-		<NodeTypePill type={item.entityType} />
+	{#if hasPill && representation.entityType}
+		<NodeTypePill type={representation.entityType} />
 	{/if}
-	<span class="min-w-0 truncate">{item.label}</span>
+	<span class="min-w-0 truncate">{representation.label}</span>
 </button>
 
 {#if menu}
-	<NavigationElementContextMenu {item} x={menu.x} y={menu.y} onClose={closeMenu} />
+	<NavigationElementContextMenu {representation} x={menu.x} y={menu.y} onClose={closeMenu} />
 {/if}
