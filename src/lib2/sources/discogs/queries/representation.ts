@@ -49,16 +49,26 @@ export function getLabelRepresentation(label: Label): EntityRepresentation {
 	};
 }
 
-export function getReleaseCreditedArtistRepresentation(artist: ReleaseArtist, index: number): EntityRepresentation {
+export function getReleaseCreditedArtistRepresentation(
+	artist: ReleaseArtist,
+	index: number,
+	creditedOnTrack?: boolean
+): EntityRepresentation {
 	const entityType = 'artist';
+	const key = `${artist.id}-${creditedOnTrack ? `track-${index}` : `release-${index}`}`;
+	const label = creditedOnTrack
+		? `${artist.name} — Credited on track`
+		: artist.role
+			? `${artist.name} — ${artist.role}`
+			: artist.name;
 
 	return {
-		key: `${artist.id}-${index}`,
+		key,
 		entityType,
 		externalId: artist.id,
 		entityName: artist.name,
-		label: artist.role ? `${artist.name} — ${artist.role}` : artist.name,
-		creditRole: artist.role ? artist.role : undefined,
+		label,
+		creditRole: artist.role,
 		urls: {
 			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, artist.id),
 			discogsApiUrl: getDiscogsApiUrl(entityType, artist.id),
@@ -70,6 +80,7 @@ export function getReleaseCreditedArtistRepresentation(artist: ReleaseArtist, in
 export function getReleaseCompanyRepresentation(company: ReleaseCompany, index: number): EntityRepresentation {
 	const catno = company.catno == null || company.catno === '' || company.catno === 'none' ? '' : company.catno;
 	const entityType = 'label';
+	const key = `${company.id}-${company.entity_type_name ?? ''}-${index}`;
 	const label = company.entity_type_name && catno
 		? `${company.name} (${catno}) — ${company.entity_type_name}`
 		: company.entity_type_name
@@ -79,7 +90,7 @@ export function getReleaseCompanyRepresentation(company: ReleaseCompany, index: 
 		: company.name;
 
 	return {
-		key: `${company.id}-${company.entity_type_name ?? ''}-${index}`,
+		key,
 		entityType,
 		externalId: company.id,
 		entityName: company.name,

@@ -107,7 +107,10 @@ export function getRelatedEntities(
 					const releaseExtraArtists = release.extraartists ?? [];
 					const releaseTrackArtists = release.tracklist?.flatMap((track) => (track.extraartists ?? []))?? [];
 
-					return dedupeById([...releaseExtraArtists, ...releaseTrackArtists]).map((artist, index) => getReleaseCreditedArtistRepresentation(artist, index));
+					const creditedArtistRepresentations = dedupeById(releaseExtraArtists).map((artist, index) => getReleaseCreditedArtistRepresentation(artist, index));
+					const trackArtistRepresentations = dedupeById(releaseTrackArtists).map((artist, index) => getReleaseCreditedArtistRepresentation(artist, index, true));
+
+					return [...creditedArtistRepresentations, ...trackArtistRepresentations];
 				case 'labels':
 					const releaseLabels = release.labels ?? [];
 

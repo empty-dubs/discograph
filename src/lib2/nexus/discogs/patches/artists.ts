@@ -40,13 +40,13 @@ export function releaseArtistPatch(releaseId: string, artist: Artist): GraphPatc
 	return linkNodePatch(releaseId, artist.id, artist.name, nodeType, linkType, false);
 }
 
-export function releaseCreditedArtistPatch(releaseId: string, artist: ReleaseArtist, trackNumber?: number): GraphPatch {
+export function releaseCreditedArtistPatch(releaseId: string, artist: ReleaseArtist, creditedOnTrack?: boolean): GraphPatch {
 	const nodeType: EntityType = 'artist';
 	const linkType: RelationshipType = 'credited_on';
 
 	return linkNodePatch(
 		releaseId, artist.id, artist.name, nodeType, linkType, false,
-		`${trackNumber ? `track ${trackNumber + 1} — ` : ''}${artist.role?.toLowerCase() ?? ''}`
+		creditedOnTrack ? 'credited on track' : artist.role?.toLowerCase() ?? '',
 	);
 }
 
@@ -129,8 +129,8 @@ export function releaseCreditedArtistBatchPatch(release: ReleaseDocument): Graph
 		links.push(...patch.links);
 	});
 
-	(release.tracklist?.flatMap((track) => (track.extraartists ?? []))?? []).forEach((artist, index) => {
-		const patch = releaseCreditedArtistPatch(parentNodeId, artist, index);
+	(release.tracklist?.flatMap((track) => (track.extraartists ?? []))?? []).forEach((artist) => {
+		const patch = releaseCreditedArtistPatch(parentNodeId, artist, true);
 		nodes.push(...patch.nodes);
 		links.push(...patch.links);
 	});
