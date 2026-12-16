@@ -25,7 +25,7 @@
 			|| source.fetch.isBlocked(representation.entityType, representation.externalId)
 			|| SelectedNodeState.isLoading
 			|| crawlState.isRunning
-			|| source.stores.rateLimit.isRateLimited
+			|| source.session.rateLimit.isRateLimited
 		)
 
 	}

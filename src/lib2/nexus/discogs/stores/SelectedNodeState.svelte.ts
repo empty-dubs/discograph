@@ -9,16 +9,16 @@ import type { EntityDocument, EntityRepresentation, EntityType, NeighborGroup, P
 class SelectedNodeState {
 	id = $derived(graph.presentation.selectedId);
 	attributes = $derived(this.id ? graph.data.nodes.get(this.id) : undefined);
-	document = $derived(this.id ? source.stores.documentStore.get(this.id) : undefined);
+	document = $derived(this.id ? source.session.documentStore.get(this.id) : undefined);
 	isBlocked = $derived(this.attributes? source.fetch.isBlocked(this.attributes.type as EntityType, this.attributes.externalId): false);
-	entityDocumentStatus = $derived(this.id ? source.stores.fetchStatus.get(this.id) ?? 'idle' : undefined);
+	entityDocumentStatus = $derived(this.id ? source.session.fetchStatus.get(this.id) ?? 'idle' : undefined);
 	isEntityDocumentLoading = $derived(this.entityDocumentStatus === 'loading');
 	isEntityDocumentLoaded = $derived(this.entityDocumentStatus === 'loaded');
 	isEntityDocumentFailed = $derived(this.entityDocumentStatus === 'failed');
 	isLoading = $state(false);
 	entityInfo = $derived(this.document && this.attributes ? source.queries.getEntityInformation(this.document, this.attributes.type as EntityType) : undefined);
-	profileStatus = $derived(this.id ? source.stores.profileState.getStatus(this.id) : undefined);
-	profileText = $derived(this.id && this.entityInfo ? source.stores.profileState.getText(this.id) ?? this.entityInfo.profile : undefined);
+	profileStatus = $derived(this.id ? source.session.profileState.getStatus(this.id) : undefined);
+	profileText = $derived(this.id && this.entityInfo ? source.session.profileState.getText(this.id) ?? this.entityInfo.profile : undefined);
 	isProfileLoading = $derived(this.profileStatus === 'loading');
 	isProfileFetched = $derived(this.profileStatus === 'fetched');
 	isProfileFailed = $derived(this.profileStatus === 'failed');
@@ -76,21 +76,21 @@ class SelectedNodeState {
 		graph.data.removeChildLinks(this.id);
 		graph.expansion.collapse(this.id, descendants);
 
-		source.stores.releasesStore.delete(descendants);
-		source.stores.pagedDocumentStore.delete(descendants);
-		source.stores.documentStore.delete(descendants);
-		source.stores.fetchStatus.delete(descendants);
-		source.stores.profileState.delete(descendants);
+		source.session.releasesStore.delete(descendants);
+		source.session.pagedDocumentStore.delete(descendants);
+		source.session.documentStore.delete(descendants);
+		source.session.fetchStatus.delete(descendants);
+		source.session.profileState.delete(descendants);
 
-		source.stores.pagedDocumentStore.delete(new Set([this.id]));
-		source.stores.releasesStore.delete(new Set([this.id]));
-		source.stores.profileState.delete(new Set([this.id]));
+		source.session.pagedDocumentStore.delete(new Set([this.id]));
+		source.session.releasesStore.delete(new Set([this.id]));
+		source.session.profileState.delete(new Set([this.id]));
 	}
 
 	hasMorePages(neighborGroup: NeighborGroup): boolean {
 		if (!this.id) return false;
 
-		const document = source.stores.pagedDocumentStore.get(this.id, neighborGroup);
+		const document = source.session.pagedDocumentStore.get(this.id, neighborGroup);
 
 		if (!document) return false;
 
@@ -100,7 +100,7 @@ class SelectedNodeState {
 	hasPagedDocument(neighborGroup: NeighborGroup): boolean {
 		if (!this.id) return false;
 
-		return source.stores.pagedDocumentStore.has(this.id, neighborGroup);
+		return source.session.pagedDocumentStore.has(this.id, neighborGroup);
 	}
 
 	async loadEntityDocument() {
@@ -130,18 +130,18 @@ class SelectedNodeState {
 	async fetchProfile() {
 		if (!this.id || !this.entityInfo?.profile) return;
 
-		const status = source.stores.profileState.getStatus(this.id);
+		const status = source.session.profileState.getStatus(this.id);
 
 		if (status === 'fetched' || status === 'loading' || this.isEntityDocumentLoading) return;
 
-		source.stores.profileState.setLoading(this.id);
+		source.session.profileState.setLoading(this.id);
 
 		try {
 			const profileText = await source.queries.normalizeProfileText(this.entityInfo.profile);
 
-			source.stores.profileState.setFetched(this.id, profileText);
+			source.session.profileState.setFetched(this.id, profileText);
 		} catch {
-			source.stores.profileState.setFailed(this.id);
+			source.session.profileState.setFailed(this.id);
 		}
 	}
 }

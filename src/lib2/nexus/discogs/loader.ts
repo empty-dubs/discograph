@@ -44,7 +44,7 @@ export async function runPatch(
 			break;
 	}
 
-	if (patch) graph.applyPatchFromExpansion(entityId, patch);
+	if (patch) graph.applyPatch(patch, entityId);
 }
 
 
@@ -59,7 +59,7 @@ export async function seedFromSearchResult(result: SearchResult) {
 
 	if (!patch.nodes[0]) return;
 
-	graph.data.applyPatch(patch);
+	graph.applyPatch(patch);
 
 	const entityId = source.compositions.getEntityId(result.type, result.id);
 
@@ -73,11 +73,11 @@ export async function seedFromGraphNode(node: GraphNode) {
 
 	resetWorkspace();
 
-	source.stores.documentStore.set(node.id, document);
-	source.stores.fetchStatus.set(node.id, 'loaded');
+	source.session.documentStore.set(node.id, document);
+	source.session.fetchStatus.set(node.id, 'loaded');
 
 	const patch = { nodes: [node], links: [] };
 
-	graph.data.applyPatch(patch);
+	graph.applyPatch(patch);
 	graph.presentation.selectNode(node.id);
 }

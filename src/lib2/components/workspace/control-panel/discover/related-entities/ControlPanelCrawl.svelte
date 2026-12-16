@@ -27,7 +27,7 @@
 		|| !isCrawlableEntityType
 		|| hasNoCrawlNeighbors
 		|| crawlState.isRunning
-		|| source.stores.rateLimit.isRateLimited
+		|| source.session.rateLimit.isRateLimited
 	);
 
 	const crawlButtonLabel = $derived(

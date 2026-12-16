@@ -74,7 +74,7 @@
 			|| crawlState.isRunning
 			|| !node.isEntityDocumentLoaded
 			|| !node.neighborTypes.includes(buttonState.type)
-			|| source.stores.rateLimit.isRateLimited
+			|| source.session.rateLimit.isRateLimited
 		) return true;
 
 		return buttonState.exhausted;

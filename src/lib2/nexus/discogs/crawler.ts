@@ -56,7 +56,7 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 	const queue: QueueItem[] = [{ nodeId: seed.id, depth: 0 }];
 	const visited = new Set<string>();
 
-	source.stores.fetchError.clear();
+	source.session.fetchError.clear();
 
 	try {
 		while (queue.length > 0) {
@@ -84,7 +84,7 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 			const document = await source.queries.getEntityDocument(
 				entityType,
 				node.externalId,
-				() => source.stores.rateLimit.acquireCrawlSlot()
+				() => source.session.rateLimit.acquireCrawlSlot()
 			);
 
 			// continue if the document is not found
@@ -109,7 +109,7 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 			}
 		}
 	} catch (err) {
-		source.stores.fetchError.set(err instanceof Error ? err.message : 'Crawl failed');
+		source.session.fetchError.set(err instanceof Error ? err.message : 'Crawl failed');
 	} finally {
 		crawlState.finishCrawl();
 	}

@@ -9,8 +9,13 @@ class Graph {
 	readonly presentation = GraphPresentationState;
 	readonly expansion = GraphExpansionState;
 
-	applyPatchFromExpansion(parentNodeId: string, patch: GraphPatch) {
+	applyPatch(patch: GraphPatch, parentNodeId?: string) {
 		if (patch.nodes.length === 0 && patch.links.length === 0) return;
+
+		if (!parentNodeId) {
+			this.data.applyPatch(patch);
+			return;
+		}
 
 		const prePatchLinkIds = new Set(this.data.links.keys());
 
@@ -36,6 +41,13 @@ class Graph {
 		}
 
 		this.expansion.parentChildAdjacencyList.set(parentNodeId, parentChildAdjacencyList);
+	}
+
+	applyNeighborPatch(patch: GraphPatch, parentNodeId: string) {
+		const nodes = patch.nodes.filter((node) => !this.data.nodes.has(node.id));
+		const links = patch.links.filter((link) => !this.data.links.has(link.id));
+	
+		this.applyPatch({ nodes, links }, parentNodeId);
 	}
 
 	clear() {
