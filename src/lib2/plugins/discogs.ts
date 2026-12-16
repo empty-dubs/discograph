@@ -40,14 +40,16 @@ import {
 import { getReleases, getTotalReleasesCount, hasReleaseData, isReleaseParentType } from '../sources/discogs/queries/releases';
 import { clear } from '../sources/discogs/session';
 
-import { documentStore } from '../sources/discogs/stores/documents.svelte';
-import { fetchError } from '../sources/discogs/stores/fetch-error.svelte';
-import { fetchSettings } from '../sources/discogs/stores/fetch-settings.svelte';
-import { fetchStatus } from '../sources/discogs/stores/fetch-statuses.svelte';
-import { pagedDocumentStore } from '../sources/discogs/stores/paged-documents.svelte';
-import { profileState } from '../sources/discogs/stores/profile-state.svelte';
-import { rateLimit } from '../sources/discogs/stores/rate-limit.svelte';
-import { releasesStore } from '../sources/discogs/stores/releases.svelte';
+import {
+	documentStore,
+	fetchError,
+	fetchSettings,
+	fetchStatus,
+	pagedDocumentStore,
+	profileState,
+	rateLimit,
+	releasesStore
+} from '../sources/discogs/session';
 
 export type {
 	Artist,
@@ -76,16 +78,6 @@ export type {
 
 export const plugin = {
 	id: 'discogs',
-	stores: {
-		documentStore,
-		fetchError,
-		fetchSettings,
-		fetchStatus,
-		pagedDocumentStore,
-		profileState,
-		rateLimit,
-		releasesStore,
-	},
 	client: {
 		search
 	},
@@ -130,6 +122,14 @@ export const plugin = {
 		normalizeProfileText
 	},
 	session: {
-		clear
+		clear,
+		documentStore,
+		fetchError,
+		fetchSettings,
+		fetchStatus,
+		pagedDocumentStore,
+		profileState,
+		rateLimit,
+		releasesStore,
 	}
 };

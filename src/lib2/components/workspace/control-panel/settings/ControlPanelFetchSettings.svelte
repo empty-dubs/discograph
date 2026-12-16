@@ -9,7 +9,7 @@
 	<SelectMenu
 		id="fetch-order"
 		label="Release fetch order"
-		bind:value={source.stores.fetchSettings.fetchOrder}
+		bind:value={source.session.fetchSettings.fetchOrder}
 		options={[
 			{ value: 'year', label: 'Year' },
 			{ value: 'title', label: 'Title' }
@@ -20,6 +20,6 @@
 		id="fetch-count"
 		label="Release fetch count"
 		max={100}
-		bind:value={source.stores.fetchSettings.fetchCount}
+		bind:value={source.session.fetchSettings.fetchCount}
 	/>
 </div>

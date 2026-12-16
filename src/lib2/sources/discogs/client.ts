@@ -1,7 +1,7 @@
 import { dev } from '$app/environment';
 
 import { API_BASE } from './constants';
-import { rateLimit } from './stores/rate-limit.svelte';
+import { rateLimit } from './session';
 
 import type {
 	ArtistDocument,

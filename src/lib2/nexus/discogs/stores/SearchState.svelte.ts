@@ -24,19 +24,19 @@ class SearchState {
 
 	isSearchBlocked = $derived(
 		this.searching
-		|| source.stores.rateLimit.isRateLimited
+		|| source.session.rateLimit.isRateLimited
 		|| crawlState.isRunning
 		|| SelectedNodeState.isLoading
 	);
 
 	isSubmitDisabled = $derived(this.isSearchBlocked || !this.query.trim());
 
-	globalError = $derived(source.stores.fetchError.message);
+	globalError = $derived(source.session.fetchError.message);
 
 	iconToneClass = $derived(
 		this.searchError || this.globalError
 			? 'text-danger'
-			: source.stores.rateLimit.isRateLimited || crawlState.isRunning || this.showEmptyResultsMessage
+			: source.session.rateLimit.isRateLimited || crawlState.isRunning || this.showEmptyResultsMessage
 				? 'text-warning'
 				: 'text-muted'
 	);
@@ -56,12 +56,12 @@ class SearchState {
 		if (!graph.data.isEmpty || this.results.length > 0) {
 			lines.push({
 				id: 'rate-limit',
-				text: source.stores.rateLimit.text,
-				tone: source.stores.rateLimit.isRateLimited ? 'warning' : 'muted'
+				text: source.session.rateLimit.text,
+				tone: source.session.rateLimit.isRateLimited ? 'warning' : 'muted'
 			});
 		}
 
-		if (source.stores.rateLimit.isRateLimited) {
+		if (source.session.rateLimit.isRateLimited) {
 			lines.push({
 				id: 'rate-limit-hint',
 				text: 'You may be making too many requests. Wait about a minute to resume exploration.',

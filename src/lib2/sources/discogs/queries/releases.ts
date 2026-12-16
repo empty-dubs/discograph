@@ -1,10 +1,6 @@
 import { RELEASES_TAB_NEIGHBOR_GROUPS } from '../constants';
-import { documentStore } from '../stores/documents.svelte';
-import { pagedDocumentStore } from '../stores/paged-documents.svelte';
-import { releasesStore } from '../stores/releases.svelte';
-import { fetchSettings } from '../stores/fetch-settings.svelte';
-
 import { getReleaseRepresentation, getReleaseTitle, getReleaseYear } from './representation';
+import { documentStore, fetchSettings, pagedDocumentStore, releasesStore } from '../session';
 
 import type { EntityRepresentation, EntityType, PagedRelease, Release } from '../types';
 

@@ -1,5 +1,5 @@
 import { getDiscogsApiUrl, getDiscogsWebsiteUrl, getEntityId, getYouTubeSearchUrl } from '../compositions';
-import { documentStore } from '../stores/documents.svelte';
+import { documentStore } from '../session';
 
 import type {
 	Artist,

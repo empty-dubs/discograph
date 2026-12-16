@@ -9,13 +9,14 @@ import {
 } from './client';
 import { BLOCKED_DISCOGS_IDS } from './constants';
 import { getEntityId } from './compositions';
-
-import { documentStore } from './stores/documents.svelte';
-import { fetchError } from './stores/fetch-error.svelte';
-import { fetchSettings } from './stores/fetch-settings.svelte';
-import { fetchStatus } from './stores/fetch-statuses.svelte';
-import { pagedDocumentStore } from './stores/paged-documents.svelte';
-import { releasesStore } from './stores/releases.svelte';
+import {
+	documentStore,
+	fetchError,
+	fetchSettings,
+	fetchStatus,
+	pagedDocumentStore,
+	releasesStore
+} from './session';
 
 import type {
 	EntityDocument,

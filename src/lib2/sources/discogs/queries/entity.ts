@@ -2,7 +2,7 @@ import { getDiscogsWebsiteUrl, getEntityId } from '../compositions';
 import { fetchEntityDocument, isBlocked } from '../fetch';
 import { presentation } from '../presentation';
 import { getArtistRepresentation } from './representation';
-import { documentStore } from '../stores/documents.svelte';
+import { documentStore } from '../session';
 
 import type {
 	ArtistDocument,
