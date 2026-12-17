@@ -2,45 +2,44 @@ import { graph } from '../../graph/graph';
 import { plugin as source } from '../../plugins/discogs';
 import { resetWorkspace } from '../session';
 import { nodePatch } from './patches/graph';
-import { PATCH_CONFIG } from './patch-config';
+import { AD_HOC_PATCH_ROUTER, BATCH_PATCH_ROUTER } from './patch-router';
 
-import type { EntityDocument, EntityType, NeighborGroup, PagedDocument, SearchResult } from '../../plugins/discogs';
+import type { EntityDocument, EntityRepresentation, EntityType, NeighborGroup, PagedDocument, SearchResult } from '../../plugins/discogs';
 import type { GraphNode, GraphPatch } from '../../graph/types';
-import type { PatchConfig } from './patch-config';
 
-function getPatchConfig(entityType: EntityType, neighborGroup: NeighborGroup): PatchConfig | undefined {
-	return PATCH_CONFIG[neighborGroup]?.[entityType];
+export function runAdHocPatch(
+	entityId: string,
+	entityType: EntityType,
+	neighborGroup: NeighborGroup,
+	representation: EntityRepresentation
+){
+	const patchRouter = AD_HOC_PATCH_ROUTER[entityType]?.[neighborGroup];
+
+	if (!patchRouter) return;
+
+	const patch = patchRouter.patch(representation, entityId);
+
+	if (patch) graph.applyPatch(patch, entityId);
 }
 
-export async function runPatch(
+export function runBatchPatch(
 	entityId: string,
 	entityType: EntityType,
 	neighborGroup: NeighborGroup,
 	document: EntityDocument | PagedDocument
-): Promise<void> {
-	const patchConfig = getPatchConfig(entityType, neighborGroup);
+){
+	const patchRouter = BATCH_PATCH_ROUTER[neighborGroup]?.[entityType];
 
-	if (!patchConfig) return;
+	if (!patchRouter) return;
 
 	let patch: GraphPatch | undefined;
 
-	switch (patchConfig.source) {
-		case 'custom':
-			const fetch = neighborGroup === 'main_release'
-				? source.queries.getMainReleaseDocument
-				: source.queries.getLinkedMasterDocument;
-
-			const neighborDocument = await fetch(document as EntityDocument);
-
-			if (!neighborDocument) return;
-
-			patch = patchConfig.patch(neighborDocument, entityId);
-			break;
+	switch (patchRouter.source) {
 		case 'document':
-			patch = patchConfig.patch(document);
+			patch = patchRouter.patch(document);
 			break;
 		case 'releases':
-			patch = patchConfig.patch(document, entityId);
+			patch = patchRouter.patch(document, entityId);
 			break;
 	}
 

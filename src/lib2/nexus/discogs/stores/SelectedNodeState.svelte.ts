@@ -1,10 +1,10 @@
 import { graph } from '../../../graph/graph';
 import { collectDescendants } from '../../../graph/operations/crawl';
 import { isNeighborGroupExhausted } from '../crawler';
-import { runPatch } from '../loader';
+import { runAdHocPatch, runBatchPatch } from '../loader';
 import { plugin as source } from '../../../plugins/discogs';
 
-import type { EntityDocument, EntityRepresentation, EntityType, NeighborGroup, PagedDocument } from '../../../plugins/discogs';
+import type { EntityRepresentation, EntityType, MasterDocument, NeighborGroup, ReleaseDocument } from '../../../plugins/discogs';
 
 class SelectedNodeState {
 	id = $derived(graph.presentation.selectedId);
@@ -110,17 +110,24 @@ class SelectedNodeState {
 	}
 
 	async runPatch(neighborGroup: NeighborGroup) {
-		if (!this.attributes) return;
+		if (!this.attributes || !this.representation || !this.document) return;
 
 		this.isLoading = true;
 
 		try {
-			if (neighborGroup === 'master_releases' || neighborGroup === 'releases') {
+			if (neighborGroup === 'main_release' || neighborGroup === 'linked_master') {
+				const representation = neighborGroup === 'main_release'
+					? source.queries.getMasterMainReleaseRepresentation(this.document as MasterDocument)
+					: source.queries.getReleaseMasterRepresentation(this.document as ReleaseDocument);
+				runAdHocPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, representation);
+			} else if (neighborGroup === 'master_releases' || neighborGroup === 'releases') {
 				const document = await source.fetch.fetchPagedDocument(this.attributes.type as EntityType, this.attributes.externalId, neighborGroup);
 
-				await runPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, document as PagedDocument);
+				if (!document) return;
+
+				runBatchPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, document);
 			} else {
-				await runPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, this.document as EntityDocument);
+				runBatchPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, this.document);
 			}
 		} finally {
 			this.isLoading = false;

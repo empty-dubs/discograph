@@ -51,16 +51,13 @@ export function getLabelRepresentation(label: Label): EntityRepresentation {
 
 export function getReleaseCreditedArtistRepresentation(
 	artist: ReleaseArtist,
-	index: number,
-	creditedOnTrack: boolean = false
+	index: number
 ): EntityRepresentation {
 	const entityType = 'artist';
-	const key = `${artist.id}-${creditedOnTrack ? `track-${index}` : `release-${index}`}`;
-	const label = creditedOnTrack
-		? `${artist.name} — Credited on track`
-		: artist.role
-			? `${artist.name} — ${artist.role}`
-			: artist.name;
+	const key = `${artist.id}-release-${index}`;
+	const label = artist.role
+		? `${artist.name} — ${artist.role}`
+		: artist.name;
 
 	return {
 		key,
@@ -69,7 +66,29 @@ export function getReleaseCreditedArtistRepresentation(
 		entityName: artist.name,
 		label,
 		creditRole: artist.role,
-		creditedOnTrack,
+		urls: {
+			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, artist.id),
+			discogsApiUrl: getDiscogsApiUrl(entityType, artist.id),
+			youtubeSearchUrl: getYouTubeSearchUrl({ query: artist.name, entityType }),
+		},
+	};
+}
+
+export function getTrackCreditedArtistRepresentation(
+	artist: ReleaseArtist,
+	index: number
+): EntityRepresentation {
+	const entityType = 'artist';
+	const key = `${artist.id}-track-${index}`;
+	const label = `${artist.name} — Credited on track`;
+
+	return {
+		key,
+		entityType,
+		externalId: artist.id,
+		entityName: artist.name,
+		label,
+		creditRole: 'credited on track',
 		urls: {
 			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, artist.id),
 			discogsApiUrl: getDiscogsApiUrl(entityType, artist.id),

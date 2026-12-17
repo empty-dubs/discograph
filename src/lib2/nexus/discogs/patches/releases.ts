@@ -2,6 +2,7 @@ import { linkNodePatch } from './graph';
 
 import type {
 	ArtistRelease,
+	EntityRepresentation,
 	EntityType,
 	RelationshipType,
 	Release
@@ -59,18 +60,18 @@ export function masterVersionPatch(masterId: string, version: Release): GraphPat
 	);
 }
 
-export function masterMainReleasePatch(release: Release, masterId: string): GraphPatch {
+export function masterMainReleasePatch(release: EntityRepresentation, masterId: string): GraphPatch {
 	const nodeType: EntityType = 'release';
 	const linkType: RelationshipType = 'version_of';
 
-	return linkNodePatch(masterId, release.id, release.title, nodeType, linkType, false);
+	return linkNodePatch(masterId, release.externalId, release.entityName ?? '', nodeType, linkType, false);
 }
 
-export function releaseMasterPatch(master: Release, releaseId: string): GraphPatch {
+export function releaseMasterPatch(master: EntityRepresentation, releaseId: string): GraphPatch {
 	const nodeType: EntityType = 'master';
 	const linkType: RelationshipType = 'version_of';
 
-	return linkNodePatch(releaseId, master.id, master.title, nodeType, linkType, true);
+	return linkNodePatch(releaseId, master.externalId, master.entityName ?? '', nodeType, linkType, true);
 }
 
 export function artistReleaseBatchPatch(
