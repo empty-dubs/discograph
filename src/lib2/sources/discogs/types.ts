@@ -221,8 +221,6 @@ export interface EntityRepresentation {
 	neighborNodeLabel?: string;
 	/** `releaseCreditedArtistPatch` edge text — artist role (release-level credits). */
 	creditRole?: string;
-	/** When true, credit is from `tracklist[].extraartists` (`credited on track` edge label). */
-	creditedOnTrack?: boolean;
 	/** `releaseCompanyPatch` edge text — company entity type name. */
 	companyEntityTypeName?: string;
 };

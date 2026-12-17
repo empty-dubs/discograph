@@ -42,12 +42,12 @@ export function releaseArtistPatch(artist: EntityRepresentation, releaseId: stri
 	return linkNodePatch(releaseId, artist.externalId, artist.entityName ?? '', artist.entityType, linkType, false);
 }
 
-export function releaseCreditedArtistPatch(artist: EntityRepresentation, releaseId: string, creditedOnTrack?: boolean): GraphPatch {
+export function releaseCreditedArtistPatch(artist: EntityRepresentation, releaseId: string): GraphPatch {
 	const linkType: RelationshipType = 'credited_on';
 
 	return linkNodePatch(
 		releaseId, artist.externalId, artist.entityName ?? '', artist.entityType, linkType, false,
-		creditedOnTrack ? 'credited on track' : artist.creditRole?.toLowerCase() ?? '',
+		artist.creditRole?.toLowerCase() ?? ''
 	);
 }
 
