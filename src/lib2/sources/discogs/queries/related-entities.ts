@@ -7,6 +7,7 @@ import {
 	getReleaseMasterRepresentation,
 	getReleaseCreditedArtistRepresentation,
 	getReleaseCompanyRepresentation,
+	getTrackCreditedArtistRepresentation,
 } from './representation';
 
 import type {
@@ -107,7 +108,10 @@ export function getRelatedEntities(
 					const releaseExtraArtists = release.extraartists ?? [];
 					const releaseTrackArtists = release.tracklist?.flatMap((track) => (track.extraartists ?? []))?? [];
 
-					return dedupeById([...releaseExtraArtists, ...releaseTrackArtists]).map((artist, index) => getReleaseCreditedArtistRepresentation(artist, index));
+					const creditedArtistRepresentations = dedupeById(releaseExtraArtists).map((artist, index) => getReleaseCreditedArtistRepresentation(artist, index));
+					const trackArtistRepresentations = dedupeById(releaseTrackArtists).map((artist, index) => getTrackCreditedArtistRepresentation(artist, index));
+
+					return [...creditedArtistRepresentations, ...trackArtistRepresentations];
 				case 'labels':
 					const releaseLabels = release.labels ?? [];
 
@@ -123,6 +127,23 @@ export function getRelatedEntities(
 	}
 }
 
+function hasRelatedEntities(
+	document: EntityDocument,
+	entityType: EntityType,
+	neighborGroup: NeighborGroup
+): boolean {
+	const isMasterOrRelease = entityType === 'master' || entityType === 'release';
+
+	switch (neighborGroup) {
+		case 'artists':
+			return isMasterOrRelease && (getRelatedEntities(document, entityType, 'artists')?.length ?? 0) > 0;
+		case 'labels':
+			return isMasterOrRelease && (getRelatedEntities(document, entityType, 'labels')?.length ?? 0) > 0;
+		default:
+			return (getRelatedEntities(document, entityType, neighborGroup)?.length ?? 0) > 0;;
+	}
+}
+
 export function getRelatedEntityGroups(document: EntityDocument, entityType: EntityType): RelatedEntityGroup[] {
-	return RELATED_ENTITY_GROUPS.filter((group) => (getRelatedEntities(document, entityType, group.id)?.length ?? 0) > 0);
+	return RELATED_ENTITY_GROUPS.filter((group) => hasRelatedEntities(document, entityType, group.id));
 }

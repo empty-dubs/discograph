@@ -2,51 +2,52 @@ import { plugin as source } from '../../../plugins/discogs';
 
 import { linkNodePatch } from './graph';
 
-import type { Artist, ArtistDocument, EntityType, MasterDocument, RelationshipType, ReleaseDocument, ReleaseArtist } from '../../../plugins/discogs';
+import type {
+	ArtistDocument,
+	EntityRepresentation,
+	EntityType,
+	MasterDocument,
+	RelationshipType,
+	ReleaseDocument,
+} from '../../../plugins/discogs';
 import type { GraphLink, GraphNode, GraphPatch } from '../../../graph/types';
 
-export function artistAliasPatch(artistId: string, alias: Artist): GraphPatch {
-	const nodeType: EntityType = 'artist';
+export function artistAliasPatch(alias: EntityRepresentation, artistId: string): GraphPatch {
 	const linkType: RelationshipType = 'alias_of';
 
-	return linkNodePatch(artistId, alias.id, alias.name, nodeType, linkType, false);
+	return linkNodePatch(artistId, alias.externalId, alias.entityName ?? '', alias.entityType, linkType, false);
 }
 
-export function artistGroupPatch(artistId: string, group: Artist): GraphPatch {
-	const nodeType: EntityType = 'artist';
+export function artistGroupPatch(group: EntityRepresentation, artistId: string): GraphPatch {
 	const linkType: RelationshipType = 'member_of';
 
-	return linkNodePatch(artistId, group.id, group.name, nodeType, linkType, true);
+	return linkNodePatch(artistId, group.externalId, group.entityName ?? '', group.entityType, linkType, true);
 }
 
-export function artistMemberPatch(artistId: string, member: Artist): GraphPatch {
-	const nodeType: EntityType = 'artist';
+export function artistMemberPatch(member: EntityRepresentation, artistId: string): GraphPatch {
 	const linkType: RelationshipType = 'member_of';
 
-	return linkNodePatch(artistId, member.id, member.name, nodeType, linkType, false);
+	return linkNodePatch(artistId, member.externalId, member.entityName ?? '', member.entityType, linkType, false);
 }
 
-export function masterArtistPatch(masterId: string, artist: Artist): GraphPatch {
-	const nodeType: EntityType = 'artist';
+export function masterArtistPatch(artist: EntityRepresentation, masterId: string): GraphPatch {
 	const linkType: RelationshipType = 'released';
 
-	return linkNodePatch(masterId, artist.id, artist.name, nodeType, linkType, false);
+	return linkNodePatch(masterId, artist.externalId, artist.entityName ?? '', artist.entityType, linkType, false);
 }
 
-export function releaseArtistPatch(releaseId: string, artist: Artist): GraphPatch {
-	const nodeType: EntityType = 'artist';
+export function releaseArtistPatch(artist: EntityRepresentation, releaseId: string): GraphPatch {
 	const linkType: RelationshipType = 'released';
 
-	return linkNodePatch(releaseId, artist.id, artist.name, nodeType, linkType, false);
+	return linkNodePatch(releaseId, artist.externalId, artist.entityName ?? '', artist.entityType, linkType, false);
 }
 
-export function releaseCreditedArtistPatch(releaseId: string, artist: ReleaseArtist, trackNumber?: number): GraphPatch {
-	const nodeType: EntityType = 'artist';
+export function releaseCreditedArtistPatch(artist: EntityRepresentation, releaseId: string): GraphPatch {
 	const linkType: RelationshipType = 'credited_on';
 
 	return linkNodePatch(
-		releaseId, artist.id, artist.name, nodeType, linkType, false,
-		`${trackNumber ? `track ${trackNumber + 1} — ` : ''}${artist.role?.toLowerCase() ?? ''}`
+		releaseId, artist.externalId, artist.entityName ?? '', artist.entityType, linkType, false,
+		artist.creditRole?.toLowerCase() ?? ''
 	);
 }
 
@@ -56,15 +57,15 @@ export function artistBatchPatch(artist: ArtistDocument): GraphPatch {
 	const nodeType: EntityType = 'artist';
 	const parentNodeId = source.compositions.getEntityId(nodeType, artist.id);
 
-	(artist.members ?? []).forEach(member => {
-		const patch = artistMemberPatch(parentNodeId, member);
+	source.queries.getRelatedEntities(artist, 'artist', 'members').forEach(member => {
+		const patch = artistMemberPatch(member, parentNodeId);
 
 		nodes.push(...patch.nodes);
 		links.push(...patch.links);
 	});
 
-	(artist.groups ?? []).forEach(group => {
-		const patch = artistGroupPatch(parentNodeId, group);
+	source.queries.getRelatedEntities(artist, 'artist', 'groups').forEach(group => {
+		const patch = artistGroupPatch(group, parentNodeId);
 
 		nodes.push(...patch.nodes);
 		links.push(...patch.links);
@@ -78,8 +79,8 @@ export function artistAliasBatchPatch(artist: ArtistDocument): GraphPatch {
 	const nodeType: EntityType = 'artist';
 	const parentNodeId = source.compositions.getEntityId(nodeType, artist.id);
 
-	(artist.aliases ?? []).forEach(alias => {
-		const patch = artistAliasPatch(parentNodeId, alias);
+	source.queries.getRelatedEntities(artist, 'artist', 'aliases').forEach(alias => {
+		const patch = artistAliasPatch(alias, parentNodeId);
 		nodes.push(...patch.nodes);
 		links.push(...patch.links);
 	});
@@ -93,8 +94,8 @@ export function masterArtistBatchPatch(master: MasterDocument): GraphPatch {
 	const parentNodeType: EntityType = 'master';
 	const parentNodeId = source.compositions.getEntityId(parentNodeType, master.id);
 
-	(master.artists ?? []).forEach(artist => {
-		const patch = masterArtistPatch(parentNodeId, artist);
+	source.queries.getRelatedEntities(master, 'master', 'artists').forEach(artist => {
+		const patch = masterArtistPatch(artist, parentNodeId);
 		nodes.push(...patch.nodes);
 		links.push(...patch.links);
 	});
@@ -108,8 +109,8 @@ export function releaseArtistBatchPatch(release: ReleaseDocument): GraphPatch {
 	const parentNodeType: EntityType = 'release';
 	const parentNodeId = source.compositions.getEntityId(parentNodeType, release.id);
 
-	(release.artists ?? []).forEach(artist => {
-		const patch = releaseArtistPatch(parentNodeId, artist);
+	source.queries.getRelatedEntities(release, 'release', 'artists').forEach(artist => {
+		const patch = releaseArtistPatch(artist, parentNodeId);
 		nodes.push(...patch.nodes);
 		links.push(...patch.links);
 	});
@@ -123,14 +124,8 @@ export function releaseCreditedArtistBatchPatch(release: ReleaseDocument): Graph
 	const parentNodeType: EntityType = 'release';
 	const parentNodeId = source.compositions.getEntityId(parentNodeType, release.id);
 
-	(release.extraartists ?? []).forEach(artist => {
-		const patch = releaseCreditedArtistPatch(parentNodeId, artist);
-		nodes.push(...patch.nodes);
-		links.push(...patch.links);
-	});
-
-	(release.tracklist?.flatMap((track) => (track.extraartists ?? []))?? []).forEach((artist, index) => {
-		const patch = releaseCreditedArtistPatch(parentNodeId, artist, index);
+	source.queries.getRelatedEntities(release, 'release', 'credited_artists').forEach(artist => {
+		const patch = releaseCreditedArtistPatch(artist, parentNodeId);
 		nodes.push(...patch.nodes);
 		links.push(...patch.links);
 	});

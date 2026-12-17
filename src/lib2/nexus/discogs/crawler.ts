@@ -1,6 +1,6 @@
 import { graph } from '../../graph/graph';
 import { plugin as source } from '../../plugins/discogs';
-import { runPatch } from './loader';
+import { runBatchPatch } from './loader';
 import { crawlState } from './stores/CrawlState.svelte';
 
 import type { EntityDocument, EntityRepresentation, EntityType, NeighborGroup } from '../../plugins/discogs';
@@ -8,7 +8,7 @@ import type { GraphNode } from '../../graph/types';
 
 type QueueItem = { nodeId: string; depth: number };
 
-function isNeighborCrawlable(
+export function isNeighborCrawlable(
 	parentNodeId: string,
 	neighborEntityType: EntityType,
 	neighborExternalId: number
@@ -104,7 +104,7 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 			// run the patch load actions for the node
 			for (const neighborGroup of crawlableNeighborGroups) {
 				if (!isNeighborGroupExhausted(nodeId, document, entityType, neighborGroup)) {
-					await runPatch(nodeId, entityType, neighborGroup, document);
+					runBatchPatch(nodeId, entityType, neighborGroup, document);
 				}
 			}
 		}

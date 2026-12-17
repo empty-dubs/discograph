@@ -29,14 +29,13 @@ import {
 	getEntityDisplayName,
 	getEntityDocument,
 	getEntityInformation,
-	getLinkedMasterDocument,
-	getMainReleaseDocument,
 	normalizeProfileText
 } from '../sources/discogs/queries/entity';
 import {
 	getRelatedEntities,
 	getRelatedEntityGroups,
 } from '../sources/discogs/queries/related-entities';
+import { getMasterMainReleaseRepresentation, getReleaseMasterRepresentation } from '../sources/discogs/queries/representation';
 import { getReleases, getTotalReleasesCount, hasReleaseData, isReleaseParentType } from '../sources/discogs/queries/releases';
 import { clear } from '../sources/discogs/session';
 
@@ -111,10 +110,10 @@ export const plugin = {
 		getEntityDisplayName,
 		getEntityDocument,
 		getEntityInformation,
-		getMainReleaseDocument,
-		getLinkedMasterDocument,
+		getMasterMainReleaseRepresentation,
 		getRelatedEntities,
 		getRelatedEntityGroups,
+		getReleaseMasterRepresentation,
 		getReleases,
 		getTotalReleasesCount,
 		hasReleaseData,

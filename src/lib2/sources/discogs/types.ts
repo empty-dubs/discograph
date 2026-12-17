@@ -217,12 +217,10 @@ export interface EntityRepresentation {
 		youtubeSearchUrl?: string;
 	}
 	// extra fields for specific entity types
-	/** Graph node label when it must differ from `query` (defaults to `query` for single-node add). */
+	/** Graph node label when it must differ from `entityName` (defaults to `entityName` for single-node add). */
 	neighborNodeLabel?: string;
-	/** `releaseCreditedArtistPatch` edge text — artist role. */
+	/** `releaseCreditedArtistPatch` edge text — artist role (release-level credits). */
 	creditRole?: string;
-	/** Track `extraartists` index for credited edge prefix (`track N —`). */
-	creditTrackNumber?: number;
 	/** `releaseCompanyPatch` edge text — company entity type name. */
 	companyEntityTypeName?: string;
 };
