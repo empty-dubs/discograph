@@ -32,7 +32,10 @@ export function releaseLabelPatch(label: EntityRepresentation, releaseId: string
 export function releaseCompanyPatch(company: EntityRepresentation, releaseId: string): GraphPatch {
 	const linkType: RelationshipType = 'company_on';
 
-	return linkNodePatch(releaseId, company.externalId, company.entityName ?? '', company.entityType, linkType, false, company.companyEntityTypeName?.toLowerCase() ?? '');
+	return linkNodePatch(
+		releaseId, company.externalId, company.entityName ?? '', company.entityType, linkType, false,
+		company.relationshipLabel?.toLowerCase() ?? ''
+	);
 }
 
 export function labelBatchPatch(label: LabelDocument): GraphPatch {

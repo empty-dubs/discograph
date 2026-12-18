@@ -249,7 +249,7 @@ function getMasterInformation(master: MasterDocument): EntityInformation {
 			master.id,
 			getEntityDisplayName(master, 'master')
 		),
-		primaryArtist: getArtistRepresentation(primaryArtist),
+		primaryArtist: getArtistRepresentation(primaryArtist, 'artists'),
 		year: master.year,
 		genres: master.genres,
 		styles: master.styles,
@@ -271,7 +271,7 @@ function getReleaseInformation(release: ReleaseDocument): EntityInformation {
 			release.id,
 			getEntityDisplayName(release, 'release')
 		),
-		primaryArtist: getArtistRepresentation(primaryArtist),
+		primaryArtist: getArtistRepresentation(primaryArtist, 'artists'),
 		year: release.year,
 		released,
 		country: release.country,

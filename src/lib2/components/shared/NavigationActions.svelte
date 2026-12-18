@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { isDev } from '$lib/app/dev';
 	import { seedFromGraphNode } from '../../nexus/discogs/loader';
+	import { isNeighborCrawlable } from '../../nexus/discogs/crawler';
 	import { plugin as source } from '../../plugins/discogs';
 
 	import { crawlState } from '../../nexus/discogs/stores/CrawlState.svelte';
@@ -17,15 +18,30 @@
 
 	let { representation, layout = 'panel', onAction }: Props = $props();
 
+	const node = $derived(SelectedNodeState);
+
 	const isActionDisabled = $derived(
 		!representation
 		|| !representation.externalId
 		|| !representation.entityType
 		|| source.fetch.isBlocked(representation.entityType, representation.externalId)
-		|| SelectedNodeState.isLoading
+		|| node.isLoading
 		|| crawlState.isRunning
 		|| source.session.rateLimit.isRateLimited
 	);
+
+	const isAddToGraphDisabled = $derived(
+		isActionDisabled
+		|| !node.id
+		|| !isNeighborCrawlable(node.id, representation)
+	);
+
+	function handleAddToGraph() {
+		if (isAddToGraphDisabled) return;
+
+		node.runPatch(representation.neighborGroup!, representation);
+		onAction?.();
+	}
 
 	function handleReset() {
 		if (isActionDisabled) return;
@@ -42,6 +58,17 @@
 
 <div class={layout === 'panel' ? 'flex flex-col gap-1' : ''}>
 	{const menuRole = $derived(layout === 'menu' ? 'menuitem' : undefined)}
+
+	{#if representation?.neighborGroup}
+		<NavigationButton
+			{layout}
+			role={menuRole}
+			disabled={isAddToGraphDisabled}
+			onclick={handleAddToGraph}
+		>
+			Add to graph
+		</NavigationButton>
+	{/if}
 
 	<NavigationButton
 		{layout}

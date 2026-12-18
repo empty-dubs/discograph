@@ -47,7 +47,7 @@ export function releaseCreditedArtistPatch(artist: EntityRepresentation, release
 
 	return linkNodePatch(
 		releaseId, artist.externalId, artist.entityName ?? '', artist.entityType, linkType, false,
-		artist.creditRole?.toLowerCase() ?? ''
+		artist.relationshipLabel?.toLowerCase() ?? ''
 	);
 }
 
