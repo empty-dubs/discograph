@@ -8,6 +8,7 @@ import {
 	getReleaseCreditedArtistRepresentation,
 	getReleaseCompanyRepresentation,
 	getTrackCreditedArtistRepresentation,
+	getTrackRepresentation,
 } from './representation';
 
 import type {
@@ -51,13 +52,13 @@ export function getRelatedEntities(
 
 			switch (neighborGroup) {
 				case 'aliases':
-					return dedupeById(aliases).map((alias) => getArtistRepresentation(alias));
+					return dedupeById(aliases).map((alias) => getArtistRepresentation(alias, neighborGroup));
 				case 'artists':
 					return dedupeById(members.concat(groups)).map((artist) => getArtistRepresentation(artist));
 				case 'members':
-					return dedupeById(members).map((member) => getArtistRepresentation(member));
+					return dedupeById(members).map((member) => getArtistRepresentation(member, neighborGroup));
 				case 'groups':
-					return dedupeById(groups).map((group) => getArtistRepresentation(group));
+					return dedupeById(groups).map((group) => getArtistRepresentation(group, neighborGroup));
 				default:
 					return [];
 			}
@@ -71,9 +72,9 @@ export function getRelatedEntities(
 				case 'labels':
 					return dedupeById(sublabels.concat(parentLabel ? [parentLabel] : [])).map((label) => getLabelRepresentation(label));
 				case 'parent_label':
-					return parentLabel ? [getLabelRepresentation(parentLabel)] : [];
+					return parentLabel ? [getLabelRepresentation(parentLabel, neighborGroup)] : [];
 				case 'sublabels':
-					return dedupeById(sublabels).map((sublabel) => getLabelRepresentation(sublabel));
+					return dedupeById(sublabels).map((sublabel) => getLabelRepresentation(sublabel, neighborGroup));
 				default:
 					return [];
 			}
@@ -85,9 +86,13 @@ export function getRelatedEntities(
 				case 'artists':
 					const masterArtists = master.artists ?? [];
 
-					return dedupeById(masterArtists).map((artist) => getArtistRepresentation(artist));
+					return dedupeById(masterArtists).map((artist) => getArtistRepresentation(artist, neighborGroup));
 				case 'main_release':
 					return master.main_release ? [getMasterMainReleaseRepresentation(master)] : [];
+				case 'tracks':
+					const masterTracklist = master.tracklist ?? [];
+
+					return masterTracklist.map((track, index) => getTrackRepresentation(master, track, index));
 				default:
 					return [];
 			}
@@ -99,11 +104,11 @@ export function getRelatedEntities(
 				case 'artists':
 					const releaseArtists = release.artists ?? [];
 
-					return dedupeById(releaseArtists).map((artist) => getArtistRepresentation(artist));
+					return dedupeById(releaseArtists).map((artist) => getArtistRepresentation(artist, neighborGroup));
 				case 'companies':
 					const releaseCompanies = release.companies ?? [];
 
-					return dedupeById(releaseCompanies).map((company, index) => getReleaseCompanyRepresentation(company,index));
+					return dedupeById(releaseCompanies).map((company, index) => getReleaseCompanyRepresentation(company, index));
 				case 'credited_artists':
 					const releaseExtraArtists = release.extraartists ?? [];
 					const releaseTrackArtists = release.tracklist?.flatMap((track) => (track.extraartists ?? []))?? [];
@@ -115,9 +120,13 @@ export function getRelatedEntities(
 				case 'labels':
 					const releaseLabels = release.labels ?? [];
 
-					return dedupeById(releaseLabels).map((label) => getLabelRepresentation(label));
+					return dedupeById(releaseLabels).map((label) => getLabelRepresentation(label, neighborGroup));
 				case 'linked_master':
 					return release.master_id ? [getReleaseMasterRepresentation(release)] : [];
+				case 'tracks':
+					const releaseTracklist = release.tracklist ?? [];
+
+					return releaseTracklist.map((track, index) => getTrackRepresentation(release, track, index));
 				default:
 					return [];
 			}

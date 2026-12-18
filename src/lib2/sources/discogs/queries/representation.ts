@@ -6,14 +6,16 @@ import type {
 	EntityRepresentation,
 	Label,
 	MasterDocument,
+	NeighborGroup,
     PagedRelease,
 	Release,
 	ReleaseDocument,
 	ReleaseArtist,
 	ReleaseCompany,
+	Track
 } from '../types';
 
-export function getArtistRepresentation(artist: Artist): EntityRepresentation {
+export function getArtistRepresentation(artist: Artist, neighborGroup?: NeighborGroup): EntityRepresentation {
 	const entityType = 'artist';
 	const suffix = (artist.active === false) ? ' (inactive)' : '';
 
@@ -23,6 +25,7 @@ export function getArtistRepresentation(artist: Artist): EntityRepresentation {
 		externalId: artist.id,
 		entityName: artist.name,
 		label: `${artist.name}${suffix}`,
+		neighborGroup,
 		urls: {
 			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, artist.id),
 			discogsApiUrl: getDiscogsApiUrl(entityType, artist.id),
@@ -31,7 +34,7 @@ export function getArtistRepresentation(artist: Artist): EntityRepresentation {
 	};
 }
 
-export function getLabelRepresentation(label: Label): EntityRepresentation {
+export function getLabelRepresentation(label: Label, neighborGroup?: NeighborGroup): EntityRepresentation {
 	const entityType = 'label';
 	const suffix = label.catno ? ` (${label.catno})` : '';
 
@@ -41,6 +44,7 @@ export function getLabelRepresentation(label: Label): EntityRepresentation {
 		externalId: label.id,
 		entityName: label.name,
 		label: `${label.name}${suffix}`,
+		neighborGroup,
 		urls: {
 			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, label.id),
 			discogsApiUrl: getDiscogsApiUrl(entityType, label.id),
@@ -65,7 +69,8 @@ export function getReleaseCreditedArtistRepresentation(
 		externalId: artist.id,
 		entityName: artist.name,
 		label,
-		creditRole: artist.role,
+		neighborGroup: 'credited_artists',
+		relationshipLabel: artist.role,
 		urls: {
 			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, artist.id),
 			discogsApiUrl: getDiscogsApiUrl(entityType, artist.id),
@@ -88,7 +93,8 @@ export function getTrackCreditedArtistRepresentation(
 		externalId: artist.id,
 		entityName: artist.name,
 		label,
-		creditRole: 'credited on track',
+		neighborGroup: 'credited_artists',
+		relationshipLabel: 'credited on track',
 		urls: {
 			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, artist.id),
 			discogsApiUrl: getDiscogsApiUrl(entityType, artist.id),
@@ -115,6 +121,8 @@ export function getReleaseCompanyRepresentation(company: ReleaseCompany, index: 
 		externalId: company.id,
 		entityName: company.name,
 		label,
+		neighborGroup: 'companies',
+		relationshipLabel: company.entity_type_name,
 		urls: {
 			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, company.id),
 			discogsApiUrl: getDiscogsApiUrl(entityType, company.id),
@@ -172,6 +180,7 @@ export function getMasterMainReleaseRepresentation(master: MasterDocument): Enti
 		externalId: releaseId,
 		entityName: releaseTitle,
 		label: representationLabel,
+		neighborGroup: 'main_release',
 		urls: {
 			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, releaseId),
 			discogsApiUrl: getDiscogsApiUrl(entityType, releaseId),
@@ -199,6 +208,7 @@ export function getReleaseMasterRepresentation(release: ReleaseDocument): Entity
 		externalId: masterId,
 		entityName: masterTitle,
 		label: representationLabel,
+		neighborGroup: 'linked_master',
 		urls: {
 			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, masterId),
 			discogsApiUrl: getDiscogsApiUrl(entityType, masterId),
@@ -237,5 +247,36 @@ export function getReleaseRepresentation(id: string, release: PagedRelease): Ent
 				year: releaseYear,
 			}),
 		},
+	};
+}
+
+export function getTrackRepresentation(
+	release: ReleaseDocument | MasterDocument,
+	track: Track,
+	index: number
+): EntityRepresentation {
+	const entityType = 'release';
+	const trackTitle = track.title ?? 'Untitled track';
+	const representationLabel = `${track.position ? `${track.position}. ` : ''}${trackTitle}${track.duration ? ` (${track.duration})` : ''}`;
+	const releaseArtistName = getReleaseArtistName(release);
+	const releaseTitle = getReleaseTitle(release);
+	const releaseYear = getReleaseYear(release);
+
+	return {
+		key: track.position,
+		entityType,
+		externalId: index,
+		entityName: trackTitle,
+		label: representationLabel,
+		urls: {
+			youtubeSearchUrl: track.position 
+				? getYouTubeSearchUrl({
+					query: `${releaseTitle.trim()} ${trackTitle.trim()}`,
+					entityType,
+					artist: releaseArtistName,
+					year: releaseYear,
+				})
+				: undefined,
+		}
 	};
 }

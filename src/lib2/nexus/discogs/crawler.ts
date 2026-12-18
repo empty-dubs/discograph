@@ -10,15 +10,19 @@ type QueueItem = { nodeId: string; depth: number };
 
 export function isNeighborCrawlable(
 	parentNodeId: string,
-	neighborEntityType: EntityType,
-	neighborExternalId: number
+	neighbor: EntityRepresentation
 ): boolean {
-	const relatedEntityId = source.compositions.getEntityId(neighborEntityType, neighborExternalId);
+	// return false if inputs malformed
+	if (!parentNodeId || !neighbor.entityType || !neighbor.externalId) return false;
+
+	// return false if the neighbor is blocked
+	if (source.fetch.isBlocked(neighbor.entityType, neighbor.externalId)) return false;
+
+	const relatedEntityId = source.compositions.getEntityId(neighbor.entityType, neighbor.externalId);
 
 	return (
-		!source.fetch.isBlocked(neighborEntityType, neighborExternalId) &&
-		!graph.expansion.parentChildAdjacencyList.get(parentNodeId)?.has(relatedEntityId) &&
-		!graph.expansion.parentChildAdjacencyList.get(relatedEntityId)?.has(parentNodeId)
+		!graph.expansion.parentChildAdjacencyList.get(parentNodeId)?.has(relatedEntityId)
+		&& !graph.expansion.parentChildAdjacencyList.get(relatedEntityId)?.has(parentNodeId)
 	);
 }
 
@@ -28,13 +32,7 @@ export function isNeighborGroupExhausted(
 	entityType: EntityType,
 	neighborGroup: NeighborGroup
 ): boolean {
-	const neighborEntityType = source.constants.relatedEntityTypeMap[neighborGroup];
-
-	if (!neighborEntityType) return true;
-
-	return !source.queries.getRelatedEntities(document, entityType, neighborGroup).some((entity) =>
-		isNeighborCrawlable(nodeId, entity.entityType ?? neighborEntityType, entity.externalId)
-	);
+	return !source.queries.getRelatedEntities(document, entityType, neighborGroup).some((entity) => isNeighborCrawlable(nodeId, entity));
 }
 
 export function getCrawlNeighbors(document: EntityDocument, entityType: EntityType): EntityRepresentation[] {

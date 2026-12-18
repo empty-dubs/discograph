@@ -109,13 +109,16 @@ class SelectedNodeState {
 		void source.queries.getEntityDocument(this.attributes.type as EntityType, this.attributes.externalId);
 	}
 
-	async runPatch(neighborGroup: NeighborGroup) {
+	async runPatch(neighborGroup: NeighborGroup, representation?: EntityRepresentation) {
 		if (!this.attributes || !this.representation || !this.document) return;
 
 		this.isLoading = true;
 
 		try {
-			if (neighborGroup === 'main_release' || neighborGroup === 'linked_master') {
+			if (representation) {
+				runAdHocPatch(this.attributes.id, this.attributes.type as EntityType, neighborGroup, representation);
+			}
+			else if (neighborGroup === 'main_release' || neighborGroup === 'linked_master') {
 				const representation = neighborGroup === 'main_release'
 					? source.queries.getMasterMainReleaseRepresentation(this.document as MasterDocument)
 					: source.queries.getReleaseMasterRepresentation(this.document as ReleaseDocument);

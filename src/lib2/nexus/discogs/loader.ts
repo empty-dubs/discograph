@@ -19,7 +19,7 @@ export function runAdHocPatch(
 
 	const patch = patchRouter.patch(representation, entityId);
 
-	if (patch) graph.applyPatch(patch, entityId);
+	if (patch) graph.applyNeighborPatch(patch, entityId);
 }
 
 export function runBatchPatch(

@@ -1,5 +1,5 @@
 // entities and relationships
-export type EntityType = 'artist' | 'label' | 'release' | 'master';
+export type EntityType = 'artist' | 'label' | 'master' | 'release';
 
 export type RelationshipType =
 	| 'member_of'
@@ -24,7 +24,8 @@ export type NeighborGroup =
 	| 'credited_artists'
 	| 'companies'
 	| 'releases'
-	| 'master_releases';
+	| 'master_releases'
+	| 'tracks';
 
 interface Entity {
 	id: number;
@@ -211,18 +212,13 @@ export interface EntityRepresentation {
 	externalId: number;
 	entityName?: string;
 	label?: string;
+	neighborGroup?: NeighborGroup;
+	relationshipLabel?: string;
 	urls?: {
 		discogsWebsiteUrl?: string;
 		discogsApiUrl?: string;
 		youtubeSearchUrl?: string;
 	}
-	// extra fields for specific entity types
-	/** Graph node label when it must differ from `entityName` (defaults to `entityName` for single-node add). */
-	neighborNodeLabel?: string;
-	/** `releaseCreditedArtistPatch` edge text — artist role (release-level credits). */
-	creditRole?: string;
-	/** `releaseCompanyPatch` edge text — company entity type name. */
-	companyEntityTypeName?: string;
 };
 
 export interface EntityInformation {
