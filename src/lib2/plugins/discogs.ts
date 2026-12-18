@@ -17,7 +17,6 @@ import {
 	NEIGHBOR_GROUP_LABELS,
 	MASTER_RELEASE_GROUPS,
 	MASTER_RELEASE_NEIGHBOR_GROUPS,
-	RELATED_ENTITY_TYPE_MAP,
 	RELEASES_TAB_NEIGHBOR_GROUPS,
 } from '../sources/discogs/constants';
 import {
@@ -99,7 +98,6 @@ export const plugin = {
 		masterReleaseGroups: MASTER_RELEASE_GROUPS,
 		masterReleaseNeighborGroups: MASTER_RELEASE_NEIGHBOR_GROUPS,
 		neighborTypes: ENTITY_NEIGHBOR_TYPES,
-		relatedEntityTypeMap: RELATED_ENTITY_TYPE_MAP,
 		releasesTabNeighborGroups: RELEASES_TAB_NEIGHBOR_GROUPS,
 	},
 	fetch: {

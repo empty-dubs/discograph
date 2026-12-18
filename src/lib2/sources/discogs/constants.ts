@@ -36,22 +36,6 @@ export const ENTITY_NEIGHBOR_TYPES: Record<EntityType, NeighborGroup[]> = {
 	master: ['artists', 'releases', 'main_release']
 };
 
-export const RELATED_ENTITY_TYPE_MAP: Record<NeighborGroup, EntityType> = {
-	artists: 'artist',
-	aliases: 'artist',
-	members: 'artist',
-	groups: 'artist',
-	credited_artists: 'artist',
-	labels: 'label',
-	parent_label: 'label',
-	sublabels: 'label',
-	companies: 'label',
-	master_releases: 'master',
-	linked_master: 'master',
-	releases: 'release',
-	main_release: 'release',
-};
-
 export const NEIGHBOR_GROUP_LABELS: Partial<Record<NeighborGroup, string>> = {
 	artists: 'Load related artists',
 	aliases: 'Load artist aliases',
@@ -75,6 +59,6 @@ export const LABEL_GROUPS: EntityType[] = ['label'];
 
 export const CRAWLABLE_ENTITY_TYPES: ReadonlySet<EntityType> = new Set(['artist', 'label']);
 export const CRAWLABLE_ENTITY_NEIGHBOR_GROUPS: Partial<Record<EntityType, NeighborGroup[]>> = {
-	artist: ['artists', 'aliases'],
-	label: ['labels']
+	artist: ['aliases', 'groups', 'members'],
+	label: ['parent_label', 'sublabels']
 };
