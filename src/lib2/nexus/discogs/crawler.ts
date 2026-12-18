@@ -90,9 +90,11 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 
 			// run the ad hoc patches for the neighbors and add them to the queue
 			for (const neighbor of neighbors) {
-				runAdHocPatch(nodeId, neighbor.entityType, neighbor.neighborGroup!, neighbor);
 				const neighborId = source.compositions.getEntityId(neighbor.entityType, neighbor.externalId);
+
 				if (visited.has(neighborId)) continue;
+
+				runAdHocPatch(nodeId, neighbor.entityType, neighbor.neighborGroup!, neighbor);
 
 				visited.add(neighborId);
 				queue.push({ nodeId: neighborId, depth: depth + 1 });
