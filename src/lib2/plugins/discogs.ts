@@ -51,15 +51,12 @@ import {
 } from '../sources/discogs/session';
 
 export type {
-	Artist,
 	ArtistDocument,
 	ArtistRelease,
 	ArtistReleasesDocument,
 	EntityDocument,
-	EntityInformation,
 	EntityRepresentation,
 	EntityType,
-	Label,
 	LabelDocument,
 	LabelReleasesDocument,
 	MasterDocument,
@@ -69,10 +66,8 @@ export type {
 	RelationshipType,
 	Release,
 	ReleaseDocument,
-	ReleaseArtist,
 	ReleaseCompany,
-	SearchResult,
-	Track
+	SearchResult
 } from '../sources/discogs/types';
 
 export const plugin = {
