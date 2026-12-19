@@ -4,7 +4,7 @@
 
 	import { plugin as source } from '../../plugins/discogs';
 
-	import NodeTypePill from '../shared/NodeTypePill.svelte';
+	import EntityTypePill from '../shared/EntityTypePill.svelte';
 	import SelectMenu from '../shared/SelectMenu.svelte';
 	import { searchState as search } from '../../nexus/discogs/stores/SearchState.svelte';
 
@@ -124,7 +124,7 @@
 								disabled={source.fetch.isBlocked(result.type, result.id)}
 								onclick={() => search.select(result)}
 							>
-								<NodeTypePill type={result.type} />
+								<EntityTypePill type={result.type} />
 								<span class="min-w-0 flex-1 truncate">
 									{source.queries.getEntityDisplayName(result, result.type)}
 								</span>

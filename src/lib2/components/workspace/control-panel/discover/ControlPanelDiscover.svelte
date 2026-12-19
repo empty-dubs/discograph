@@ -3,7 +3,7 @@
 
 	import { crawlState } from '../../../../nexus/discogs/stores/CrawlState.svelte';
 	import SelectedNodeState from '../../../../nexus/discogs/stores/SelectedNodeState.svelte';
-	import ControlPanelInfo from '../ControlPanelInfo.svelte';
+	import ControlPanelContent from '../ControlPanelContent.svelte';
 	import ControlPanelCrawl from './related-entities/ControlPanelCrawl.svelte';
 	import ControlPanelExplore from './explore/ControlPanelExplore.svelte';
 	import ControlPanelRelatedEntities from './related-entities/ControlPanelRelatedEntities.svelte';
@@ -97,9 +97,9 @@
 			aria-hidden={activeTab !== 'explore'}
 			class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'explore' ? 'hidden' : ''}"
 		>
-			<ControlPanelInfo helperText={CONTROL_PANEL_INFO_TEXT.discover.explore}>
+			<ControlPanelContent helperText={CONTROL_PANEL_INFO_TEXT.discover.explore}>
 				<ControlPanelExplore />
-			</ControlPanelInfo>
+			</ControlPanelContent>
 		</div>
 		<div
 			role="tabpanel"
@@ -108,9 +108,9 @@
 			aria-hidden={activeTab !== 'crawl'}
 			class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'crawl' ? 'hidden' : ''}"
 		>
-			<ControlPanelInfo helperText={CONTROL_PANEL_INFO_TEXT.discover.crawl}>
+			<ControlPanelContent helperText={CONTROL_PANEL_INFO_TEXT.discover.crawl}>
 				<ControlPanelCrawl />
-			</ControlPanelInfo>
+			</ControlPanelContent>
 		</div>
 		<div
 			role="tabpanel"
@@ -119,11 +119,11 @@
 			aria-hidden={activeTab !== 'related-entities'}
 			class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'related-entities' ? 'hidden' : ''}"
 		>
-			<ControlPanelInfo helperText={CONTROL_PANEL_INFO_TEXT.discover.related}>
+			<ControlPanelContent helperText={CONTROL_PANEL_INFO_TEXT.discover.related}>
 				{#key node.id}
 					<ControlPanelRelatedEntities />
 				{/key}
-			</ControlPanelInfo>
+			</ControlPanelContent>
 		</div>
 		<div
 			role="tabpanel"
@@ -132,9 +132,9 @@
 			aria-hidden={activeTab !== 'releases'}
 			class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'releases' ? 'hidden' : ''}"
 		>
-			<ControlPanelInfo helperText={CONTROL_PANEL_INFO_TEXT.discover.releases}>
+			<ControlPanelContent helperText={CONTROL_PANEL_INFO_TEXT.discover.releases}>
 				<ControlPanelReleases />
-			</ControlPanelInfo>
+			</ControlPanelContent>
 		</div>
 	</div>
 </div>

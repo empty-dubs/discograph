@@ -23,7 +23,7 @@
 	}
 </script>
 
-<div class="ui-stack">
+<div class="ui-stack flex-1 min-w-0">
 	<label class="ui-label" for={id}>{label}</label>
 	<input
 		{id}

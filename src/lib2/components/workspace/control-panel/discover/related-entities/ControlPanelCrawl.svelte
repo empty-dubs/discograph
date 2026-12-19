@@ -46,13 +46,15 @@
 		/>
 	</div>
 
-	<div class="flex flex-col flex-1">
+	<div class="ui-stack flex-1 min-w-0">
+		<label class="ui-label" for="crawl-button">Crawl</label>
 		{#if crawlState.isRunning}
-			<button type="button" class="ui-button" onclick={() => crawlState.cancelCrawl()}>
+			<button id="crawl-button" type="button" class="ui-button" onclick={() => crawlState.cancelCrawl()}>
 				Stop
 			</button>
 		{:else}
 			<button
+				id="crawl-button"
 				type="button"
 				class="ui-button"
 				disabled={isCrawlDisabled}

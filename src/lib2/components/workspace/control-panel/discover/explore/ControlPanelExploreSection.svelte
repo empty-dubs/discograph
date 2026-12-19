@@ -5,15 +5,17 @@
 	import { defaultNodePresentation } from '../../../../../graph/presentation';
 	import { plugin as source } from '../../../../../plugins/discogs';
 
+	import type { EntityType } from '../../../../../plugins/discogs';
+
 	interface Props {
 		title: string;
-		entityTypes?: readonly string[];
+		entityTypes?: readonly EntityType[];
 		children: Snippet;
 	}
 
 	let { title, entityTypes, children }: Props = $props();
 
-	function entityColor(type: string): string {
+	function entityColor(type: EntityType): string {
 		return source.presentation.entities[type]?.color ?? defaultNodePresentation.color;
 	}
 </script>

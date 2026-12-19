@@ -1,9 +1,11 @@
 <script lang="ts">
 	import SelectedNodeState from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
 
+	import EntityTypeBadge from './EntityTypeBadge.svelte';
 	import NavigationElement from '../../shared/NavigationElement.svelte';
 	import NodeDetailRow from './NodeDetailRow.svelte';
-	import NodeTypeBadge from './NodeTypeBadge.svelte';
+
+	import type { EntityType } from '../../../plugins/discogs';
 
 	const node = $derived(SelectedNodeState);
 	const entityInfo = $derived(node.entityInfo);
@@ -11,7 +13,7 @@
 
 {const country = $derived(entityInfo?.country)}
 {const displayName = $derived(entityInfo?.displayName)}
-{const entityType = $derived(entityInfo?.entityType ?? '')}
+{const entityType = $derived(entityInfo?.entityType as EntityType)}
 {const format = $derived(entityInfo?.format)}
 {const genres = $derived(entityInfo?.genres ?? [])}
 {const primaryArtist = $derived(entityInfo?.primaryArtist)}
@@ -33,7 +35,7 @@
 
 <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
 	<NodeDetailRow label="Name">{displayName}</NodeDetailRow>
-	<NodeTypeBadge type={entityType}/>
+	<EntityTypeBadge type={entityType}/>
 	<NodeDetailRow label="Artist" show={showPrimaryArtist}>
 		<NavigationElement representation={primaryArtist!} hasPill={false} class="px-0 py-0.5" />
 	</NodeDetailRow>

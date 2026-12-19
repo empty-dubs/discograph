@@ -2,19 +2,15 @@
 	import { graph } from '../../../../graph/graph';
 	import { plugin as source } from '../../../../plugins/discogs';
 
-	const RELATIONSHIP_HIGHLIGHT_COLUMNS: string[][] = [
-		['member_of', 'alias_of', 'credited_on'],
-		['released', 'on_label', 'version_of'],
-		['sublabel_of', 'company_on']
-	];
+	import type { RelationshipType } from '../../../../plugins/discogs';
 
-	function isEnabled(type: string): boolean {
+	function isEnabled(type: RelationshipType): boolean {
 		return !graph.data.isEmpty && (graph.presentation.linkTypeCounts[type] ?? 0) > 0;
 	}
 </script>
 
 <div class="grid grid-cols-3 gap-x-4">
-	{#each RELATIONSHIP_HIGHLIGHT_COLUMNS as column}
+	{#each Object.values(source.constants.relationshipTypes) as column}
 		<div class="flex flex-col">
 			{#each column as type}
 				{const highlighted = $derived(graph.presentation.highlightedLinkType === type)}

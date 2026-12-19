@@ -1,6 +1,6 @@
 import { dev } from '$app/environment';
 
-import type { EntityType, NeighborGroup } from './types';
+import type { EntityType, NeighborGroup, RelationshipType } from './types';
 
 export const DISCOGS_API_ORIGIN = 'https://api.discogs.com';
 export const DISCOGS_WEB_ORIGIN = 'https://www.discogs.com';
@@ -34,6 +34,12 @@ export const ENTITY_NEIGHBOR_TYPES: Record<EntityType, NeighborGroup[]> = {
 	label: ['labels', 'releases'],
 	release: ['artists', 'labels', 'companies', 'credited_artists', 'linked_master'],
 	master: ['artists', 'releases', 'main_release']
+};
+
+export const ENTITY_RELATIONSHIP_TYPES: Partial<Record<EntityType, RelationshipType[]>> = {
+	artist: ['member_of', 'alias_of', 'credited_on'],
+	release: ['released', 'on_label', 'version_of'],
+	label: ['sublabel_of', 'company_on'],
 };
 
 export const NEIGHBOR_GROUP_LABELS: Partial<Record<NeighborGroup, string>> = {

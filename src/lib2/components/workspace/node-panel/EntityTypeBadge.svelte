@@ -1,19 +1,22 @@
 <script lang="ts">
 	import { plugin as source } from '../../../plugins/discogs';
 
-	import NodeTypePill from '../../shared/NodeTypePill.svelte';
+	import EntityTypePill from '../../shared/EntityTypePill.svelte';
+
+	import type { EntityType } from '../../../plugins/discogs';
 
 	interface Props {
-		type: string;
+		type: EntityType;
 	}
 
 	let { type }: Props = $props();
 </script>
 
 {const entityPresentation = $derived(source.presentation.entities[type])}
+
 {#if entityPresentation}
 	<dt class="text-muted">Type</dt>
 	<dd class="m-0">
-		<NodeTypePill {type}/>
+		<EntityTypePill {type}/>
 	</dd>
 {/if}
