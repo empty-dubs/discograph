@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { CONTROL_PANEL_INFO_TEXT } from '../constants';
 
-	import ControlPanelInfo from '../ControlPanelInfo.svelte';
+	import ControlPanelContent from '../ControlPanelContent.svelte';
 	import ControlPanelFetchSettings from './ControlPanelFetchSettings.svelte';
 	import GraphDirectedLinksToggle from './GraphDirectedLinksToggle.svelte';
 	import GraphLinkFilters from './GraphLinkFilters.svelte';
@@ -69,14 +69,14 @@
 			aria-hidden={activeTab !== 'entities'}
 			class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'entities' ? 'hidden' : ''}"
 		>
-			<ControlPanelInfo helperText={CONTROL_PANEL_INFO_TEXT.settings.entities}>
+			<ControlPanelContent helperText={CONTROL_PANEL_INFO_TEXT.settings.entities}>
 				<div class="ui-stack text-sm text-gray-400">
 					<h4 class="ui-label">Nodes</h4>
 					<GraphNodeFilters />
 					<h4 class="ui-label">Labels</h4>
 					<GraphLabelToggle />
 				</div>
-			</ControlPanelInfo>
+			</ControlPanelContent>
 		</div>
 		<div
 			role="tabpanel"
@@ -87,14 +87,14 @@
 				? 'hidden'
 				: ''}"
 		>
-			<ControlPanelInfo helperText={CONTROL_PANEL_INFO_TEXT.settings.relationships}>
+			<ControlPanelContent helperText={CONTROL_PANEL_INFO_TEXT.settings.relationships}>
 				<div class="ui-stack text-sm text-gray-400">
 					<h4 class="ui-label">Highlight relationships</h4>
 					<GraphLinkFilters />
 					<h4 class="ui-label">Link style</h4>
 					<GraphDirectedLinksToggle />
 				</div>
-			</ControlPanelInfo>
+			</ControlPanelContent>
 		</div>
 		<div
 			role="tabpanel"
@@ -103,11 +103,11 @@
 			aria-hidden={activeTab !== 'fetch'}
 			class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'fetch' ? 'hidden' : ''}"
 		>
-			<ControlPanelInfo helperText={CONTROL_PANEL_INFO_TEXT.settings.fetch}>
+			<ControlPanelContent helperText={CONTROL_PANEL_INFO_TEXT.settings.fetch}>
 				<div class="max-w-xs">
 					<ControlPanelFetchSettings />
 				</div>
-			</ControlPanelInfo>
+			</ControlPanelContent>
 		</div>
 	</div>
 </div>

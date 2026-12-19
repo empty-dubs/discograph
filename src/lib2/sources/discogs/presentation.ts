@@ -1,5 +1,7 @@
+import type { EntityType, RelationshipType } from './types';
+
 type EntityPresentation = {
-	type: string;
+	type: EntityType;
 	label: string;
 	color: string;
 	radius: number;
@@ -7,14 +9,14 @@ type EntityPresentation = {
 };
 
 type RelationshipPresentation = {
-	type: string;
+	type: RelationshipType;
 	label: string;
 	group: string;
 };
 
 export const presentation: {
-	entities: Record<string, EntityPresentation>;
-	relationships: Record<string, RelationshipPresentation>;
+	entities: Record<EntityType, EntityPresentation>;
+	relationships: Record<RelationshipType, RelationshipPresentation>;
 } = {
 	entities: {
 		artist: { type: 'artist', label: 'Artist', color: '#4a90d9', radius: 14, group: 'artists' },

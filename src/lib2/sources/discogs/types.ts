@@ -2,29 +2,29 @@
 export type EntityType = 'artist' | 'label' | 'master' | 'release';
 
 export type RelationshipType =
-	| 'member_of'
-	| 'released'
-	| 'on_label'
+	| 'alias_of'
 	| 'company_on'
 	| 'credited_on'
-	| 'version_of'
+	| 'member_of'
+	| 'on_label'
+	| 'released'
 	| 'sublabel_of'
-	| 'alias_of';
+	| 'version_of';
 
 export type NeighborGroup =
 	| 'aliases'
-	| 'members'
-	| 'groups'
-	| 'parent_label'
-	| 'sublabels'
-	| 'main_release'
-	| 'linked_master'
 	| 'artists'
-	| 'labels'
-	| 'credited_artists'
 	| 'companies'
-	| 'releases'
+	| 'credited_artists'
+	| 'groups'
+	| 'labels'
+	| 'linked_master'
+	| 'main_release'
 	| 'master_releases'
+	| 'members'
+	| 'parent_label'
+	| 'releases'
+	| 'sublabels'
 	| 'tracks';
 
 interface Entity {

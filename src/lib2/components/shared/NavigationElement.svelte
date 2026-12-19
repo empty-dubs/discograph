@@ -4,7 +4,7 @@
 	import { crawlState } from '../../nexus/discogs/stores/CrawlState.svelte';
 	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import NavigationElementContextMenu from './NavigationElementContextMenu.svelte';
-	import NodeTypePill from './NodeTypePill.svelte';
+	import EntityTypePill from './EntityTypePill.svelte';
 
 	import type { EntityRepresentation } from '../../plugins/discogs';
 
@@ -52,7 +52,7 @@
 	oncontextmenu={openMenu}
 >
 	{#if hasPill && representation.entityType}
-		<NodeTypePill type={representation.entityType} />
+		<EntityTypePill type={representation.entityType} />
 	{/if}
 	<span class="min-w-0 truncate">{representation.label}</span>
 </button>
