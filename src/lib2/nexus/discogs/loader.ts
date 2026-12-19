@@ -56,13 +56,13 @@ export async function seedFromSearchResult(result: SearchResult) {
 
 	const patch = nodePatch(document, result.type);
 
-	if (!patch.nodes[0]) return;
+	const node = patch.nodes[0];
+
+	if (!node) return;
 
 	graph.applyPatch(patch);
 
-	const entityId = source.compositions.getEntityId(result.type, result.id);
-
-	graph.presentation.selectNode(entityId);
+	graph.presentation.selectNode(node.id);
 }
 
 export async function seedFromGraphNode(node: GraphNode) {
