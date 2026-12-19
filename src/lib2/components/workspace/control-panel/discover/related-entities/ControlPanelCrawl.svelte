@@ -11,11 +11,7 @@
 	const node = $derived(SelectedNodeState);
 
 	const isCrawlableEntityType = $derived(source.constants.crawlableEntityTypes.has(node.attributes?.type as EntityType));
-	const hasNoCrawlNeighbors = $derived(
-		node.document && node.attributes && isCrawlableEntityType
-		? getCrawlNeighbors(node.document, node.attributes.type as EntityType).length === 0
-		: true
-	);
+	const crawlNeighbors = $derived(getCrawlNeighbors(node.document!, node.attributes!.type as EntityType));
 
 	const isCrawlDisabled = $derived(
 		!node.id
@@ -25,7 +21,7 @@
 		|| !node.isEntityDocumentLoaded
 		|| node.isLoading
 		|| !isCrawlableEntityType
-		|| hasNoCrawlNeighbors
+		|| crawlNeighbors.length === 0
 		|| crawlState.isRunning
 		|| source.session.rateLimit.isRateLimited
 	);
