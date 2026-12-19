@@ -1,7 +1,4 @@
 <script lang="ts">
-	import { setContext } from 'svelte';
-
-	import { RELATED_ENTITIES_ACCORDION_KEY } from '../../../shared/accordion-context';
 	import { CONTROL_PANEL_INFO_TEXT } from '../constants';
 
 	import { crawlState } from '../../../../nexus/discogs/stores/CrawlState.svelte';
@@ -13,31 +10,11 @@
 	import ControlPanelReleases from './related-entities/ControlPanelReleases.svelte';
 	import LoadingIcon from '../LoadingIcon.svelte';
 
-	import type { Accordion } from '../../../shared/accordion-context';
-
 	type DiscoverSubTabId = 'explore' | 'crawl' | 'related-entities' | 'releases';
 
+	const node = $derived(SelectedNodeState);
+
 	let activeTab = $state<DiscoverSubTabId>('explore');
-	let openSectionId = $state<string | null>(null);
-
-	const accordion: Accordion = {
-		get openSectionId() {
-			return openSectionId;
-		},
-		toggle(id: string) {
-			openSectionId = openSectionId === id ? null : id;
-		},
-		isOpen(id: string) {
-			return openSectionId === id;
-		}
-	};
-
-	setContext(RELATED_ENTITIES_ACCORDION_KEY, accordion);
-
-	$effect(() => {
-		SelectedNodeState.id;
-		openSectionId = null;
-	});
 </script>
 
 <div class="flex h-full min-h-0 gap-4">
@@ -53,7 +30,7 @@
 		>
 			<span class="control-panel-subtab-inner">
 				<span class="control-panel-subtab-icon-slot">
-					{#if SelectedNodeState.isLoading}
+					{#if node.isLoading}
 						<LoadingIcon />
 					{/if}
 				</span>
@@ -103,7 +80,7 @@
 		>
 			<span class="control-panel-subtab-inner">
 				<span class="control-panel-subtab-icon-slot">
-					{#if SelectedNodeState.isLoading}
+					{#if node.isLoading}
 						<LoadingIcon />
 					{/if}
 				</span>
@@ -143,7 +120,9 @@
 			class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'related-entities' ? 'hidden' : ''}"
 		>
 			<ControlPanelInfo helperText={CONTROL_PANEL_INFO_TEXT.discover.related}>
-				<ControlPanelRelatedEntities />
+				{#key node.id}
+					<ControlPanelRelatedEntities />
+				{/key}
 			</ControlPanelInfo>
 		</div>
 		<div

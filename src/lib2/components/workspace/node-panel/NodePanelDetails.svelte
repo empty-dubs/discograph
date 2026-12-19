@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { getContext } from 'svelte';
-
 	import { Icon } from 'svelte-awesome';
 	import { fileText, infoCircle, link, list } from 'svelte-awesome/icons';
 
 	import { NODE_PANEL_ACCORDION_KEY } from '../../shared/accordion-context';
+	import { setAccordion } from '../../shared/accordion.svelte';
 
 	import NodePanelInfo from './NodePanelInfo.svelte';
 	import NodePanelNotes from './NodePanelNotes.svelte';
@@ -13,11 +12,9 @@
 
 	import SelectedNodeState from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
 
-	import type { Accordion } from '../../shared/accordion-context';
-
 	type TabId = 'info' | 'notes' | 'links' | 'tracks';
 
-	const accordion = getContext<Accordion>(NODE_PANEL_ACCORDION_KEY);
+	setAccordion(NODE_PANEL_ACCORDION_KEY);
 
 	const node = $derived(SelectedNodeState);
 	const entityInfo = $derived(node.entityInfo);
@@ -36,7 +33,7 @@
 	const showNotesTab = $derived(showProfile || showNotes);
 	const showTracksTab = $derived(showTracks);
 
-	const visibleTabIds = $derived.by((): TabId[] => {
+	const visibleTabs = $derived.by((): TabId[] => {
 		const tabs: TabId[] = [];
 
 		if (entityInfo) tabs.push('info');
@@ -47,29 +44,17 @@
 		return tabs;
 	});
 
-	let activeTab = $state<TabId>('info');
+	const primaryTab = $state<TabId>('info');
+
+	let activeTab = $derived(visibleTabs.includes(primaryTab) ? primaryTab : (visibleTabs[0] ?? 'info'));
 
 	function selectTab(id: TabId) {
 		activeTab = id;
-		accordion.setOpenSectionId?.(null);
-	}
 
-	$effect(() => {
-		node.id;
-		activeTab = 'info';
-	});
-
-	$effect(() => {
-		if (!visibleTabIds.includes(activeTab)) {
-			activeTab = visibleTabIds[0] ?? 'info';
+		if (id === 'notes' && showProfile && !node.isEntityDocumentLoading) {
+			void node.fetchProfile();
 		}
-	});
-
-	$effect(() => {
-		if (activeTab !== 'notes' || !showProfile || node.isEntityDocumentLoading) return;
-
-		void node.fetchProfile();
-	});
+	}
 </script>
 
 {#if node.isEntityDocumentLoading && !entityInfo}
@@ -80,7 +65,7 @@
 	<p class="text-muted m-0 text-sm">Select a node to view information.</p>
 {:else}
 	<div
-		class="border-border bg-panel sticky top-0 z-10 -mx-1 mb-2 shrink-0 border-b px-1 {visibleTabIds.length > 1
+		class="border-border bg-panel sticky top-0 z-10 -mx-1 mb-2 shrink-0 border-b px-1 {visibleTabs.length > 1
 			? 'flex items-start gap-1'
 			: ''}"
 		role="tablist"

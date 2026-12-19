@@ -1,7 +1,11 @@
 <script lang="ts">
 	import CollapsibleSection from '../../../../shared/CollapsibleSection.svelte';
 	import NavigationList from '../../../../shared/NavigationList.svelte';
+	import { RELATED_ENTITIES_ACCORDION_KEY } from '../../../../shared/accordion-context';
+	import { setAccordion } from '../../../../shared/accordion.svelte';
 	import SelectedNodeState from '../../../../../nexus/discogs/stores/SelectedNodeState.svelte';
+
+	setAccordion(RELATED_ENTITIES_ACCORDION_KEY);
 </script>
 
 {const node = $derived(SelectedNodeState)}

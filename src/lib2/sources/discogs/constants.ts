@@ -30,7 +30,7 @@ export const BLOCKED_DISCOGS_IDS: Record<EntityType, ReadonlySet<number>> = {
 };
 
 export const ENTITY_NEIGHBOR_TYPES: Record<EntityType, NeighborGroup[]> = {
-	artist: ['artists', 'aliases', 'releases', 'master_releases'],
+	artist: ['artists', 'aliases', 'master_releases', 'releases'],
 	label: ['labels', 'releases'],
 	release: ['artists', 'labels', 'companies', 'credited_artists', 'linked_master'],
 	master: ['artists', 'releases', 'main_release']
@@ -39,13 +39,13 @@ export const ENTITY_NEIGHBOR_TYPES: Record<EntityType, NeighborGroup[]> = {
 export const NEIGHBOR_GROUP_LABELS: Partial<Record<NeighborGroup, string>> = {
 	artists: 'Load related artists',
 	aliases: 'Load artist aliases',
-	labels: 'Load related labels',
-	releases: 'Load releases',
-	master_releases: 'Load master releases',
-	main_release: 'Load main release',
-	linked_master: 'Load linked master',
 	companies: 'Load related companies',
-	credited_artists: 'Load credited artists'
+	credited_artists: 'Load credited artists',
+	labels: 'Load related labels',
+	linked_master: 'Load linked master',
+	main_release: 'Load main release',
+	master_releases: 'Load master releases',
+	releases: 'Load releases',
 };
 
 export const ARTIST_NEIGHBOR_GROUPS: NeighborGroup[] = ['artists', 'aliases', 'credited_artists'];
