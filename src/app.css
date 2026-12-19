@@ -56,6 +56,12 @@
 		@apply box-border h-9 rounded-md border border-border bg-panel px-3 text-sm text-gray-200 disabled:cursor-not-allowed disabled:opacity-50;
 	}
 
+	.ui-field:focus-visible {
+		outline: none;
+		border-color: var(--color-accent);
+		box-shadow: inset 0 0 0 1px var(--color-accent);
+	}
+
 	.ui-ghost-button {
 		font: inherit;
 		@apply hover:bg-panel flex cursor-pointer items-center text-left gap-1.5 rounded border-none bg-transparent px-1.5 py-0.5 text-inherit disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent;

@@ -2,7 +2,7 @@ import { dev } from '$app/environment';
 
 import type { EntityType, NeighborGroup, RelationshipType } from './types';
 
-export const DISCOGS_API_ORIGIN = 'https://api.discogs.com';
+const DISCOGS_API_ORIGIN = 'https://api.discogs.com';
 export const DISCOGS_WEB_ORIGIN = 'https://www.discogs.com';
 export const YOUTUBE_SEARCH_BASE = 'https://www.youtube.com/results';
 
@@ -29,6 +29,21 @@ export const BLOCKED_DISCOGS_IDS: Record<EntityType, ReadonlySet<number>> = {
 	master: new Set([0])
 };
 
+export const ARTIST_NEIGHBOR_GROUPS: NeighborGroup[] = ['artists', 'aliases', 'credited_artists'];
+export const LABEL_NEIGHBOR_GROUPS: NeighborGroup[] = ['labels', 'companies'];
+export const MASTER_RELEASE_NEIGHBOR_GROUPS: NeighborGroup[] = ['master_releases', 'releases', 'main_release', 'linked_master'];
+export const RELEASES_TAB_NEIGHBOR_GROUPS: NeighborGroup[] = ['master_releases', 'releases'];
+
+export const ARTIST_GROUPS: EntityType[] = ['artist'];
+export const MASTER_RELEASE_GROUPS: EntityType[] = ['master', 'release'];
+export const LABEL_GROUPS: EntityType[] = ['label'];
+
+export const CRAWLABLE_ENTITY_TYPES: ReadonlySet<EntityType> = new Set(['artist', 'label']);
+export const CRAWLABLE_ENTITY_NEIGHBOR_GROUPS: Partial<Record<EntityType, NeighborGroup[]>> = {
+	artist: ['aliases', 'groups', 'members'],
+	label: ['parent_label', 'sublabels']
+};
+
 export const ENTITY_NEIGHBOR_TYPES: Record<EntityType, NeighborGroup[]> = {
 	artist: ['artists', 'aliases', 'master_releases', 'releases'],
 	label: ['labels', 'releases'],
@@ -52,19 +67,4 @@ export const NEIGHBOR_GROUP_LABELS: Partial<Record<NeighborGroup, string>> = {
 	main_release: 'Load main release',
 	master_releases: 'Load master releases',
 	releases: 'Load releases',
-};
-
-export const ARTIST_NEIGHBOR_GROUPS: NeighborGroup[] = ['artists', 'aliases', 'credited_artists'];
-export const LABEL_NEIGHBOR_GROUPS: NeighborGroup[] = ['labels', 'companies'];
-export const MASTER_RELEASE_NEIGHBOR_GROUPS: NeighborGroup[] = ['master_releases', 'releases', 'main_release', 'linked_master'];
-export const RELEASES_TAB_NEIGHBOR_GROUPS: NeighborGroup[] = ['master_releases', 'releases'];
-
-export const ARTIST_GROUPS: EntityType[] = ['artist'];
-export const MASTER_RELEASE_GROUPS: EntityType[] = ['master', 'release'];
-export const LABEL_GROUPS: EntityType[] = ['label'];
-
-export const CRAWLABLE_ENTITY_TYPES: ReadonlySet<EntityType> = new Set(['artist', 'label']);
-export const CRAWLABLE_ENTITY_NEIGHBOR_GROUPS: Partial<Record<EntityType, NeighborGroup[]>> = {
-	artist: ['aliases', 'groups', 'members'],
-	label: ['parent_label', 'sublabels']
 };

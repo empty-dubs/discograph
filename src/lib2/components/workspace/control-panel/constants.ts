@@ -2,12 +2,12 @@ export const CONTROL_PANEL_INFO_TEXT = {
 	discover: {
 		crawl: [
 			'Search for an artist or label above to begin.',
-			'Once a node has been selected, select an option to crawl related entities.',
-			'artist-artist relationships will crawl to related artists via members, groups, and aliases; label-label relationships will crawl to all related labels.',
+			'If an artist is selected, related aliases, groups, and members will be appended to the node.',
+			'If a label is selected, all related parent labels and sublabels will be appended to the node.',
+			'Masters and releases cannot be crawled.',
 			'Select a maximum depth to limit the number of levels of related entities to crawl.',
-			'Select Crawl to begin the crawling. Crawling can be stopped at any time.',
-			'Note: crawling may take some time to complete, and it will eat into your API quota. To avoid running into a rate limit, the maximum crawl speed has been limited match your rate limit.',
-			'Note: more advanced crawl options will be added in the future.'
+			'Select Crawl artits or labels to begin the crawling. Crawling can be stopped at any time.',
+			'Note: crawling may take some time to complete, and it will eat into your API quota. To avoid running into a rate limit, the maximum crawl speed has been limited to match your rate limit.',
 		],
 		explore: [
 			'Search for an artist, label, release, or master above to begin.',
@@ -20,12 +20,12 @@ export const CONTROL_PANEL_INFO_TEXT = {
 			'Search for an artist, label, release, or master above to begin.',
 			'Browse aliases, members, labels, credits, and other related entities for the selected node.',
 			'Expand a section to view related entities.',
-			'Select a row to view navigation options (reset graph, Discogs, YouTube).'
+			'Select a row to view navigation options.'
 		],
 		releases: [
 			'Search for an artist, label, or master above to begin.',
 			'Use Load master releases or Load releases to fetch release data.',
-			'Select a row to view navigation options (reset graph, Discogs, YouTube).'
+			'Select a row to view navigation options.'
 		]
 	},
 	settings: {
@@ -34,6 +34,6 @@ export const CONTROL_PANEL_INFO_TEXT = {
 			'Note: the selected node will always be visible.'
 		],
 		relationships: ['Hover over relationship types to emphasize edges on the graph.'],
-		fetch: ['Configure fetch expansion and release loading behavior.']
+		fetch: ['Configure release fetch behavior.']
 	}
 } as const;
