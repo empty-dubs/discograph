@@ -7,10 +7,9 @@
 
 	import type { NeighborGroup } from '../../plugins/discogs';
 
-	type LoadButtonState = {
-		label: string;
-		loaded: boolean;
+	interface LoadButtonState {
 		exhausted: boolean;
+		label: string;
 		type: NeighborGroup;
 	};
 
@@ -37,30 +36,28 @@
 		onAction?.();
 	}
 
-	function pagedLoadButtonState(neighborGroup: NeighborGroup): LoadButtonState {
+	function pagedLoadButtonState(neighborGroup: Extract<NeighborGroup, 'master_releases' | 'releases'>): LoadButtonState {
 		const loaded = node.hasPagedDocument(neighborGroup);
 		const label = loaded
-			? `Load more ${neighborGroup === 'master_releases' ? 'master releases' : 'releases'}`
+			? `Load more ${neighborGroup === 'releases' ? 'releases' : 'master releases'}`
 			: source.constants.neighborGroupLabels[neighborGroup] ?? '';
 
 		return {
 			label,
-			loaded,
 			exhausted: loaded && !node.hasMorePages(neighborGroup),
 			type: neighborGroup
 		};
 	}
 
 	function documentLoadButtonState(neighborGroup: NeighborGroup): LoadButtonState {
-		const loaded = node.isNeighborGroupExhausted(neighborGroup);
+		const exhausted = node.isNeighborGroupExhausted(neighborGroup);
 		const label = source.constants.neighborGroupLabels[neighborGroup] ?? '';
 
-		return { label, loaded, exhausted: loaded, type: neighborGroup };
+		return { label, exhausted, type: neighborGroup };
 	}
 
 	function getLoadButtonState(neighborGroup: NeighborGroup): LoadButtonState {
-		if (neighborGroup === 'releases') return pagedLoadButtonState('releases');
-		if (neighborGroup === 'master_releases') return pagedLoadButtonState('master_releases');
+		if (neighborGroup === 'releases' || neighborGroup === 'master_releases') return pagedLoadButtonState(neighborGroup);
 
 		return documentLoadButtonState(neighborGroup);
 	}
