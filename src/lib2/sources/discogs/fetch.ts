@@ -9,12 +9,12 @@ import {
 } from './client';
 
 import {
-	documentStore,
+	documents,
 	fetchError,
 	fetchSettings,
 	fetchStatus,
-	pagedDocumentStore,
-	releasesStore
+	pagedDocuments,
+	releases
 } from './session';
 
 import type {
@@ -88,7 +88,7 @@ export async function fetchEntityDocument(entityId: string, representation: IEnt
 
 		if (!payload) return;
 
-		documentStore.set(entityId, payload);
+		documents.set(entityId, payload);
 		fetchStatus.set(entityId, 'loaded');
 	} catch {
 		const errorMessage = DOCUMENT_FETCH_ERROR_MESSAGE[representation.type] ?? 'Failed to load document';
@@ -114,7 +114,7 @@ export async function fetchPagedDocument(
 
 	let page: number;
 
-	const pagedDocument = pagedDocumentStore.get(entityId, neighborGroup);
+	const pagedDocument = pagedDocuments.get(entityId, neighborGroup);
 
 	if (!pagedDocument) {
 		page = 1;
@@ -129,8 +129,8 @@ export async function fetchPagedDocument(
 
 		if (!payload) return;
 
-		pagedDocumentStore.set(entityId, payload, neighborGroup);
-		releasesStore.set(entityId, payload, neighborGroup, representation.type);
+		pagedDocuments.set(entityId, payload, neighborGroup);
+		releases.set(entityId, payload, neighborGroup, representation.type);
 
 		return payload;
 	} catch (err) {

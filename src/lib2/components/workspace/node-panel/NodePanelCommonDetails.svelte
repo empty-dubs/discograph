@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SelectedNodeState from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
+	import SelectedNode from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
 
 	import EntityTypeBadge from './EntityTypeBadge.svelte';
 	import NavigationElement from '../../shared/NavigationElement.svelte';
@@ -7,9 +7,8 @@
 
 	import type { EntityType } from '../../../plugins/discogs';
 
-	const node = $derived(SelectedNodeState);
-	const entityInfo = $derived(node.entityInfo);
-	const representation = $derived(node.representation);
+	const entityInfo = $derived(SelectedNode.info);
+	const representation = $derived(SelectedNode.representation);
 </script>
 
 {const country = $derived(entityInfo?.country)}
@@ -30,7 +29,7 @@
 {const showStyles = $derived(styles!.length > 0)}
 {const showYear = $derived(Boolean(year))}
 
-{const totalReleasesCount = $derived(node.totalReleasesCount)}
+{const totalReleasesCount = $derived(SelectedNode.totalReleasesCount)}
 {const releaseTotalLabel = $derived(representation?.type === 'master' ? 'Versions' : 'Releases')}
 {const showReleaseTotal = $derived(totalReleasesCount !== null)}
 

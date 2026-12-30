@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { plugin as source } from '../../plugins/discogs';
 
-	import { crawlState } from '../../nexus/discogs/stores/CrawlState.svelte';
-	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
+	import Crawler from '../../nexus/discogs/stores/CrawlState.svelte';
+	import SelectedNode from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import NodeLoadButton from './NodeLoadButton.svelte';
 
 	import type { NeighborGroup } from '../../plugins/discogs';
@@ -29,28 +29,26 @@
 		onAction
 	}: Props = $props();
 
-	const node = $derived(SelectedNodeState);
-
 	function handleClick(neighborGroup: NeighborGroup) {
-		void node.runPatch(neighborGroup);
+		void SelectedNode.runPatch(neighborGroup);
 		onAction?.();
 	}
 
 	function pagedLoadButtonState(neighborGroup: Extract<NeighborGroup, 'master_releases' | 'releases'>): LoadButtonState {
-		const loaded = node.hasPagedDocument(neighborGroup);
+		const loaded = SelectedNode.hasPagedDocument(neighborGroup);
 		const label = loaded
 			? `Load more ${neighborGroup === 'releases' ? 'releases' : 'master releases'}`
 			: source.constants.neighborGroupLabels[neighborGroup] ?? '';
 
 		return {
 			label,
-			exhausted: loaded && !node.hasMorePages(neighborGroup),
+			exhausted: loaded && !SelectedNode.hasMorePages(neighborGroup),
 			type: neighborGroup
 		};
 	}
 
 	function documentLoadButtonState(neighborGroup: NeighborGroup): LoadButtonState {
-		const exhausted = node.isNeighborGroupExhausted(neighborGroup);
+		const exhausted = SelectedNode.isNeighborGroupExhausted(neighborGroup);
 		const label = source.constants.neighborGroupLabels[neighborGroup] ?? '';
 
 		return { label, exhausted, type: neighborGroup };
@@ -64,13 +62,13 @@
 
 	function isButtonDisabled(buttonState: LoadButtonState): boolean {
 		if (
-			!node.id
-			|| !node.attributes
-			|| node.isBlocked
-			|| node.isLoading
-			|| crawlState.isRunning
-			|| !node.isEntityDocumentLoaded
-			|| !node.neighborTypes.includes(buttonState.type)
+			!SelectedNode.id
+			|| !SelectedNode.attributes
+			|| SelectedNode.isBlocked
+			|| SelectedNode.isLoading
+			|| Crawler.isRunning
+			|| !SelectedNode.isEntityDocumentLoaded
+			|| !SelectedNode.neighborTypes.includes(buttonState.type)
 			|| source.session.rateLimit.isRateLimited
 		) return true;
 

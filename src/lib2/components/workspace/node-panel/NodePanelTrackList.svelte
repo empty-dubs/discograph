@@ -1,11 +1,9 @@
 <script lang="ts">
-	import SelectedNodeState from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
-
-	const node = $derived(SelectedNodeState);
+	import SelectedNode from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
 </script>
 
 <div class="space-y-0">
-	{#each node.relatedEntities('tracks') as track}
+	{#each SelectedNode.relatedEntities('tracks') as track}
 		<a
 			href={track.youtubeSearchUrl}
 			target="_blank"

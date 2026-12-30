@@ -77,4 +77,4 @@ class ReleasesStore {
 	}
 }
 
-export const releasesStore = new ReleasesStore();
+export default new ReleasesStore();

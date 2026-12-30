@@ -1,29 +1,29 @@
-import { documentStore } from './stores/documents.svelte';
-import { fetchError } from './stores/fetch-error.svelte';
-import { fetchSettings } from './stores/fetch-settings.svelte';
-import { fetchStatus } from './stores/fetch-statuses.svelte';
-import { pagedDocumentStore } from './stores/paged-documents.svelte';
-import { profileState } from './stores/profile-state.svelte';
-import { rateLimit } from './stores/rate-limit.svelte';
-import { releasesStore } from './stores/releases.svelte';
+import documents from './stores/documents.svelte';
+import fetchError from './stores/fetch-error.svelte';
+import fetchSettings from './stores/fetch-settings.svelte';
+import fetchStatus from './stores/fetch-statuses.svelte';
+import pagedDocuments from './stores/paged-documents.svelte';
+import profiles from './stores/profile-state.svelte';
+import rateLimit from './stores/rate-limit.svelte';
+import releases from './stores/releases.svelte';
 
 export function clear() {
-	releasesStore.clear();
-	pagedDocumentStore.clear();
+	releases.clear();
+	pagedDocuments.clear();
 	fetchStatus.clear();
 	fetchError.clear();
-	documentStore.clear();
-	profileState.clear();
+	documents.clear();
+	profiles.clear();
 }
 
 
 export {
-	documentStore,
+	documents,
 	fetchError,
 	fetchSettings,
 	fetchStatus,
-	pagedDocumentStore,
-	profileState,
+	pagedDocuments,
+	profiles,
 	rateLimit,
-	releasesStore
+	releases
 };

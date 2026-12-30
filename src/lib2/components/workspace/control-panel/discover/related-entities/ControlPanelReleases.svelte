@@ -3,10 +3,8 @@
 
 	import NodeLoadActions from '../../../../shared/NodeLoadActions.svelte';
 	import NavigationList from '../../../../shared/NavigationList.svelte';
-	import SelectedNodeState from '../../../../../nexus/discogs/stores/SelectedNodeState.svelte';
+	import SelectedNode from '../../../../../nexus/discogs/stores/SelectedNodeState.svelte';
 </script>
-
-{const node = $derived(SelectedNodeState)}
 
 <div class="flex h-full min-h-0 flex-col gap-4">
 	<div class="flex w-full min-w-0 shrink-0 flex-col gap-2">
@@ -19,16 +17,16 @@
 	</div>
 
 	<div class="text-muted m-0 min-h-0 flex-1 overflow-y-auto text-sm">
-		{#if !node.attributes}
+		{#if !SelectedNode.attributes}
 			<p>Select an artist, label, or master and load masters or releases to begin.</p>
-		{:else if !node.hasReleaseParentType}
+		{:else if !SelectedNode.hasReleaseParentType}
 			<p>Selected node must be an artist, label, or master.</p>
-		{:else if node.isLoading && !node.hasReleaseData}
+		{:else if SelectedNode.isLoading && !SelectedNode.hasReleaseData}
 			<p>Loading releases...</p>
-		{:else if !node.hasReleaseData}
+		{:else if !SelectedNode.hasReleaseData}
 			<p>Use buttons above to fetch releases.</p>
 		{:else}
-			<NavigationList representations={node.releases} />
+			<NavigationList representations={SelectedNode.releases} />
 		{/if}
 	</div>
 </div>

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { plugin as source } from '../../plugins/discogs';
 
-	import { crawlState } from '../../nexus/discogs/stores/CrawlState.svelte';
-	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
+	import Crawler from '../../nexus/discogs/stores/CrawlState.svelte';
+	import SelectedNode from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import NavigationElementContextMenu from './NavigationElementContextMenu.svelte';
 	import EntityTypePill from './EntityTypePill.svelte';
 
@@ -23,8 +23,8 @@
 			!representation.externalId
 			|| !representation.type
 			|| representation.isBlocked
-			|| SelectedNodeState.isLoading
-			|| crawlState.isRunning
+			|| SelectedNode.isLoading
+			|| Crawler.isRunning
 			|| source.session.rateLimit.isRateLimited
 		)
 

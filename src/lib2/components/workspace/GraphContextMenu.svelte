@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 
 	import NodeLoadActions from '../shared/NodeLoadActions.svelte';
-	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
+	import SelectedNode from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 
 	interface Props {
 		x: number;
@@ -11,8 +11,6 @@
 	}
 
 	let { x, y, onClose }: Props = $props();
-
-	const node = $derived(SelectedNodeState);
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape') {
@@ -38,7 +36,7 @@
 	});
 </script>
 
-{#if node.isEntityDocumentLoaded && !node.isBlocked}
+{#if SelectedNode.isEntityDocumentLoaded && !SelectedNode.isBlocked}
 	<div
 		data-graph-context-menu
 		class="border-border bg-panel fixed z-110 min-w-45 overflow-hidden rounded-md border py-1 shadow-lg"
@@ -46,6 +44,6 @@
 		style:top="{y}px"
 		role="menu"
 	>
-		<NodeLoadActions layout="menu" neighborGroups={node.neighborTypes} onAction={onClose} />
+		<NodeLoadActions layout="menu" neighborGroups={SelectedNode.neighborTypes} onAction={onClose} />
 	</div>
 {/if}

@@ -1,6 +1,6 @@
 import { fetchEntityDocument } from '../fetch';
 import { getArtistRepresentation, getEntityName, getEntityRepresentation } from './representation';
-import { documentStore } from '../session';
+import { documents } from '../session';
 
 import type {
 	ArtistDocument,
@@ -25,13 +25,13 @@ export async function getEntityDocument(
 
 	const entityId = representation.id;
 
-	let document = documentStore.get(entityId);
+	let document = documents.get(entityId);
 
 	if (!document) {
 		await beforeFetch?.();
 		await fetchEntityDocument(entityId, representation);
 
-		document = documentStore.get(entityId);
+		document = documents.get(entityId);
 	}
 
 	return document;

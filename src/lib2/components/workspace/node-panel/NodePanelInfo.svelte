@@ -2,9 +2,9 @@
 	import CollapsibleSection from '../../shared/CollapsibleSection.svelte';
 	import NodePanelCommonDetails from './NodePanelCommonDetails.svelte';
 
-	import SelectedNodeState from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
+	import SelectedNode from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
 
-	const entityInfo = $derived(SelectedNodeState.entityInfo);
+	const entityInfo = $derived(SelectedNode.info);
 </script>
 
 <NodePanelCommonDetails />

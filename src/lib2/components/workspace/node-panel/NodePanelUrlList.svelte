@@ -1,7 +1,7 @@
 <script lang="ts">
-	import SelectedNodeState from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
+	import SelectedNode from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
 
-	const entityInfo = $derived(SelectedNodeState.entityInfo);
+	const entityInfo = $derived(SelectedNode.info);
 </script>
 
 {const urls = $derived(entityInfo?.websites ?? []);}
