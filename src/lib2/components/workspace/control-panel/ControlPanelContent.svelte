@@ -17,7 +17,7 @@
 		class="ui-helper-column min-h-0 min-w-0 flex-1 basis-0 overflow-y-auto"
 		aria-label="Help"
 	>
-		{#each helperText as paragraph, index (index)}
+		{#each helperText as paragraph}
 			<p class="text-muted m-0 pb-2 text-sm leading-relaxed">{paragraph}</p>
 		{/each}
 	</aside>

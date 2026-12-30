@@ -9,11 +9,12 @@
 
 	const node = $derived(SelectedNodeState);
 	const entityInfo = $derived(node.entityInfo);
+	const representation = $derived(node.representation);
 </script>
 
 {const country = $derived(entityInfo?.country)}
-{const displayName = $derived(entityInfo?.displayName)}
-{const entityType = $derived(entityInfo?.entityType as EntityType)}
+{const entityName = $derived(representation?.name)}
+{const entityType = $derived(representation?.type)}
 {const format = $derived(entityInfo?.format)}
 {const genres = $derived(entityInfo?.genres ?? [])}
 {const primaryArtist = $derived(entityInfo?.primaryArtist)}
@@ -30,12 +31,12 @@
 {const showYear = $derived(Boolean(year))}
 
 {const totalReleasesCount = $derived(node.totalReleasesCount)}
-{const releaseTotalLabel = $derived(entityInfo?.entityType === 'master' ? 'Versions' : 'Releases')}
+{const releaseTotalLabel = $derived(representation?.type === 'master' ? 'Versions' : 'Releases')}
 {const showReleaseTotal = $derived(totalReleasesCount !== null)}
 
 <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
-	<NodeDetailRow label="Name">{displayName}</NodeDetailRow>
-	<EntityTypeBadge type={entityType}/>
+	<NodeDetailRow label="Name">{entityName}</NodeDetailRow>
+	<EntityTypeBadge type={entityType as EntityType}/>
 	<NodeDetailRow label="Artist" show={showPrimaryArtist}>
 		<NavigationElement representation={primaryArtist!} hasPill={false} class="px-0 py-0.5" />
 	</NodeDetailRow>

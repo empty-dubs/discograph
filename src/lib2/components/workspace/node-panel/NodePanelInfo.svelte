@@ -9,10 +9,10 @@
 
 <NodePanelCommonDetails />
 
-{const nameVariations = $derived(entityInfo?.namevariations ?? [])}
+{const nameVariations = $derived(entityInfo?.nameVariations ?? [])}
 {const showNameVariations = $derived(nameVariations.length > 0)}
 
-{const realName = $derived(entityInfo?.realname)}
+{const realName = $derived(entityInfo?.realName)}
 {const showRealName = $derived(Boolean(realName))}
 
 <CollapsibleSection id="real-name" show={showRealName} title="Real name">

@@ -1,9 +1,9 @@
 import { linkNodePatch } from './graph';
+import { plugin as source } from '../../../plugins/discogs';
 
 import type {
 	ArtistRelease,
-	EntityRepresentation,
-	EntityType,
+	IEntityRepresentation,
 	RelationshipType,
 	Release
 } from '../../../plugins/discogs';
@@ -32,46 +32,34 @@ function dedupePatch(patch: GraphPatch): GraphPatch {
 	return { nodes, links };
 }
 
-export function artistReleasePatch(artistId: string, release: ArtistRelease, label: string): GraphPatch {
-	const nodeType = release.type === 'master' ? 'master' : 'release';
+function artistReleasePatch(artistId: string, release: IEntityRepresentation): GraphPatch {
 	const linkType: RelationshipType = 'released';
 
-	return linkNodePatch(artistId, release.id, release.title, nodeType, linkType, true, label);
+	return linkNodePatch(artistId, release, linkType, true);
 }
 
-export function labelReleasePatch(labelId: string, release: Release): GraphPatch {
-	const nodeType: EntityType = 'release';
+function labelReleasePatch(labelId: string, release: IEntityRepresentation): GraphPatch {
 	const linkType: RelationshipType = 'on_label';
 
-	return linkNodePatch(labelId, release.id, release.title, nodeType, linkType, false);
+	return linkNodePatch(labelId, release, linkType, false);
 }
 
-export function masterVersionPatch(masterId: string, version: Release): GraphPatch {
-	const nodeType: EntityType = 'release';
+function masterVersionPatch(masterId: string, version: IEntityRepresentation): GraphPatch {
 	const linkType: RelationshipType = 'version_of';
 
-	return linkNodePatch(
-		masterId,
-		version.id,
-		version.title ?? `Release ${version.id}`,
-		nodeType,
-		linkType,
-		false
-	);
+	return linkNodePatch(masterId, version, linkType, false);
 }
 
-export function masterMainReleasePatch(release: EntityRepresentation, masterId: string): GraphPatch {
-	const nodeType: EntityType = 'release';
+export function masterMainReleasePatch(masterId: string, release: IEntityRepresentation): GraphPatch {
 	const linkType: RelationshipType = 'version_of';
 
-	return linkNodePatch(masterId, release.externalId, release.entityName ?? '', nodeType, linkType, false);
+	return linkNodePatch(masterId, release, linkType, false);
 }
 
-export function releaseMasterPatch(master: EntityRepresentation, releaseId: string): GraphPatch {
-	const nodeType: EntityType = 'master';
+export function releaseMasterPatch(releaseId: string, master: IEntityRepresentation): GraphPatch {
 	const linkType: RelationshipType = 'version_of';
 
-	return linkNodePatch(releaseId, master.externalId, master.entityName ?? '', nodeType, linkType, true);
+	return linkNodePatch(releaseId, master, linkType, true);
 }
 
 export function artistReleaseBatchPatch(
@@ -83,13 +71,9 @@ export function artistReleaseBatchPatch(
 	const links: GraphLink[] = [];
 
 	(releases.filter(release => release.type === kind) ?? []).forEach(release => {
-		const role = release.role?.toLowerCase();
+		const representation = source.queries.getReleaseRepresentation(release);
 
-		const patch = artistReleasePatch(
-			artistId,
-			release,
-			role && role !== 'main' ? role : ''
-		);
+		const patch = artistReleasePatch(artistId, representation);
 
 		nodes.push(...patch.nodes);
 		links.push(...patch.links);
@@ -103,7 +87,9 @@ export function labelReleaseBatchPatch(labelId: string, releases: Release[]): Gr
 	const links: GraphLink[] = [];
 
 	(releases ?? []).forEach(release => {
-		const patch = labelReleasePatch(labelId, release);
+		const representation = source.queries.getReleaseRepresentation(release);
+
+		const patch = labelReleasePatch(labelId, representation);
 
 		nodes.push(...patch.nodes);
 		links.push(...patch.links);
@@ -117,7 +103,9 @@ export function masterVersionBatchPatch(masterId: string, versions: Release[]): 
 	const links: GraphLink[] = [];
 
 	(versions ?? []).forEach(version => {
-		const patch = masterVersionPatch(masterId, version);
+		const representation = source.queries.getReleaseRepresentation(version, masterId);
+
+		const patch = masterVersionPatch(masterId, representation);
 
 		nodes.push(...patch.nodes);
 		links.push(...patch.links);

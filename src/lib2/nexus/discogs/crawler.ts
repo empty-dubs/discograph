@@ -3,26 +3,23 @@ import { plugin as source } from '../../plugins/discogs';
 import { runAdHocPatch } from './loader';
 import { crawlState } from './stores/CrawlState.svelte';
 
-import type { EntityDocument, EntityRepresentation, EntityType, NeighborGroup } from '../../plugins/discogs';
+import type { EntityDocument, EntityType, IEntityRepresentation, NeighborGroup } from '../../plugins/discogs';
 import type { GraphNode } from '../../graph/types';
 
 type QueueItem = { nodeId: string; depth: number };
 
 export function isNeighborCrawlable(
 	parentNodeId: string,
-	neighbor: EntityRepresentation
+	neighbor: IEntityRepresentation
 ): boolean {
 	// return false if inputs malformed
-	if (!parentNodeId || !neighbor.entityType || !neighbor.externalId) return false;
+	if (!parentNodeId || neighbor.isBlocked) return false;
 
-	// return false if the neighbor is blocked
-	if (source.fetch.isBlocked(neighbor.entityType, neighbor.externalId)) return false;
-
-	const relatedEntityId = source.compositions.getEntityId(neighbor.entityType, neighbor.externalId);
+	const neighborId = neighbor.id;
 
 	return (
-		!graph.expansion.parentChildAdjacencyList.get(parentNodeId)?.has(relatedEntityId)
-		&& !graph.expansion.parentChildAdjacencyList.get(relatedEntityId)?.has(parentNodeId)
+		!graph.expansion.parentChildAdjacencyList.get(parentNodeId)?.has(neighborId)
+		&& !graph.expansion.parentChildAdjacencyList.get(neighborId)?.has(parentNodeId)
 	);
 }
 
@@ -35,8 +32,8 @@ export function isNeighborGroupExhausted(
 	return !source.queries.getRelatedEntities(document, entityType, neighborGroup).some((entity) => isNeighborCrawlable(nodeId, entity));
 }
 
-export function getCrawlNeighbors(document: EntityDocument, entityType: EntityType): EntityRepresentation[] {
-	const neighbors: EntityRepresentation[] = [];
+export function getCrawlNeighbors(document: EntityDocument, entityType: EntityType): IEntityRepresentation[] {
+	const neighbors: IEntityRepresentation[] = [];
 	const crawlableNeighborGroups = source.constants.crawlableEntityNeighborGroups[entityType] ?? [];
 
 	for (const neighborGroup of crawlableNeighborGroups) {
@@ -73,12 +70,11 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 			// continue if the node is not found
 			if (!node) continue;
 
-			const entityType = node.type as EntityType;
+			const representation = node as IEntityRepresentation;
 
 			// get the document for the node
 			const document = await source.queries.getEntityDocument(
-				entityType,
-				node.externalId,
+				representation,
 				() => source.session.rateLimit.acquireCrawlSlot()
 			);
 
@@ -86,15 +82,15 @@ export async function runBFSCrawl(seed: GraphNode): Promise<void> {
 			if (!document) continue;
 
 			// get the neighbors for the node
-			const neighbors = getCrawlNeighbors(document, entityType);
+			const neighbors = getCrawlNeighbors(document, representation.type);
 
 			// run the ad hoc patches for the neighbors and add them to the queue
 			for (const neighbor of neighbors) {
-				const neighborId = source.compositions.getEntityId(neighbor.entityType, neighbor.externalId);
+				const neighborId = neighbor.id;
 
 				if (visited.has(neighborId)) continue;
 
-				runAdHocPatch(nodeId, neighbor.entityType, neighbor.neighborGroup!, neighbor);
+				runAdHocPatch(nodeId, representation.type, neighbor);
 
 				visited.add(neighborId);
 				queue.push({ nodeId: neighborId, depth: depth + 1 });

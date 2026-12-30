@@ -1,15 +1,17 @@
 import { plugin as source } from '../../../plugins/discogs';
 
-import type { EntityDocument, EntityType, RelationshipType } from '../../../plugins/discogs';
+import type { IEntityRepresentation, RelationshipType } from '../../../plugins/discogs';
 import type { GraphLink, GraphNode, GraphPatch } from '../../../graph/types';
 
 function createNode(
-	id: string,
-	type: string,
-	label: string,
-	externalId: number
+	representation: IEntityRepresentation
 ): GraphNode {
-	return { id, type, label, externalId };
+	return {
+		id: representation.id,
+		type: representation.type,
+		label: representation.name ?? '',
+		externalId: representation.externalId
+	};
 }
 
 function createLink(
@@ -26,23 +28,20 @@ function createLink(
 
 export function linkNodePatch(
     entityId: string,
-    neighborId: number,
-    neighborName: string,
-    neighborType: EntityType,
+    neighbor: IEntityRepresentation,
     linkType: RelationshipType,
     isParent: boolean,
-    label?: string,
 ): GraphPatch {
-	const neighborEntityId = source.compositions.getEntityId(neighborType, neighborId);
+	const neighborId = neighbor.id;
 
     const linkId = isParent
-        ? source.compositions.getRelationshipId(entityId, linkType, neighborEntityId)
-        : source.compositions.getRelationshipId(neighborEntityId, linkType, entityId);
+        ? source.compositions.getRelationshipId(entityId, linkType, neighborId)
+        : source.compositions.getRelationshipId(neighborId, linkType, entityId);
 
-    const nodePatch = createNode(neighborEntityId, neighborType, neighborName, neighborId);
+    const nodePatch = createNode(neighbor);
     const linkPatch = isParent
-        ? createLink(linkId, entityId, neighborEntityId, linkType, entityId, neighborEntityId, label)
-        : createLink(linkId, entityId, neighborEntityId, linkType, neighborEntityId, entityId, label);
+        ? createLink(linkId, entityId, neighborId, linkType, entityId, neighborId, neighbor.relationshipLabel?.toLowerCase() ?? '')
+        : createLink(linkId, entityId, neighborId, linkType, neighborId, entityId, neighbor.relationshipLabel?.toLowerCase() ?? '');
 
 	return {
 		nodes: [nodePatch],
@@ -50,16 +49,9 @@ export function linkNodePatch(
 	};
 }
 
-export function nodePatch(document: EntityDocument, entityType: EntityType): GraphPatch {
+export function nodePatch(representation: IEntityRepresentation): GraphPatch {
 	return {
-		nodes: [
-			createNode(
-				source.compositions.getEntityId(entityType, document.id),
-				entityType,
-				source.queries.getEntityDisplayName(document, entityType),
-				document.id
-			)
-		],
+		nodes: [createNode(representation)],
 		links: []
 	};
 }

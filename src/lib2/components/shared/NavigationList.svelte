@@ -1,10 +1,10 @@
 <script lang="ts">
 	import NavigationElement from './NavigationElement.svelte';
 
-	import type { EntityRepresentation } from '../../plugins/discogs';
+	import type { IEntityRepresentation } from '../../plugins/discogs';
 
 	interface Props {
-		representations: EntityRepresentation[];
+		representations: IEntityRepresentation[];
 	}
 
 	let { representations }: Props = $props();

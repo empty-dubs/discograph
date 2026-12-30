@@ -40,7 +40,7 @@
 		<!-- section title -->
 		<h3 class="ui-label">{title}</h3>
 		<!-- node type counts -->
-		{#each entityTypes ?? [] as type (type)}
+		{#each entityTypes ?? [] as type}
 			{const count = $derived(graph.presentation.nodeTypeCounts[type] ?? 0)}
 			{#if count > 0}
 				<span class="text-sm text-gray-500">{count}</span>

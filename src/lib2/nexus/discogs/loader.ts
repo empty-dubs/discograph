@@ -4,20 +4,19 @@ import { resetWorkspace } from '../session';
 import { nodePatch } from './patches/graph';
 import { AD_HOC_PATCH_ROUTER, BATCH_PATCH_ROUTER } from './patch-router';
 
-import type { EntityDocument, EntityRepresentation, EntityType, NeighborGroup, PagedDocument, SearchResult } from '../../plugins/discogs';
-import type { GraphNode, GraphPatch } from '../../graph/types';
+import type { EntityDocument, EntityType, IEntityRepresentation, NeighborGroup, PagedDocument } from '../../plugins/discogs';
+import type { GraphPatch } from '../../graph/types';
 
 export function runAdHocPatch(
 	entityId: string,
 	entityType: EntityType,
-	neighborGroup: NeighborGroup,
-	representation: EntityRepresentation
+	neighbor: IEntityRepresentation
 ){
-	const patchRouter = AD_HOC_PATCH_ROUTER[entityType]?.[neighborGroup];
+	const patchRouter = AD_HOC_PATCH_ROUTER[entityType]?.[neighbor.neighborGroup!];
 
 	if (!patchRouter) return;
 
-	const patch = patchRouter.patch(representation, entityId);
+	const patch = patchRouter.patch(neighbor, entityId);
 
 	if (patch) graph.applyNeighborPatch(patch, entityId);
 }
@@ -47,14 +46,14 @@ export function runBatchPatch(
 }
 
 
-export async function seedFromSearchResult(result: SearchResult) {
+export async function seedFromSearchResult(representation: IEntityRepresentation) {
 	resetWorkspace();
 
-	const document = await source.queries.getEntityDocument(result.type, result.id);
+	const document = await source.queries.getEntityDocument(representation);
 
 	if (!document) return;
 
-	const patch = nodePatch(document, result.type);
+	const patch = nodePatch(representation);
 
 	const node = patch.nodes[0];
 
@@ -65,18 +64,20 @@ export async function seedFromSearchResult(result: SearchResult) {
 	graph.presentation.selectNode(node.id);
 }
 
-export async function seedFromGraphNode(node: GraphNode) {
-	const document = await source.queries.getEntityDocument(node.type as EntityType, node.externalId);
+export async function seedFromGraphNode(representation: IEntityRepresentation) {
+	const document = await source.queries.getEntityDocument(representation);
 
 	if (!document) return;
 
 	resetWorkspace();
 
-	source.session.documentStore.set(node.id, document);
-	source.session.fetchStatus.set(node.id, 'loaded');
+	const entityId = representation.id;
 
-	const patch = { nodes: [node], links: [] };
+	source.session.documentStore.set(entityId, document);
+	source.session.fetchStatus.set(entityId, 'loaded');
+
+	const patch = nodePatch(representation);
 
 	graph.applyPatch(patch);
-	graph.presentation.selectNode(node.id);
+	graph.presentation.selectNode(entityId);
 }

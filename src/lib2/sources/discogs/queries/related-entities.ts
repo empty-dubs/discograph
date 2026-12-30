@@ -14,11 +14,13 @@ import {
 import type {
 	ArtistDocument,
 	EntityDocument,
-	EntityRepresentation,
 	EntityType,
+	IEntityRepresentation,
 	LabelDocument,
 	MasterDocument,
 	NeighborGroup,
+	ReleaseArtist,
+	ReleaseCompany,
 	ReleaseDocument,
 } from '../types';
 
@@ -38,11 +40,78 @@ const RELATED_ENTITY_GROUPS: RelatedEntityGroup[] = [
 	{ id: 'companies', title: 'Companies' }
 ];
 
+function dedupeReleaseArtists(artists: ReleaseArtist[]): ReleaseArtist[] {
+	const artistMap = new Map<number, {
+		artist: ReleaseArtist;
+		names: string[];
+		roles: string[];
+	}>();
+	
+	for (const artist of artists) {
+		const artistName = artist.name ?? '';
+		const artistRole = artist.role ?? '';
+
+		let existingArtist = artistMap.get(artist.id);
+
+		if (existingArtist) {
+			if (!existingArtist.names.includes(artistName)) {
+				existingArtist.names.push(artistName);
+			}
+			if (!existingArtist.roles.includes(artistRole)) {
+				existingArtist.roles.push(artistRole);
+			}
+		} else {
+			artistMap.set(artist.id, {
+				artist,
+				names: [artistName],
+				roles: [artistRole]
+			});
+		}
+	}
+
+	return Array.from(artistMap.values()).map((artist) => {
+		return {
+			...artist.artist,
+			name: artist.names.join(' | '),
+			role: artist.roles.join(' | '),
+		};
+	});
+}
+
+function dedupeReleaseCompanies(companies: ReleaseCompany[]): ReleaseCompany[] {
+	const companyMap = new Map<number, {
+		company: ReleaseCompany;
+		entity_type_names: string[];
+	}>();
+	
+	for (const company of companies) {
+		const companyEntityTypeName = company.entity_type_name ?? '';
+
+		let existingCompany = companyMap.get(company.id);
+
+		if (existingCompany && !existingCompany.entity_type_names.includes(companyEntityTypeName)) {
+			existingCompany.entity_type_names.push(companyEntityTypeName);
+		} else {
+			companyMap.set(company.id, {
+				company,
+				entity_type_names: [companyEntityTypeName]
+			});
+		}
+	}
+
+	return Array.from(companyMap.values()).map((company) => {
+		return {
+			...company.company,
+			entity_type_name: company.entity_type_names.join(' | '),
+		};
+	});
+}
+
 export function getRelatedEntities(
 	document: EntityDocument,
 	entityType: EntityType,
 	neighborGroup: NeighborGroup
-): EntityRepresentation[] {
+): IEntityRepresentation[] {
 	switch (entityType) {
 		case 'artist': {
 			const artist = document as ArtistDocument;
@@ -87,12 +156,16 @@ export function getRelatedEntities(
 					const masterArtists = master.artists ?? [];
 
 					return dedupeById(masterArtists).map((artist) => getArtistRepresentation(artist, neighborGroup));
+				case 'credited_artists':
+					const masterTrackArtists = dedupeReleaseArtists(master.tracklist?.flatMap((track) => (track.extraartists ?? []))?? []);
+
+					return dedupeById(masterTrackArtists).map((artist) => getTrackCreditedArtistRepresentation(artist));
 				case 'main_release':
 					return master.main_release ? [getMasterMainReleaseRepresentation(master)] : [];
 				case 'tracks':
 					const masterTracklist = master.tracklist ?? [];
 
-					return masterTracklist.map((track, index) => getTrackRepresentation(master, track, index));
+					return masterTracklist.map((track) => getTrackRepresentation(master, track));
 				default:
 					return [];
 			}
@@ -106,15 +179,15 @@ export function getRelatedEntities(
 
 					return dedupeById(releaseArtists).map((artist) => getArtistRepresentation(artist, neighborGroup));
 				case 'companies':
-					const releaseCompanies = release.companies ?? [];
+					const releaseCompanies = dedupeReleaseCompanies(release.companies ?? []);
 
-					return dedupeById(releaseCompanies).map((company, index) => getReleaseCompanyRepresentation(company, index));
+					return dedupeById(releaseCompanies).map((company) => getReleaseCompanyRepresentation(company));
 				case 'credited_artists':
-					const releaseExtraArtists = release.extraartists ?? [];
-					const releaseTrackArtists = release.tracklist?.flatMap((track) => (track.extraartists ?? []))?? [];
+					const releaseExtraArtists = dedupeReleaseArtists(release.extraartists ?? []);
+					const releaseTrackArtists = dedupeReleaseArtists(release.tracklist?.flatMap((track) => (track.extraartists ?? []))?? []);
 
-					const creditedArtistRepresentations = dedupeById(releaseExtraArtists).map((artist, index) => getReleaseCreditedArtistRepresentation(artist, index));
-					const trackArtistRepresentations = dedupeById(releaseTrackArtists).map((artist, index) => getTrackCreditedArtistRepresentation(artist, index));
+					const creditedArtistRepresentations = dedupeById(releaseExtraArtists).map((artist) => getReleaseCreditedArtistRepresentation(artist));
+					const trackArtistRepresentations = dedupeById(releaseTrackArtists).map((artist) => getTrackCreditedArtistRepresentation(artist));
 
 					return [...creditedArtistRepresentations, ...trackArtistRepresentations];
 				case 'labels':
@@ -126,7 +199,7 @@ export function getRelatedEntities(
 				case 'tracks':
 					const releaseTracklist = release.tracklist ?? [];
 
-					return releaseTracklist.map((track, index) => getTrackRepresentation(release, track, index));
+					return releaseTracklist.map((track) => getTrackRepresentation(release, track));
 				default:
 					return [];
 			}

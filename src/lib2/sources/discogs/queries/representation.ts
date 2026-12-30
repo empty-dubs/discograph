@@ -1,9 +1,13 @@
-import { getDiscogsApiUrl, getDiscogsWebsiteUrl, getEntityId, getYouTubeSearchUrl } from '../compositions';
+import { getDiscogsApiUrl, getDiscogsWebsiteUrl, getEntityId, getYouTubeSearchUrl, stripDiscogsDisambiguation } from '../compositions';
+import { BLOCKED_DISCOGS_IDS } from '../constants';
 import { documentStore } from '../session';
 
 import type {
 	Artist,
-	EntityRepresentation,
+	Entity,
+	EntityDocument,
+	IEntityRepresentation,
+	EntityType,
 	Label,
 	MasterDocument,
 	NeighborGroup,
@@ -12,139 +16,41 @@ import type {
 	ReleaseDocument,
 	ReleaseArtist,
 	ReleaseCompany,
+	ReleaseFormat,
+	SearchResult,
 	Track
 } from '../types';
 
-export function getArtistRepresentation(artist: Artist, neighborGroup?: NeighborGroup): EntityRepresentation {
-	const entityType = 'artist';
-	const suffix = (artist.active === false) ? ' (inactive)' : '';
+function isBlocked(entityType: EntityType, externalId: number): boolean {
+	const blockedEntities = BLOCKED_DISCOGS_IDS[entityType];
 
-	return {
-		key: String(artist.id),
-		entityType,
-		externalId: artist.id,
-		entityName: artist.name,
-		label: `${artist.name}${suffix}`,
-		neighborGroup,
-		urls: {
-			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, artist.id),
-			discogsApiUrl: getDiscogsApiUrl(entityType, artist.id),
-			youtubeSearchUrl: getYouTubeSearchUrl({ query: artist.name, entityType }),
-		},
-	};
+	if (!blockedEntities || !externalId) return true;
+
+	return blockedEntities.has(externalId);
 }
 
-export function getLabelRepresentation(label: Label, neighborGroup?: NeighborGroup): EntityRepresentation {
-	const entityType = 'label';
-	const suffix = label.catno ? ` (${label.catno})` : '';
+export function getEntityName(payload: EntityDocument | SearchResult | Entity | undefined, entityType: EntityType): string {
+	const defaultDisplayName = `Unknown ${entityType}`;
 
-	return {
-		key: `${label.id}${suffix}`,
-		entityType,
-		externalId: label.id,
-		entityName: label.name,
-		label: `${label.name}${suffix}`,
-		neighborGroup,
-		urls: {
-			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, label.id),
-			discogsApiUrl: getDiscogsApiUrl(entityType, label.id),
-			youtubeSearchUrl: getYouTubeSearchUrl({ query: label.name, entityType }),
-		},
-	};
-}
+	if (!payload) return defaultDisplayName;
 
-export function getReleaseCreditedArtistRepresentation(
-	artist: ReleaseArtist,
-	index: number
-): EntityRepresentation {
-	const entityType = 'artist';
-	const key = `${artist.id}-release-${index}`;
-	const label = artist.role
-		? `${artist.name} — ${artist.role}`
-		: artist.name;
+	if ('title' in payload) return payload.title?.trim() ?? defaultDisplayName;
 
-	return {
-		key,
-		entityType,
-		externalId: artist.id,
-		entityName: artist.name,
-		label,
-		neighborGroup: 'credited_artists',
-		relationshipLabel: artist.role,
-		urls: {
-			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, artist.id),
-			discogsApiUrl: getDiscogsApiUrl(entityType, artist.id),
-			youtubeSearchUrl: getYouTubeSearchUrl({ query: artist.name, entityType }),
-		},
-	};
-}
+	if ('name' in payload) return payload.name?.trim() ?? defaultDisplayName;
 
-export function getTrackCreditedArtistRepresentation(
-	artist: ReleaseArtist,
-	index: number
-): EntityRepresentation {
-	const entityType = 'artist';
-	const key = `${artist.id}-track-${index}`;
-	const label = `${artist.name} — Credited on track`;
-
-	return {
-		key,
-		entityType,
-		externalId: artist.id,
-		entityName: artist.name,
-		label,
-		neighborGroup: 'credited_artists',
-		relationshipLabel: 'credited on track',
-		urls: {
-			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, artist.id),
-			discogsApiUrl: getDiscogsApiUrl(entityType, artist.id),
-			youtubeSearchUrl: getYouTubeSearchUrl({ query: artist.name, entityType }),
-		},
-	};
-}
-
-export function getReleaseCompanyRepresentation(company: ReleaseCompany, index: number): EntityRepresentation {
-	const catno = company.catno == null || company.catno === '' || company.catno === 'none' ? '' : company.catno;
-	const entityType = 'label';
-	const key = `${company.id}-${company.entity_type_name ?? ''}-${index}`;
-	const label = company.entity_type_name && catno
-		? `${company.name} (${catno}) — ${company.entity_type_name}`
-		: company.entity_type_name
-		? `${company.name} — ${company.entity_type_name}`
-		: company.catno
-		? `${company.name} (${catno})`
-		: company.name;
-
-	return {
-		key,
-		entityType,
-		externalId: company.id,
-		entityName: company.name,
-		label,
-		neighborGroup: 'companies',
-		relationshipLabel: company.entity_type_name,
-		urls: {
-			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, company.id),
-			discogsApiUrl: getDiscogsApiUrl(entityType, company.id),
-			youtubeSearchUrl: getYouTubeSearchUrl({ query: company.name, entityType }),
-		},
-	};
+	return defaultDisplayName;
 }
 
 function getReleaseArtistName(release: PagedRelease | ReleaseDocument | MasterDocument, parentId?: string): string | undefined {
-	if ('artist' in release) return release.artist;
-	if ('artists' in release) return release.artists?.map((artist) => artist.name).join(' / ');
+	if ('artist' in release) return release.artist?.trim();
+	if ('artists' in release) return release.artists?.map((artist) => artist.name?.trim()).join(' / ');
 
 	// for master versions, we need to get the artists from the master document
 	const parentDocument = parentId ? documentStore.get(parentId) as MasterDocument : undefined;
 
 	if (!parentDocument || !('artists' in parentDocument) || !parentDocument.artists) return undefined;
 
-	return parentDocument.artists?.map((artist) => artist.name).join(' / ');
-}
-
-export function getReleaseTitle(release: Release): string {
-	return release.title.trim() ?? 'Unknown release';
+	return parentDocument.artists?.map((artist) => artist.name?.trim()).join(' / ');
 }
 
 export function getReleaseYear(release: Release): number | undefined {
@@ -157,126 +63,244 @@ export function getReleaseYear(release: Release): number | undefined {
 	return !year || year === 0 ? undefined : year;
 }
 
-function getReleaseRepresentationLabel(release: Release, artistName?: string): string {
-	const releaseCountry = release.country?.trim();
-	const releaseFormat = (release.format as string)?.trim()
-	const releaseTitle = getReleaseTitle(release);
-	const releaseYear = getReleaseYear(release);
-	
-	return `${artistName ? `${artistName} - ` : ''}${releaseTitle}${releaseCountry ? ` (${releaseCountry})` : ''}${releaseFormat ? ` (${releaseFormat})` : ''}${releaseYear ? ` (${releaseYear})` : ''}`;
+function getYoutubeQuery(payload: EntityDocument | SearchResult | Entity, entityType: EntityType, parentId?: string, trackTitle?: string): string {
+	const entityName = getEntityName(payload, entityType);
+
+	if (entityType == 'artist' || entityType == 'label') return stripDiscogsDisambiguation(entityName);
+
+	const artistName = getReleaseArtistName(payload as Release, parentId);
+	const releaseYear = getReleaseYear(payload as Release)?.toString();
+
+	return [
+		stripDiscogsDisambiguation(artistName ?? ''),
+		entityName,
+		trackTitle,
+		releaseYear
+	].filter(Boolean).join(' ');
 }
 
-export function getMasterMainReleaseRepresentation(master: MasterDocument): EntityRepresentation {
+class EntityRepresentation implements IEntityRepresentation {
+	externalId: number;
+	isBlocked: boolean;
+	name: string;
+	payload: Entity | EntityDocument | SearchResult;
+	type: EntityType;
+
+	metadata?: string;
+	neighborGroup?: NeighborGroup;
+	relationshipLabel?: string;
+	representationLabel?: string;
+	youtubeQuery?: string;
+
+	constructor(
+		payload: EntityDocument | SearchResult | Entity,
+		type: EntityType,
+		childId?: number,
+	) {
+		this.externalId = childId ?? payload.id;
+		this.name = getEntityName(payload, type);
+		this.payload = payload;	
+		this.type = type;
+
+		this.isBlocked = isBlocked(type, this.externalId);
+	}
+
+	get id(): string {
+		return getEntityId(this.type, this.externalId);
+	}
+
+	get label(): string {
+		return this.representationLabel ?? this.name;
+	}
+
+	get discogsApiUrl(): string {
+		return getDiscogsApiUrl(this.type, this.externalId);
+	}
+
+	get discogsWebsiteUrl(): string {
+		return getDiscogsWebsiteUrl(this.type, this.externalId);
+	}
+
+	get youtubeSearchUrl(): string {
+		if (!this.youtubeQuery) this.youtubeQuery = getYoutubeQuery(this.payload, this.type);
+
+		return getYouTubeSearchUrl(this.youtubeQuery, this.type);
+	}
+}
+
+export function getArtistRepresentation(artist: Artist, neighborGroup?: NeighborGroup): IEntityRepresentation {
+	const entityType = 'artist';
+
+	const representation = new EntityRepresentation(artist, entityType);
+
+	if (artist.active === false) representation.metadata = 'Inactive';
+	if (neighborGroup) representation.neighborGroup = neighborGroup;
+
+	return representation;
+}
+
+export function getLabelRepresentation(label: Label, neighborGroup?: NeighborGroup): IEntityRepresentation {
+	const entityType = 'label';
+
+	const representation = new EntityRepresentation(label, entityType);
+
+	if (neighborGroup) representation.neighborGroup = neighborGroup;
+
+	return representation;
+}
+
+export function getReleaseCreditedArtistRepresentation(
+	artist: ReleaseArtist
+): IEntityRepresentation {
+	const entityType = 'artist';
+	const neighborGroup = 'credited_artists';
+	const relationship = artist.role;
+
+	const representation = new EntityRepresentation(artist, entityType);
+
+	representation.neighborGroup = neighborGroup;
+
+	if (relationship) {
+		representation.metadata = relationship;
+		representation.relationshipLabel = relationship;
+	}
+
+	return representation;
+}
+
+export function getTrackCreditedArtistRepresentation(
+	artist: ReleaseArtist
+): IEntityRepresentation {
+	const entityType = 'artist';
+	const neighborGroup = 'credited_artists';
+	const relationship = 'credited on track';
+
+	const representation = new EntityRepresentation(artist, entityType);
+
+	representation.metadata = relationship;
+	representation.neighborGroup = neighborGroup;
+	representation.relationshipLabel = relationship;
+
+	return representation;
+}
+
+export function getReleaseCompanyRepresentation(company: ReleaseCompany): IEntityRepresentation {
+	const entityType = 'label';
+	const neighborGroup = 'companies';
+	const relationship = company.entity_type_name;
+
+	const representation = new EntityRepresentation(company, entityType);
+
+	representation.neighborGroup = neighborGroup;
+
+	if (relationship) {
+		representation.metadata = relationship;
+		representation.relationshipLabel = relationship;
+	}
+
+	return representation;
+}
+
+function getReleaseRepresentationLabel(release: Release, parentId?: string): string {
+	const artistName = getReleaseArtistName(release, parentId);
+	const releaseTitle = getEntityName(release, 'release');
+
+	const label = [artistName, releaseTitle];
+
+	return label.filter(Boolean).join(' - ');
+}
+
+function getReleaseRepresentationMetadata(release: Release): string {
+	const country = release.country?.trim();
+	const releaseFormat = (release.format as string)?.trim();
+	const releaseFormats = release.formats?.map((format: ReleaseFormat) => format.name?.trim()).join(', ');
+	const releaseYear = getReleaseYear(release)?.toString();
+
+	const metadata = [country, releaseFormat, releaseFormats, releaseYear];
+
+	return metadata.filter(Boolean).join(' | ');
+}
+
+export function getMasterMainReleaseRepresentation(master: MasterDocument): IEntityRepresentation {
 	const entityType = 'release';
-	const releaseArtistName = getReleaseArtistName(master);
+	const label = getReleaseRepresentationLabel(master);
+	const metadata = getReleaseRepresentationMetadata(master);
+	const neighborGroup = 'main_release';
 	const releaseId = master.main_release ?? 0;
-	const releaseTitle = getReleaseTitle(master);
 
-	const representationLabel = getReleaseRepresentationLabel(master, releaseArtistName);
+	const representation = new EntityRepresentation(master, entityType, releaseId);
 
-	return {
-		key: `main-release-${releaseId}`,
-		entityType,
-		externalId: releaseId,
-		entityName: releaseTitle,
-		label: representationLabel,
-		neighborGroup: 'main_release',
-		urls: {
-			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, releaseId),
-			discogsApiUrl: getDiscogsApiUrl(entityType, releaseId),
-			youtubeSearchUrl: getYouTubeSearchUrl({
-				query: releaseTitle,
-				entityType,
-				artist: releaseArtistName,
-				year: master.year,
-			}),
-		},
-	};
+	representation.neighborGroup = neighborGroup;
+
+	if (metadata) representation.metadata = metadata;
+	if (label) representation.representationLabel = label;
+
+	return representation;
 }
 
-export function getReleaseMasterRepresentation(release: ReleaseDocument): EntityRepresentation {
+export function getReleaseMasterRepresentation(release: ReleaseDocument): IEntityRepresentation {
 	const entityType = 'master';
-	const masterArtistName = getReleaseArtistName(release);
+	const label = getReleaseRepresentationLabel(release);
 	const masterId = release.master_id ?? 0;
-	const masterTitle = getReleaseTitle(release);
+	const metadata = getReleaseRepresentationMetadata(release);
+	const neighborGroup = 'linked_master';
 
-	const representationLabel = getReleaseRepresentationLabel(release, masterArtistName);
+	const representation = new EntityRepresentation(release, entityType, masterId);
 
-	return {
-		key: `linked-master-${masterId}`,
-		entityType,
-		externalId: masterId,
-		entityName: masterTitle,
-		label: representationLabel,
-		neighborGroup: 'linked_master',
-		urls: {
-			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, masterId),
-			discogsApiUrl: getDiscogsApiUrl(entityType, masterId),
-			youtubeSearchUrl: getYouTubeSearchUrl({
-				query: masterTitle,
-				entityType,
-				artist: masterArtistName,
-				year: release.year,
-			}),
-		},
-	};
+	representation.neighborGroup = neighborGroup;
+
+	if (metadata) representation.metadata = metadata;
+	if (label) representation.representationLabel = label;
+
+	return representation;
 }
 
-export function getReleaseRepresentation(id: string, release: PagedRelease): EntityRepresentation {
+export function getReleaseRepresentation(release: PagedRelease, parentId?: string): IEntityRepresentation {
 	const entityType = 'type' in release && release.type === 'master' ? 'master' : 'release';
-	const releaseArtistName = getReleaseArtistName(release, id);
-	const releaseTitle = getReleaseTitle(release);
-	const releaseYear = getReleaseYear(release);
+	const label = getReleaseRepresentationLabel(release, parentId);
+	const metadata = getReleaseRepresentationMetadata(release);
+	const relationship = ('role' in release) && (release.role?.toLowerCase() !== 'main') ? release.role?.toLowerCase() : undefined;
 
-	const representationKey = getEntityId(entityType, release.id);
-	const representationLabel = getReleaseRepresentationLabel(release, releaseArtistName);
+	const representation = new EntityRepresentation(release, entityType);
 
-	return {
-		key: representationKey,
-		entityType,
-		externalId: release.id,
-		entityName: releaseTitle,
-		label: representationLabel,
-		urls: {
-			discogsWebsiteUrl: getDiscogsWebsiteUrl(entityType, release.id),
-			discogsApiUrl: getDiscogsApiUrl(entityType, release.id),
-			youtubeSearchUrl: getYouTubeSearchUrl({
-				query: releaseTitle,
-				entityType,
-				artist: releaseArtistName,
-				year: releaseYear,
-			}),
-		},
-	};
+	representation.youtubeQuery = getYoutubeQuery(release, entityType, parentId);
+
+	if (metadata) representation.metadata = metadata;
+	if (relationship) representation.relationshipLabel = relationship;
+	if (label) representation.representationLabel = label;
+
+	return representation;
 }
 
 export function getTrackRepresentation(
 	release: ReleaseDocument | MasterDocument,
-	track: Track,
-	index: number
-): EntityRepresentation {
+	track: Track
+): IEntityRepresentation {
 	const entityType = 'release';
-	const trackTitle = track.title ?? 'Untitled track';
-	const representationLabel = `${track.position ? `${track.position}. ` : ''}${trackTitle}${track.duration ? ` (${track.duration})` : ''}`;
-	const releaseArtistName = getReleaseArtistName(release);
-	const releaseTitle = getReleaseTitle(release);
-	const releaseYear = getReleaseYear(release);
+	const label = `${track.position ? `${track.position}. ` : ''}${track.title ?? 'Untitled track'}`;
+	const metadata = track.duration;
 
-	return {
-		key: track.position,
-		entityType,
-		externalId: index,
-		entityName: trackTitle,
-		label: representationLabel,
-		urls: {
-			youtubeSearchUrl: track.position 
-				? getYouTubeSearchUrl({
-					query: `${releaseTitle.trim()} ${trackTitle.trim()}`,
-					entityType,
-					artist: releaseArtistName,
-					year: releaseYear,
-				})
-				: undefined,
-		}
-	};
+	const representation = new EntityRepresentation(release, entityType);
+
+	representation.representationLabel = label;
+	representation.youtubeQuery = getYoutubeQuery(release, entityType, undefined, track.title);
+
+	if (metadata) representation.metadata = metadata;
+
+	return representation;
+}
+
+export function getSearchResultRepresentation(result: SearchResult): IEntityRepresentation {
+	const entityType = result.type;
+	const metadata = result.year;
+
+	const representation = new EntityRepresentation(result, entityType);
+
+	if (metadata) representation.metadata = metadata;
+
+	return representation;
+}
+
+export function getEntityRepresentation(entity: Entity, entityType: EntityType): IEntityRepresentation {
+	return new EntityRepresentation(entity, entityType);
 }
