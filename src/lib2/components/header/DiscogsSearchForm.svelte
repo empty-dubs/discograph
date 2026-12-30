@@ -2,8 +2,6 @@
 	import { Icon } from 'svelte-awesome';
 	import { infoCircle, times } from 'svelte-awesome/icons';
 
-	import { plugin as source } from '../../plugins/discogs';
-
 	import EntityTypePill from '../shared/EntityTypePill.svelte';
 	import SelectMenu from '../shared/SelectMenu.svelte';
 	import { searchState as search } from '../../nexus/discogs/stores/SearchState.svelte';
@@ -95,7 +93,7 @@
 					role="tooltip"
 					class="border-border bg-panel pointer-events-none absolute top-full right-0 z-[100] mt-2 min-w-max rounded-md border px-3 py-2 text-sm opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
 				>
-					{#each search.searchInfo as line (line.id)}
+					{#each search.searchInfo as line}
 						<p
 							class="m-0 {line.wrap ? 'max-w-xs whitespace-normal' : 'whitespace-nowrap'}"
 							class:text-muted={line.tone === 'muted'}
@@ -116,20 +114,22 @@
 				<ul
 					class="border-border bg-panel absolute top-full right-0 left-0 z-50 mt-2 max-h-40 overflow-y-auto rounded-md border shadow-lg"
 				>
-					{#each search.results as result (result.type + result.id)}
+					{#each search.results as result}
 						<li class="border-border border-t first:border-t-0">
 							<button
 								type="button"
 								class="ui-list-button flex items-center gap-2"
-								disabled={source.fetch.isBlocked(result.type, result.id)}
+								disabled={result.isBlocked}
 								onclick={() => search.select(result)}
 							>
 								<EntityTypePill type={result.type} />
 								<span class="min-w-0 flex-1 truncate">
-									{source.queries.getEntityDisplayName(result, result.type)}
+									{result.label}
 								</span>
-								{#if result.year}
-									<span class="text-muted shrink-0 text-sm">{result.year}</span>
+								{#if result.metadata}
+									<span class="text-muted shrink-0 text-sm">
+										{result.metadata}
+									</span>
 								{/if}
 							</button>
 						</li>

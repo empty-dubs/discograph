@@ -7,8 +7,7 @@ import {
 	getMasterVersions,
 	getRelease
 } from './client';
-import { BLOCKED_DISCOGS_IDS } from './constants';
-import { getEntityId } from './compositions';
+
 import {
 	documentStore,
 	fetchError,
@@ -21,6 +20,7 @@ import {
 import type {
 	EntityDocument,
 	EntityType,
+	IEntityRepresentation,
 	NeighborGroup,
 	PagedDocument,
 	PagedFetchParams,
@@ -73,16 +73,7 @@ const PAGED_DOCUMENT_FETCH_PARAMS: Partial<Record<EntityType, PagedDocumentFetch
 	}),
 };
 
-export function isBlocked(type: EntityType, id: number): boolean {
-	const blockedEntities = BLOCKED_DISCOGS_IDS[type];
-
-	if (!blockedEntities || !id) return true;
-
-	return blockedEntities.has(id);
-}
-
-export async function fetchEntityDocument(entityType: EntityType, entityExternalId: number) {
-	const entityId = getEntityId(entityType, entityExternalId);
+export async function fetchEntityDocument(entityId: string, representation: IEntityRepresentation) {
 
 	const status = fetchStatus.get(entityId);
 
@@ -91,16 +82,16 @@ export async function fetchEntityDocument(entityType: EntityType, entityExternal
 	fetchStatus.set(entityId, 'loading');
 
 	try {
-		const fetch = DOCUMENT_FETCH_METHOD[entityType];
+		const fetch = DOCUMENT_FETCH_METHOD[representation.type];
 		
-		const payload = await fetch(entityExternalId);
+		const payload = await fetch(representation.externalId);
 
 		if (!payload) return;
 
 		documentStore.set(entityId, payload);
 		fetchStatus.set(entityId, 'loaded');
 	} catch {
-		const errorMessage = DOCUMENT_FETCH_ERROR_MESSAGE[entityType] ?? 'Failed to load document';
+		const errorMessage = DOCUMENT_FETCH_ERROR_MESSAGE[representation.type] ?? 'Failed to load document';
 
 		fetchStatus.set(entityId, 'failed');
 		fetchError.set(errorMessage);
@@ -112,16 +103,14 @@ export async function fetchEntityDocument(entityType: EntityType, entityExternal
 }
 
 export async function fetchPagedDocument(
-	entityType: EntityType,
-	entityExternalId: number,
+	entityId: string,
+	representation: IEntityRepresentation,
 	neighborGroup: NeighborGroup
 ): Promise<PagedDocument | undefined> {
-	const fetch = PAGED_DOCUMENT_FETCH_METHOD[entityType];
-	const params = PAGED_DOCUMENT_FETCH_PARAMS[entityType];
+	const fetch = PAGED_DOCUMENT_FETCH_METHOD[representation.type];
+	const params = PAGED_DOCUMENT_FETCH_PARAMS[representation.type];
 
-	if (!fetch || !params || isBlocked(entityType, entityExternalId)) return;
-
-	const entityId = getEntityId(entityType, entityExternalId);
+	if (!fetch || !params || representation.isBlocked) return;
 
 	let page: number;
 
@@ -136,16 +125,16 @@ export async function fetchPagedDocument(
 	}
 
 	try {
-		const payload = await fetch(entityExternalId, params(page));
+		const payload = await fetch(representation.externalId, params(page));
 
 		if (!payload) return;
 
 		pagedDocumentStore.set(entityId, payload, neighborGroup);
-		releasesStore.set(entityId, payload, neighborGroup, entityType);
+		releasesStore.set(entityId, payload, neighborGroup, representation.type);
 
 		return payload;
 	} catch (err) {
-		const errorMessage = PAGED_DOCUMENT_FETCH_ERROR_MESSAGE[entityType] ?? 'Failed to load releases';
+		const errorMessage = PAGED_DOCUMENT_FETCH_ERROR_MESSAGE[representation.type] ?? 'Failed to load releases';
 
 		fetchError.set(err instanceof Error ? err.message : errorMessage);
 

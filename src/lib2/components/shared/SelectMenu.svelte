@@ -155,7 +155,7 @@
 				style:width="{menuPosition.width}px"
 
 			>
-				{#each options as option (option.value)}
+				{#each options as option}
 					<li role="presentation">
 						<button
 							type="button"

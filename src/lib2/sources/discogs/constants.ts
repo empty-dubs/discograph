@@ -48,7 +48,7 @@ export const ENTITY_NEIGHBOR_TYPES: Record<EntityType, NeighborGroup[]> = {
 	artist: ['artists', 'aliases', 'master_releases', 'releases'],
 	label: ['labels', 'releases'],
 	release: ['artists', 'labels', 'companies', 'credited_artists', 'linked_master'],
-	master: ['artists', 'releases', 'main_release']
+	master: ['artists', 'credited_artists', 'releases', 'main_release']
 };
 
 export const ENTITY_RELATIONSHIP_TYPES: Partial<Record<EntityType, RelationshipType[]>> = {

@@ -21,15 +21,15 @@
 
 	const notes = $derived(entityInfo?.notes);
 	const profile = $derived(entityInfo?.profile);
-	const tracks = $derived(entityInfo?.tracklist ?? []);
-	const urls = $derived(entityInfo?.urls ?? []);
+	const tracks = $derived(entityInfo?.trackList ?? []);
+	const websites = $derived(entityInfo?.websites ?? []);
 
 	const showNotes = $derived(Boolean(notes));
 	const showProfile = $derived(Boolean(profile));
 	const showTracks = $derived(tracks.length > 0);
-	const showUrls = $derived(urls.length > 0);
+	const showWebsites	 = $derived(websites.length > 0);
 
-	const showLinksTab = $derived(showUrls);
+	const showLinksTab = $derived(showWebsites);
 	const showNotesTab = $derived(showProfile || showNotes);
 	const showTracksTab = $derived(showTracks);
 

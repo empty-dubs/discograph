@@ -8,14 +8,7 @@ import {
 
 import type { EntityType } from './types';
 
-type YouTubeSearchPayload = {
-	query?: string;
-	entityType?: EntityType;
-	artist?: string;
-	year?: number | string;
-};
-
-function stripDiscogsDisambiguation(name: string): string {
+export function stripDiscogsDisambiguation(name: string): string {
 	return name.replace(/\s*\(\d+\)$/, '').trim();
 }
 
@@ -27,38 +20,24 @@ export function getRelationshipId(source: string, type: string, target: string):
 	return `${source}|${type}|${target}`;
 }
 
-export function getDiscogsApiUrl(type: EntityType, externalId: number): string | undefined  {
-	if (!externalId || !type) return undefined;
-
+export function getDiscogsApiUrl(type: EntityType, externalId: number): string  {
 	return `${API_BASE}/${DISCOGS_API_SEGMENTS[type]}/${externalId}`;
 }
 
-export function getDiscogsWebsiteUrl(type: EntityType, externalId: number): string | undefined {
-	if (!externalId || !type) return undefined;
-
+export function getDiscogsWebsiteUrl(type: EntityType, externalId: number): string {
 	return `${DISCOGS_WEB_ORIGIN}/${DISCOGS_WEB_SEGMENTS[type]}/${externalId}`;
 }
 
-export function getYouTubeSearchUrl(payload: YouTubeSearchPayload): string | undefined {
-	const displayName = stripDiscogsDisambiguation((payload.query ?? '').trim());
+export function getYouTubeSearchUrl(query: string, entityType: EntityType): string {
+	if (query.length === 0) return '';
 
-	if (!displayName) return undefined;
+	const parts: string[] = [query];
 
-	const parts: string[] = [displayName];
-
-	if (payload.entityType === 'artist') {
+	if (entityType === 'artist') {
 		parts.push('music');
-	} else if (payload.entityType === 'label') {
+	} else if (entityType === 'label') {
 		parts.push('record label');
-	} else if (payload.entityType === 'release' || payload.entityType === 'master') {
-		if (payload.artist) {
-			parts.unshift(stripDiscogsDisambiguation(payload.artist));
-		}
-
-		if (payload.year != null && payload.year !== '' && payload.year !== '0' && payload.year !== 0) {
-			parts.push(String(payload.year));
-		}
 	}
 
-	return `${YOUTUBE_SEARCH_BASE}?search_query=${encodeURIComponent(parts.join(' '))}`;
+	return `${YOUTUBE_SEARCH_BASE}?search_query=${encodeURIComponent(parts.filter(Boolean).join(' '))}`;
 }

@@ -1,11 +1,5 @@
 import { search } from '../sources/discogs/client';
-import {
-	getRelationshipId,
-	getEntityId,
-	getDiscogsApiUrl,
-	getDiscogsWebsiteUrl,
-	getYouTubeSearchUrl,
-} from '../sources/discogs/compositions';
+import { getRelationshipId, getEntityId } from '../sources/discogs/compositions';
 import {
 	ARTIST_GROUPS,
 	ARTIST_NEIGHBOR_GROUPS,
@@ -20,13 +14,9 @@ import {
 	MASTER_RELEASE_NEIGHBOR_GROUPS,
 	RELEASES_TAB_NEIGHBOR_GROUPS,
 } from '../sources/discogs/constants';
-import {
-	fetchPagedDocument,
-	isBlocked
-} from '../sources/discogs/fetch';
+import { fetchPagedDocument } from '../sources/discogs/fetch';
 import { presentation } from '../sources/discogs/presentation';
 import {
-	getEntityDisplayName,
 	getEntityDocument,
 	getEntityInformation,
 	normalizeProfileText
@@ -35,7 +25,13 @@ import {
 	getRelatedEntities,
 	getRelatedEntityGroups,
 } from '../sources/discogs/queries/related-entities';
-import { getMasterMainReleaseRepresentation, getReleaseMasterRepresentation } from '../sources/discogs/queries/representation';
+import {
+	getEntityRepresentation,
+	getMasterMainReleaseRepresentation,
+	getReleaseMasterRepresentation,
+	getReleaseRepresentation,
+	getSearchResultRepresentation,
+} from '../sources/discogs/queries/representation';
 import { getReleases, getTotalReleasesCount, hasReleaseData, isReleaseParentType } from '../sources/discogs/queries/releases';
 import { clear } from '../sources/discogs/session';
 
@@ -55,8 +51,8 @@ export type {
 	ArtistRelease,
 	ArtistReleasesDocument,
 	EntityDocument,
-	EntityRepresentation,
 	EntityType,
+	IEntityRepresentation,
 	LabelDocument,
 	LabelReleasesDocument,
 	MasterDocument,
@@ -65,9 +61,7 @@ export type {
 	PagedDocument,
 	RelationshipType,
 	Release,
-	ReleaseDocument,
-	ReleaseCompany,
-	SearchResult
+	ReleaseDocument
 } from '../sources/discogs/types';
 
 export const plugin = {
@@ -77,11 +71,8 @@ export const plugin = {
 	},
 	presentation,
 	compositions: {
-		getDiscogsApiUrl,
-		getDiscogsWebsiteUrl,
 		getEntityId,
 		getRelationshipId,
-		getYouTubeSearchUrl,
 	},
 	constants: {
 		artistGroups: ARTIST_GROUPS,
@@ -98,18 +89,19 @@ export const plugin = {
 		releasesTabNeighborGroups: RELEASES_TAB_NEIGHBOR_GROUPS,
 	},
 	fetch: {
-		fetchPagedDocument,
-		isBlocked
+		fetchPagedDocument
 	},
 	queries: {
-		getEntityDisplayName,
+		getEntityRepresentation,
 		getEntityDocument,
 		getEntityInformation,
 		getMasterMainReleaseRepresentation,
 		getRelatedEntities,
 		getRelatedEntityGroups,
 		getReleaseMasterRepresentation,
+		getReleaseRepresentation,
 		getReleases,
+		getSearchResultRepresentation,
 		getTotalReleasesCount,
 		hasReleaseData,
 		isReleaseParentType,

@@ -27,7 +27,7 @@ export type NeighborGroup =
 	| 'sublabels'
 	| 'tracks';
 
-interface Entity {
+export interface Entity {
 	id: number;
 }
 
@@ -88,6 +88,7 @@ export interface Release extends Entity {
 	title: string;
 	country?: string;
 	format?: string;
+	formats?: ReleaseFormat[];
 	year?: number;
 }
 
@@ -206,38 +207,33 @@ export interface ExternalUrl {
 	label: string;
 };
 
-export interface EntityRepresentation {
-	key: string;
-	entityType: EntityType;
+export interface IEntityRepresentation {
+	id: string;
+	type: EntityType;
 	externalId: number;
-	entityName?: string;
-	label?: string;
+	name: string;
+	label: string;
+	metadata?: string;
 	neighborGroup?: NeighborGroup;
 	relationshipLabel?: string;
-	urls?: {
-		discogsWebsiteUrl?: string;
-		discogsApiUrl?: string;
-		youtubeSearchUrl?: string;
-	}
+	isBlocked?: boolean;
+	discogsWebsiteUrl?: string;
+	discogsApiUrl?: string;
+	youtubeSearchUrl?: string;
 };
 
-export interface EntityInformation {
-	entityType: EntityType;
-	externalId: number;
-	displayName: string;
-	typeLabel: string;
-	discogsUrl?: string;
-	profile?: string;
-	urls? : ExternalUrl[];
-	realname?: string | null;
-	namevariations?: string[];
-	primaryArtist?: EntityRepresentation | null;
-	year?: number;
-	released?: string;
+export interface IEntityInformation {
 	country?: string;
 	format?: string;
 	genres?: string[];
-	styles?: string[];
+	nameVariations?: string[];
 	notes?: string;
-	tracklist?: Track[];
+	primaryArtist?: IEntityRepresentation;
+	profile?: string;
+	released?: string;
+	realName?: string;
+	styles?: string[];
+	trackList?: Track[];
+	websites? : ExternalUrl[];
+	year?: number;
 };

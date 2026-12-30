@@ -6,6 +6,7 @@ import {
 	artistAliasBatchPatch,
 	masterArtistPatch,
 	masterArtistBatchPatch,
+	masterCreditedArtistBatchPatch,
 	releaseArtistPatch,
 	releaseArtistBatchPatch,
 	releaseCreditedArtistPatch,
@@ -33,7 +34,7 @@ import type {
 	ArtistDocument,
 	ArtistReleasesDocument,
 	EntityDocument,
-	EntityRepresentation,
+	IEntityRepresentation,
 	EntityType,
 	LabelDocument,
 	LabelReleasesDocument,
@@ -45,7 +46,7 @@ import type {
 } from '../../plugins/discogs';
 
 type AdHocPatchRouter = {
-	patch: (representation: EntityRepresentation, entityId: string) => GraphPatch;
+	patch: (representation: IEntityRepresentation, entityId: string) => GraphPatch;
 };
 
 type BatchPatchRouter = {
@@ -56,46 +57,49 @@ type BatchPatchRouter = {
 export const AD_HOC_PATCH_ROUTER: Partial<Record<EntityType, Partial<Record<NeighborGroup, AdHocPatchRouter>>>> = {
 	artist: {
 		aliases: {
-			patch: (representation, entityId) => artistAliasPatch(representation, entityId!),
+			patch: (representation, entityId) => artistAliasPatch(entityId!, representation),
 		},
 		groups: {
-			patch: (representation, entityId) => artistGroupPatch(representation, entityId!),
+			patch: (representation, entityId) => artistGroupPatch(entityId!, representation),
 		},
 		members: {
-			patch: (representation, entityId) => artistMemberPatch(representation, entityId!),
+			patch: (representation, entityId) => artistMemberPatch(entityId!, representation),
 		}
 	},
 	label: {
 		parent_label: {
-			patch: (representation, entityId) => labelParentLabelPatch(representation, entityId!),
+			patch: (representation, entityId) => labelParentLabelPatch(entityId!, representation),
 		},
 		sublabels: {
-			patch: (representation, entityId) => labelSublabelPatch(representation, entityId!),
+			patch: (representation, entityId) => labelSublabelPatch(entityId!, representation),
 		}
 	},
 	master: {
 		artists: {
-			patch: (representation, entityId) => masterArtistPatch(representation, entityId!),
+			patch: (representation, entityId) => masterArtistPatch(entityId!, representation),
+		},
+		credited_artists: {
+			patch: (representation, entityId) => releaseCreditedArtistPatch(entityId!, representation),
 		},
 		main_release: {
-			patch: (representation, entityId) => masterMainReleasePatch(representation, entityId!),
+			patch: (representation, entityId) => masterMainReleasePatch(entityId!, representation),
 		},
 	},
 	release: {
 		artists: {
-			patch: (representation, entityId) => releaseArtistPatch(representation, entityId!),
+			patch: (representation, entityId) => releaseArtistPatch(entityId!, representation),
 		},
 		labels: {
-			patch: (representation, entityId) => releaseLabelPatch(representation, entityId!),
+			patch: (representation, entityId) => releaseLabelPatch(entityId!, representation),
 		},
 		companies: {
-			patch: (representation, entityId) => releaseCompanyPatch(representation, entityId!),
+			patch: (representation, entityId) => releaseCompanyPatch(entityId!, representation),
 		},
 		credited_artists: {
-			patch: (representation, entityId) => releaseCreditedArtistPatch(representation, entityId!),
+			patch: (representation, entityId) => releaseCreditedArtistPatch(entityId!, representation),
 		},
 		linked_master: {
-			patch: (representation, entityId) => releaseMasterPatch(representation, entityId!),
+			patch: (representation, entityId) => releaseMasterPatch(entityId!, representation),
 		},
 	},
 };
@@ -138,6 +142,10 @@ export const BATCH_PATCH_ROUTER: Partial<Record<NeighborGroup, Partial<Record<En
 		}
 	},
 	credited_artists: {
+		master: {
+			source: 'document',
+			patch: (document) => masterCreditedArtistBatchPatch(document as MasterDocument),
+		},
 		release: {
 			source: 'document',
 			patch: (document) => releaseCreditedArtistBatchPatch(document as ReleaseDocument),

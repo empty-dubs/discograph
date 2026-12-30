@@ -8,10 +8,10 @@
 	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import NavigationButton from './NavigationButton.svelte';
 
-	import type { EntityRepresentation } from '../../plugins/discogs';
+	import type { IEntityRepresentation } from '../../plugins/discogs';
 
 	interface Props {
-		representation: EntityRepresentation;
+		representation: IEntityRepresentation;
 		layout?: 'panel' | 'menu';
 		onAction?: () => void;
 	}
@@ -23,8 +23,8 @@
 	const isActionDisabled = $derived(
 		!representation
 		|| !representation.externalId
-		|| !representation.entityType
-		|| source.fetch.isBlocked(representation.entityType, representation.externalId)
+		|| !representation.type
+		|| representation.isBlocked
 		|| node.isLoading
 		|| crawlState.isRunning
 		|| source.session.rateLimit.isRateLimited
@@ -46,12 +46,7 @@
 	function handleReset() {
 		if (isActionDisabled) return;
 
-		seedFromGraphNode({
-			id: source.compositions.getEntityId(representation.entityType!, representation.externalId),
-			type: representation.entityType!,
-			label: (representation.entityName ?? '').trim() || 'Unknown',
-			externalId: representation.externalId
-		});
+		seedFromGraphNode(representation);
 		onAction?.();
 	}
 </script>
@@ -79,7 +74,7 @@
 		Reset graph to this node
 	</NavigationButton>
 
-	{const discogsUrl = $derived(representation.urls?.discogsWebsiteUrl)}
+	{const discogsUrl = $derived(representation.discogsWebsiteUrl)}
 
 	<NavigationButton
 		{layout}
@@ -91,7 +86,7 @@
 		View on Discogs
 	</NavigationButton>
 
-	{const discogsApiUrl = $derived(representation.urls?.discogsApiUrl)}
+	{const discogsApiUrl = $derived(representation.discogsApiUrl)}
 
 	{#if isDev && discogsApiUrl}
 		<NavigationButton
@@ -105,7 +100,7 @@
 		</NavigationButton>
 	{/if}
 
-	{const youtubeSearchUrl = $derived(representation.urls?.youtubeSearchUrl)}
+	{const youtubeSearchUrl = $derived(representation.youtubeSearchUrl)}
 
 	<NavigationButton
 		{layout}

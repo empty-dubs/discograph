@@ -3,10 +3,10 @@
 
 	import NavigationActions from './NavigationActions.svelte';
 
-	import type { EntityRepresentation } from '../../plugins/discogs';
+	import type { IEntityRepresentation } from '../../plugins/discogs';
 
 	interface Props {
-		representation: EntityRepresentation;
+		representation: IEntityRepresentation;
 		x: number;
 		y: number;
 		onClose: () => void;

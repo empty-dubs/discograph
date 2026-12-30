@@ -1,9 +1,11 @@
 <script lang="ts">
-	import CollapsibleSection from '../../../../shared/CollapsibleSection.svelte';
-	import NavigationList from '../../../../shared/NavigationList.svelte';
 	import { RELATED_ENTITIES_ACCORDION_KEY } from '../../../../shared/accordion-context';
+
 	import { setAccordion } from '../../../../shared/accordion.svelte';
 	import SelectedNodeState from '../../../../../nexus/discogs/stores/SelectedNodeState.svelte';
+
+	import CollapsibleSection from '../../../../shared/CollapsibleSection.svelte';
+	import NavigationList from '../../../../shared/NavigationList.svelte';
 
 	setAccordion(RELATED_ENTITIES_ACCORDION_KEY);
 </script>
@@ -19,7 +21,7 @@
 {:else if node.isBlocked || node.relatedEntityGroups.length === 0}
 	<p class="text-muted m-0 text-sm">No entity groups for this node.</p>
 {:else}
-	{#each node.relatedEntityGroups as group (group.id)}
+	{#each node.relatedEntityGroups as group}
 		{const relatedEntities = $derived(node.relatedEntities(group.id))}
 
 		<CollapsibleSection

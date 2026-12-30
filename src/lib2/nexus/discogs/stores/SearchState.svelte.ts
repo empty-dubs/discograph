@@ -5,7 +5,7 @@ import { plugin as source } from '../../../plugins/discogs';
 
 import SelectedNodeState from './SelectedNodeState.svelte';
 
-import type { EntityType, SearchResult } from '../../../plugins/discogs';
+import type { EntityType, IEntityRepresentation } from '../../../plugins/discogs';
 
 export type SearchInfoLine = {
 	id: string;
@@ -17,7 +17,7 @@ export type SearchInfoLine = {
 class SearchState {
 	query = $state('');
 	entityType = $state<EntityType | ''>('');
-	results = $state<SearchResult[]>([]);
+	results = $state<IEntityRepresentation[]>([]);
 	searchError = $state<string | null>(null);
 	searching = $state(false);
 	showEmptyResultsMessage = $state(false);
@@ -98,7 +98,7 @@ class SearchState {
 		try {
 			const response = await source.client.search(trimmed, this.entityType || undefined);
 
-			this.results = response.results;
+			this.results = response.results.map(result => source.queries.getSearchResultRepresentation(result));
 			this.showEmptyResultsMessage =
 				this.results.length === 0 && !this.globalError && !this.searchError;
 		} catch (err) {
@@ -109,8 +109,8 @@ class SearchState {
 		}
 	}
 
-	select(result: SearchResult) {
-		if (source.fetch.isBlocked(result.type, result.id)) return;
+	select(result: IEntityRepresentation) {
+		if (result.isBlocked) return;
 
 		seedFromSearchResult(result);
 		this.results = [];

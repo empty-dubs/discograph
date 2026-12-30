@@ -1,76 +1,40 @@
-import { getDiscogsWebsiteUrl, getEntityId } from '../compositions';
-import { fetchEntityDocument, isBlocked } from '../fetch';
-import { presentation } from '../presentation';
-import { getArtistRepresentation } from './representation';
+import { fetchEntityDocument } from '../fetch';
+import { getArtistRepresentation, getEntityName, getEntityRepresentation } from './representation';
 import { documentStore } from '../session';
 
 import type {
 	ArtistDocument,
 	EntityDocument,
-	EntityInformation,
 	EntityType,
 	ExternalUrl,
+	IEntityRepresentation,
+	IEntityInformation,
 	LabelDocument,
-	Master,
 	MasterDocument,
 	ReleaseDocument,
 	ReleaseArtist,
     ReleaseFormat,
-	SearchResult
+	Track
 } from '../types';
 
 export async function getEntityDocument(
-	entityType: EntityType,
-	entityExternalId: number,
+	representation: IEntityRepresentation,
 	beforeFetch?: () => Promise<void>
 ): Promise<EntityDocument | undefined> {
-	if (isBlocked(entityType, entityExternalId)) return;
+	if (representation.isBlocked) return;
 
-	const entityId = getEntityId(entityType, entityExternalId);
+	const entityId = representation.id;
 
 	let document = documentStore.get(entityId);
 
 	if (!document) {
 		await beforeFetch?.();
-		await fetchEntityDocument(entityType, entityExternalId);
+		await fetchEntityDocument(entityId, representation);
 
 		document = documentStore.get(entityId);
 	}
 
 	return document;
-}
-
-export async function getMainReleaseDocument(master: EntityDocument): Promise<EntityDocument | undefined> {
-	const mainReleaseId = (master as Master).main_release;
-
-	if (!mainReleaseId) {
-		throw new Error('This master has no main release');
-	}
-
-	return await getEntityDocument('release', mainReleaseId);
-}
-
-export async function getLinkedMasterDocument(release: EntityDocument): Promise<EntityDocument | undefined> {
-	const masterId = (release as ReleaseDocument).master_id;
-
-	if (!masterId) {
-		throw new Error('This release has no linked master');
-	}
-
-	return await getEntityDocument('master', masterId);
-}
-
-
-export function getEntityDisplayName(payload: EntityDocument | SearchResult| undefined, entityType: EntityType): string {
-	const defaultDisplayName = `Unknown ${entityType}`;
-
-	if (!payload) return defaultDisplayName;
-
-	if ('title' in payload) return payload.title ?? defaultDisplayName;
-
-	if ('name' in payload) return payload.name ?? defaultDisplayName;
-
-	return defaultDisplayName;
 }
 
 // match patterns like URLs
@@ -113,9 +77,11 @@ async function getReferenceEntityName(prefix: string, id: string): Promise<strin
 
 	if (!entityType || !Number.isFinite(externalId)) return 'Unknown Entity';
 
-	const document = await getEntityDocument(entityType, externalId);
+	const representation = getEntityRepresentation({id: externalId}, entityType);
 
-	return getEntityDisplayName(document, entityType);
+	const document = await getEntityDocument(representation);
+
+	return getEntityName(document, entityType);
 }
 
 // maximum number of passes when normalizing profile text
@@ -197,100 +163,91 @@ function getReleaseFormats(formats?: ReleaseFormat[]): string | undefined {
 		.join(', ');
 }
 
-function getCommonFields(
-	entityType: EntityType,
-	externalId: number,
-	displayName: string
-): Pick<
-	EntityInformation,
-	'entityType' | 'externalId' | 'displayName' | 'typeLabel' | 'discogsUrl'
-> {
-	return {
-		entityType,
-		externalId,
-		displayName,
-		typeLabel: presentation.entities[entityType]?.label ?? entityType,
-		discogsUrl: getDiscogsWebsiteUrl(entityType, externalId),
-	};
+class EntityInformation implements IEntityInformation {
+	document: EntityDocument;
+
+	country?: string;
+	format?: string;
+	genres?: string[];
+	nameVariations?: string[];
+	notes?: string;
+	primaryArtist?: IEntityRepresentation;
+	profile?: string;
+	released?: string;
+	realName?: string;
+	styles?: string[];
+	trackList?: Track[];
+	websites?: ExternalUrl[];
+	year?: number;
+
+	constructor(document: EntityDocument) {
+		this.document = document;
+	}
+}
+function getArtistInformation(artist: ArtistDocument): IEntityInformation {
+	const info = new EntityInformation(artist);
+
+	info.nameVariations = artist.namevariations ?? [];
+	info.profile = artist.profile;
+	info.realName = artist.realname ?? undefined;
+	info.websites = artist.urls?.map(normalizeExternalUrl).filter(Boolean) as ExternalUrl[];
+
+	return info;
 }
 
-function getArtistInformation(artist: ArtistDocument): EntityInformation {
-	return {
-		...getCommonFields(
-			'artist',
-			artist.id,
-			getEntityDisplayName(artist, 'artist')
-		),
-		profile: artist.profile,
-		urls: artist.urls?.map(normalizeExternalUrl).filter(Boolean) as ExternalUrl[],
-		realname: artist.realname,
-		namevariations: artist.namevariations
-	};
+function getLabelInformation(label: LabelDocument): IEntityInformation {
+	const info = new EntityInformation(label);
+
+	info.profile = label.profile;
+	info.websites = label.urls?.map(normalizeExternalUrl).filter(Boolean) as ExternalUrl[];
+
+	return info;
 }
 
-function getLabelInformation(label: LabelDocument): EntityInformation {
-	return {
-		...getCommonFields(
-			'label',
-			label.id,
-			getEntityDisplayName(label, 'label')
-		),
-		profile: label.profile,
-		urls: label.urls?.map(normalizeExternalUrl).filter(Boolean) as ExternalUrl[],
-	};
-}
+function getMasterInformation(master: MasterDocument): IEntityInformation {
+	const info = new EntityInformation(master);
 
-function getMasterInformation(master: MasterDocument): EntityInformation {
 	const primaryArtist = master.artists?.[0] as ReleaseArtist;
 
-	return {
-		...getCommonFields(
-			'master',
-			master.id,
-			getEntityDisplayName(master, 'master')
-		),
-		primaryArtist: getArtistRepresentation(primaryArtist, 'artists'),
-		year: master.year,
-		genres: master.genres,
-		styles: master.styles,
-		tracklist: master.tracklist?.map((track) => ({
-			position: track.position,
-			title: track.title,
-			duration: track.duration
-		}))
-	};
+	info.genres = master.genres;
+	info.primaryArtist = getArtistRepresentation(primaryArtist, 'artists');
+	info.styles = master.styles;
+	info.trackList = master.tracklist?.map((track) => ({
+		position: track.position,
+		title: track.title,
+		duration: track.duration
+	}));
+	info.year = master.year;
+
+	return info;
 }
 
-function getReleaseInformation(release: ReleaseDocument): EntityInformation {
-	const released = release.released ?? release.released_formatted;
+function getReleaseInformation(release: ReleaseDocument): IEntityInformation {
+	const info = new EntityInformation(release);
+
 	const primaryArtist = release.artists?.[0] as ReleaseArtist;
 
-	return {
-		...getCommonFields(
-			'release',
-			release.id,
-			getEntityDisplayName(release, 'release')
-		),
-		primaryArtist: getArtistRepresentation(primaryArtist, 'artists'),
-		year: release.year,
-		released,
-		country: release.country,
-		format: getReleaseFormats(release.formats),
-		genres: release.genres,
-		styles: release.styles,
-		notes: release.notes,
-		tracklist: release.tracklist?.map((track) => ({
-			position: track.position,
-			title: track.title,
-			duration: track.duration
-		}))
-	};
+	info.country = release.country;
+	info.format = getReleaseFormats(release.formats);
+	info.genres = release.genres;
+	info.notes = release.notes;
+	info.primaryArtist = getArtistRepresentation(primaryArtist, 'artists');
+	info.released = release.released_formatted ?? release.released;
+	info.styles = release.styles;
+	info.trackList = release.tracklist?.map((track) => ({
+		position: track.position,
+		title: track.title,
+		duration: track.duration
+	}));
+	info.year = release.year;
+
+	return info;
 }
 
 export function getEntityInformation(
 	document: EntityDocument,
 	entityType: EntityType
-): EntityInformation {
+): IEntityInformation {
 	switch (entityType) {
 		case 'artist':
 			return getArtistInformation(document as ArtistDocument);

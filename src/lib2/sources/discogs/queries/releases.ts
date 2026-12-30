@@ -1,8 +1,8 @@
 import { RELEASES_TAB_NEIGHBOR_GROUPS } from '../constants';
-import { getReleaseRepresentation, getReleaseTitle, getReleaseYear } from './representation';
+import { getEntityName, getReleaseRepresentation, getReleaseYear } from './representation';
 import { documentStore, fetchSettings, pagedDocumentStore, releasesStore } from '../session';
 
-import type { EntityRepresentation, EntityType, PagedRelease, Release } from '../types';
+import type { EntityType, IEntityRepresentation, PagedRelease, Release } from '../types';
 
 export function hasReleaseData(id: string): boolean {
 	return (
@@ -35,7 +35,7 @@ function getReleaseYearForSort(release: Release): number {
 	return Number.isFinite(year) ? year : Number.NEGATIVE_INFINITY;
 }
 
-export function getReleases(id: string, entityType: EntityType): EntityRepresentation[] {
+export function getReleases(id: string, entityType: EntityType): IEntityRepresentation[] {
 	if (
 		!documentStore.has(id)
 		|| !isReleaseParentType(entityType)
@@ -45,16 +45,16 @@ export function getReleases(id: string, entityType: EntityType): EntityRepresent
 	return collectReleases(id)
 		.sort((a, b) => {
 			if (fetchSettings.fetchOrder === 'title') {
-				return getReleaseTitle(a).localeCompare(getReleaseTitle(b));
+				return getEntityName(a, 'release').localeCompare(getEntityName(b, 'release'));
 			} else {
 				const yearDiff = getReleaseYearForSort(a) - getReleaseYearForSort(b);
 
 				if (yearDiff !== 0) return yearDiff;
 	
-				return getReleaseTitle(a).localeCompare(getReleaseTitle(b));
+				return getEntityName(a, 'release').localeCompare(getEntityName(b, 'release'));
 			}
 		})
-		.map((release) => getReleaseRepresentation(id, release));
+		.map((release) => getReleaseRepresentation(release, id));
 }
 
 export function getTotalReleasesCount(id: string, entityType: EntityType): number | null {

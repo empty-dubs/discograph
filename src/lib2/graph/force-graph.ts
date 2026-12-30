@@ -171,13 +171,6 @@ export class ForceGraph {
 	) {
 		if (!this.simulation || !this.gLinks || !this.gNodes || !this.gLabels) return;
 
-		const revisionDelta = structureRevision - this.lastStructureRevision;
-
-		if (revisionDelta > 1) {
-			this.simulationNodes = [];
-			this.simulationLinks = [];
-		}
-
 		const containerWidth = this.container.clientWidth;
 		const containerHeight = this.container.clientHeight;
 

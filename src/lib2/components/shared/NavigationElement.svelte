@@ -6,10 +6,10 @@
 	import NavigationElementContextMenu from './NavigationElementContextMenu.svelte';
 	import EntityTypePill from './EntityTypePill.svelte';
 
-	import type { EntityRepresentation } from '../../plugins/discogs';
+	import type { IEntityRepresentation } from '../../plugins/discogs';
 
 	interface Props {
-		representation: EntityRepresentation;
+		representation: IEntityRepresentation;
 		class?: string;
 		hasPill?: boolean;
 	}
@@ -18,11 +18,11 @@
 
 	let menu = $state<{ x: number; y: number } | null>(null);
 
-	function isDisabled(representation: EntityRepresentation): boolean {
+	function isDisabled(representation: IEntityRepresentation): boolean {
 		return (
 			!representation.externalId
-			|| !representation.entityType
-			|| source.fetch.isBlocked(representation.entityType, representation.externalId)
+			|| !representation.type
+			|| representation.isBlocked
 			|| SelectedNodeState.isLoading
 			|| crawlState.isRunning
 			|| source.session.rateLimit.isRateLimited
@@ -51,10 +51,15 @@
 	onclick={openMenu}
 	oncontextmenu={openMenu}
 >
-	{#if hasPill && representation.entityType}
-		<EntityTypePill type={representation.entityType} />
+	{#if hasPill && representation.type}
+		<EntityTypePill type={representation.type} />
 	{/if}
-	<span class="min-w-0 truncate">{representation.label}</span>
+	<span class="min-w-0 flex-1 truncate">{representation.label}</span>
+	{#if representation.metadata}
+		<span class="text-muted shrink-0 text-sm">
+			{representation.metadata}
+		</span>
+	{/if}
 </button>
 
 {#if menu}

@@ -20,7 +20,7 @@
 		Collapse children
 	</NodeLoadButton>
 
-	<NodeLoadButton disabled={resetDisabled} onclick={() => seedFromGraphNode(node.attributes!)}>
+	<NodeLoadButton disabled={resetDisabled} onclick={() => seedFromGraphNode(node.representation!)}>
 		Reset graph to this node
 	</NodeLoadButton>
 
