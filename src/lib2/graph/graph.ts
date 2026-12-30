@@ -1,13 +1,13 @@
-import GraphDataState from './stores/GraphDataState.svelte';
-import GraphExpansionState from './stores/GraphExpansionState.svelte';
-import GraphPresentationState from './stores/GraphPresentationState.svelte';
+import GraphData from './stores/GraphDataState.svelte';
+import GraphExpansion from './stores/GraphExpansionState.svelte';
+import GraphPresentation from './stores/GraphPresentationState.svelte';
 
 import type { GraphPatch } from './types';
 
 class Graph {
-	readonly data = GraphDataState;
-	readonly presentation = GraphPresentationState;
-	readonly expansion = GraphExpansionState;
+	readonly data = GraphData;
+	readonly expansion = GraphExpansion;
+	readonly presentation = GraphPresentation;
 
 	applyPatch(patch: GraphPatch, parentNodeId?: string) {
 		if (patch.nodes.length === 0 && patch.links.length === 0) return;

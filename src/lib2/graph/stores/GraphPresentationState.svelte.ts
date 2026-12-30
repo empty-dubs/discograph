@@ -1,6 +1,6 @@
 import { SvelteSet } from 'svelte/reactivity';
 
-import GraphDataState from './GraphDataState.svelte';
+import GraphData from './GraphDataState.svelte';
 
 import type { GraphNode } from '../types';
 
@@ -13,7 +13,7 @@ class GraphPresentationState {
 	revisionCounter = $state(0);
 
 	get visibleNodes(): GraphNode[] {
-		const nodes = GraphDataState.nodeList;
+		const nodes = GraphData.nodeList;
 		if (this.hiddenNodeTypes.size === 0) return nodes;
 		return nodes.filter(
 			(node) =>
@@ -24,7 +24,7 @@ class GraphPresentationState {
 	get visibleLinks() {
 		const visibleNodeIds = new Set(this.visibleNodes.map((node) => node.id));
 
-		const links = GraphDataState.linkList;
+		const links = GraphData.linkList;
 
 		if (visibleNodeIds.size === 0) return links;
 
@@ -34,7 +34,7 @@ class GraphPresentationState {
 	get nodeTypeCounts(): Record<string, number> {
 		const counts: Record<string, number> = {};
 
-		for (const node of GraphDataState.nodeList) {
+		for (const node of GraphData.nodeList) {
 			counts[node.type] = (counts[node.type] ?? 0) + 1;
 		}
 

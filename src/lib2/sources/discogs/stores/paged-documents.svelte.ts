@@ -40,4 +40,4 @@ class PagedDocumentStore {
 	}
 }
 
-export const pagedDocumentStore = new PagedDocumentStore();
+export default new PagedDocumentStore();

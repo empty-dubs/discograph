@@ -4,7 +4,7 @@
 
 	import EntityTypePill from '../shared/EntityTypePill.svelte';
 	import SelectMenu from '../shared/SelectMenu.svelte';
-	import { searchState as search } from '../../nexus/discogs/stores/SearchState.svelte';
+	import Search from '../../nexus/discogs/stores/SearchState.svelte';
 
 	interface Props {
 		part: 'actions' | 'input';
@@ -15,7 +15,7 @@
 	const SEARCH_FORM_ID = 'discogs-search';
 	const EMPTY_HINT_ID = 'discogs-search-empty-hint';
 
-	const typeOptions: { value: typeof search.entityType; label: string }[] = [
+	const typeOptions: { value: typeof Search.entityType; label: string }[] = [
 		{ value: '', label: 'All types' },
 		{ value: 'artist', label: 'Artist' },
 		{ value: 'label', label: 'Label' },
@@ -27,7 +27,7 @@
 		if (event.key === 'Escape') {
 			event.preventDefault();
 
-			search.clear();
+			Search.clear();
 		}
 	}
 
@@ -35,7 +35,7 @@
 	$effect(() => {
 		if (part !== 'input') return;
 
-		if (search.results.length === 0 && !search.showEmptyResultsMessage) return;
+		if (Search.results.length === 0 && !Search.showEmptyResultsMessage) return;
 
 		document.addEventListener('keydown', handleKeyDown);
 
@@ -46,7 +46,7 @@
 	$effect(() => {
 		if (part !== 'input') return;
 
-		if (search.query.trim() === '') search.clearResults();
+		if (Search.query.trim() === '') Search.clearResults();
 	});
 </script>
 
@@ -54,29 +54,29 @@
 	<form
 		id={SEARCH_FORM_ID}
 		class="hidden min-w-0 flex-1 sufficient:block"
-		onsubmit={(event) => search.submit(event)}
+		onsubmit={(event) => Search.submit(event)}
 	>
 		<div class="relative min-w-0">
 			<input
 				type="search"
 				aria-label="Search Discogs"
-				class="ui-field discogs-search-input w-full pr-9 {search.showEmptyResultsMessage ? 'ring-1 ring-warning/50' : ''}"
-				class:pr-14={search.query.length > 0}
+				class="ui-field discogs-search-input w-full pr-9 {Search.showEmptyResultsMessage ? 'ring-1 ring-warning/50' : ''}"
+				class:pr-14={Search.query.length > 0}
 				placeholder="Search Discogs…"
-				bind:value={search.query}
+				bind:value={Search.query}
 				autocomplete="off"
-				disabled={search.isSearchBlocked}
-				aria-invalid={search.showEmptyResultsMessage ? true : undefined}
-				aria-describedby={search.showEmptyResultsMessage ? EMPTY_HINT_ID : undefined}
+				disabled={Search.isSearchBlocked}
+				aria-invalid={Search.showEmptyResultsMessage ? true : undefined}
+				aria-describedby={Search.showEmptyResultsMessage ? EMPTY_HINT_ID : undefined}
 			/>
 
-			{#if search.query.length > 0}
+			{#if Search.query.length > 0}
 				<button
 					type="button"
 					class="text-muted hover:text-gray-200 absolute top-1/2 right-8 -translate-y-1/2 cursor-pointer border-none bg-transparent p-0 text-lg leading-none disabled:cursor-not-allowed disabled:opacity-50"
 					aria-label="Clear search"
-					disabled={search.isSearchBlocked}
-					onclick={() => search.clear()}
+					disabled={Search.isSearchBlocked}
+					onclick={() => Search.clear()}
 				>
 					<Icon data={times} />
 				</button>
@@ -84,7 +84,7 @@
 
 			<div class="group absolute top-1/2 right-2 z-[100] -translate-y-1/2">
 				<span
-					class="hover:text-gray-200 block p-1 {search.iconToneClass}"
+					class="hover:text-gray-200 block p-1 {Search.iconToneClass}"
 					aria-label="API and search status"
 				>
 					<Icon data={infoCircle} />
@@ -93,7 +93,7 @@
 					role="tooltip"
 					class="border-border bg-panel pointer-events-none absolute top-full right-0 z-[100] mt-2 min-w-max rounded-md border px-3 py-2 text-sm opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
 				>
-					{#each search.searchInfo as line}
+					{#each Search.searchInfo as line}
 						<p
 							class="m-0 {line.wrap ? 'max-w-xs whitespace-normal' : 'whitespace-nowrap'}"
 							class:text-muted={line.tone === 'muted'}
@@ -110,17 +110,17 @@
 				</div>
 			</div>
 
-			{#if search.results.length > 0}
+			{#if Search.results.length > 0}
 				<ul
 					class="border-border bg-panel absolute top-full right-0 left-0 z-50 mt-2 max-h-40 overflow-y-auto rounded-md border shadow-lg"
 				>
-					{#each search.results as result}
+					{#each Search.results as result}
 						<li class="border-border border-t first:border-t-0">
 							<button
 								type="button"
 								class="ui-list-button flex items-center gap-2"
 								disabled={result.isBlocked}
-								onclick={() => search.select(result)}
+								onclick={() => Search.select(result)}
 							>
 								<EntityTypePill type={result.type} />
 								<span class="min-w-0 flex-1 truncate">
@@ -135,14 +135,14 @@
 						</li>
 					{/each}
 				</ul>
-			{:else if search.showEmptyResultsMessage && search.query.trim() !== ''}
+			{:else if Search.showEmptyResultsMessage && Search.query.trim() !== ''}
 				<div
 					id={EMPTY_HINT_ID}
 					role="status"
 					aria-live="polite"
 					class="border-border bg-panel absolute top-full right-0 left-0 z-50 mt-2 rounded-md border px-3 py-2 text-sm shadow-lg"
 				>
-					<p class="text-muted m-0">No results found for “{search.query}”.</p>
+					<p class="text-muted m-0">No results found for “{Search.query}”.</p>
 				</div>
 			{/if}
 		</div>
@@ -152,8 +152,8 @@
 		<SelectMenu
 			id="discogs-search-type"
 			ariaLabel="Entity type"
-			bind:value={search.entityType}
-			disabled={search.isSearchBlocked}
+			bind:value={Search.entityType}
+			disabled={Search.isSearchBlocked}
 			options={typeOptions}
 		/>
 
@@ -161,9 +161,9 @@
 			type="submit"
 			form={SEARCH_FORM_ID}
 			class="ui-button inline-flex w-full min-w-0 items-center justify-center"
-			disabled={search.isSubmitDisabled}
+			disabled={Search.isSubmitDisabled}
 		>
-			{search.searching ? 'Searching…' : 'Search'}
+			{Search.searching ? 'Searching…' : 'Search'}
 		</button>
 	</div>
 {/if}

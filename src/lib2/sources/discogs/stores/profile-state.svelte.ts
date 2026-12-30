@@ -1,6 +1,6 @@
 import { SvelteMap } from 'svelte/reactivity';
 
-export type ProfileStatus = 'idle' | 'loading' | 'fetched' | 'failed';
+type ProfileStatus = 'idle' | 'loading' | 'fetched' | 'failed';
 
 class ProfileStateStore {
 	status = $state<SvelteMap<string, ProfileStatus>>(new SvelteMap());
@@ -57,4 +57,4 @@ class ProfileStateStore {
 	}
 }
 
-export const profileState = new ProfileStateStore();
+export default new ProfileStateStore();

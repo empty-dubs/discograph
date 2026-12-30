@@ -5,4 +5,4 @@ class FetchSettings {
 	fetchCount = $state(100);
 }
 
-export const fetchSettings = new FetchSettings();
+export default new FetchSettings();

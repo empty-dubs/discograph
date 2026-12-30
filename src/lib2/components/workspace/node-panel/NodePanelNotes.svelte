@@ -1,21 +1,19 @@
 <script lang="ts">
-	import SelectedNodeState from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
-
-	const node = $derived(SelectedNodeState);
+	import SelectedNode from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
 </script>
 
-{const notes = $derived(node.entityInfo?.notes)}
+{const notes = $derived(SelectedNode.info?.notes)}
 {const showNotes = $derived(Boolean(notes))}
-{const showProfile = $derived(Boolean(node.entityInfo?.profile))}
+{const showProfile = $derived(Boolean(SelectedNode.info?.profile))}
 
 {#if showProfile}
 	<div class="m-0 text-sm">
-		{#if node.isProfileLoading}
+		{#if SelectedNode.isProfileLoading}
 			<p class="text-muted">Loading profile…</p>
-		{:else if node.isProfileFailed}
+		{:else if SelectedNode.isProfileFailed}
 			<p class="text-muted">Could not load profile.</p>
 		{:else}
-			<p class="whitespace-pre-wrap">{node.profileText}</p>
+			<p class="whitespace-pre-wrap">{SelectedNode.profileText}</p>
 		{/if}
 	</div>
 {/if}

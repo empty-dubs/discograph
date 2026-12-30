@@ -2,8 +2,8 @@
 	import { Icon } from 'svelte-awesome';
 	import { chevronDown, chevronUp, gear, lightbulbO } from 'svelte-awesome/icons';
 
-	import { crawlState } from '../../../nexus/discogs/stores/CrawlState.svelte';
-	import SelectedNodeState from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
+	import Crawler from '../../../nexus/discogs/stores/CrawlState.svelte';
+	import SelectedNode from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
 
 	import ControlPanelDiscover from './discover/ControlPanelDiscover.svelte';
 	import ControlPanelSettings from './settings/ControlPanelSettings.svelte';
@@ -57,7 +57,7 @@
 			>
 				<span class="control-panel-subtab-inner">
 					<span class="control-panel-subtab-icon-slot">
-						{#if SelectedNodeState.isLoading || crawlState.isRunning}
+						{#if SelectedNode.isLoading || Crawler.isRunning}
 							<LoadingIcon />
 						{:else}
 							<Icon data={lightbulbO} class="inline-block shrink-0" scale={0.875} />

@@ -1,13 +1,13 @@
 import { graph } from '../../../graph/graph';
-import { crawlState } from './CrawlState.svelte';
 import { seedFromSearchResult } from '../loader';
 import { plugin as source } from '../../../plugins/discogs';
 
-import SelectedNodeState from './SelectedNodeState.svelte';
+import Crawler from './CrawlState.svelte';
+import SelectedNode from './SelectedNodeState.svelte';
 
 import type { EntityType, IEntityRepresentation } from '../../../plugins/discogs';
 
-export type SearchInfoLine = {
+type SearchInfoLine = {
 	id: string;
 	text: string;
 	tone: 'danger' | 'muted' | 'warning';
@@ -25,8 +25,8 @@ class SearchState {
 	isSearchBlocked = $derived(
 		this.searching
 		|| source.session.rateLimit.isRateLimited
-		|| crawlState.isRunning
-		|| SelectedNodeState.isLoading
+		|| Crawler.isRunning
+		|| SelectedNode.isLoading
 	);
 
 	isSubmitDisabled = $derived(this.isSearchBlocked || !this.query.trim());
@@ -36,7 +36,7 @@ class SearchState {
 	iconToneClass = $derived(
 		this.searchError || this.globalError
 			? 'text-danger'
-			: source.session.rateLimit.isRateLimited || crawlState.isRunning || this.showEmptyResultsMessage
+			: source.session.rateLimit.isRateLimited || Crawler.isRunning || this.showEmptyResultsMessage
 				? 'text-warning'
 				: 'text-muted'
 	);
@@ -44,7 +44,7 @@ class SearchState {
 	searchInfo = $derived.by((): SearchInfoLine[] => {
 		const lines: SearchInfoLine[] = [];
 
-		if (crawlState.isRunning) {
+		if (Crawler.isRunning) {
 			lines.push({
 				id: 'crawl-running',
 				text: 'Crawl in progress…',
@@ -129,4 +129,4 @@ class SearchState {
 	}
 }
 
-export const searchState = new SearchState();
+export default new SearchState();

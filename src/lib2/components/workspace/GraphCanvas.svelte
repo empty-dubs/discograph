@@ -5,7 +5,7 @@
 	import { graph } from '../../graph/graph';
 	import { nodePresentation } from '../../nexus/presentation';
 
-	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
+	import SelectedNode from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import GraphContextMenu from './GraphContextMenu.svelte';
 
 	let container = $state<HTMLDivElement | null>(null);
@@ -32,13 +32,13 @@
 				if (id === graph.presentation.selectedId) return;
 
 				graph.presentation.selectNode(id);
-				void SelectedNodeState.loadEntityDocument();
+				void SelectedNode.loadEntityDocument();
 			},
 			onNodeContextMenu: (id, event) => {
 				contextMenu = null;
 
 				graph.presentation.selectNode(id);
-				void SelectedNodeState.loadEntityDocument();
+				void SelectedNode.loadEntityDocument();
 
 				contextMenu = { x: event.clientX, y: event.clientY };
 			},

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { CONTROL_PANEL_INFO_TEXT } from '../constants';
 
-	import { crawlState } from '../../../../nexus/discogs/stores/CrawlState.svelte';
-	import SelectedNodeState from '../../../../nexus/discogs/stores/SelectedNodeState.svelte';
+	import Crawler from '../../../../nexus/discogs/stores/CrawlState.svelte';
+	import SelectedNode from '../../../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import ControlPanelContent from '../ControlPanelContent.svelte';
 	import ControlPanelCrawl from './related-entities/ControlPanelCrawl.svelte';
 	import ControlPanelExplore from './explore/ControlPanelExplore.svelte';
@@ -11,8 +11,6 @@
 	import LoadingIcon from '../LoadingIcon.svelte';
 
 	type DiscoverSubTabId = 'explore' | 'crawl' | 'related-entities' | 'releases';
-
-	const node = $derived(SelectedNodeState);
 
 	let activeTab = $state<DiscoverSubTabId>('explore');
 </script>
@@ -30,7 +28,7 @@
 		>
 			<span class="control-panel-subtab-inner">
 				<span class="control-panel-subtab-icon-slot">
-					{#if node.isLoading}
+					{#if SelectedNode.isLoading}
 						<LoadingIcon />
 					{/if}
 				</span>
@@ -48,7 +46,7 @@
 		>
 			<span class="control-panel-subtab-inner">
 				<span class="control-panel-subtab-icon-slot">
-					{#if crawlState.isRunning}
+					{#if Crawler.isRunning}
 						<LoadingIcon />
 					{/if}
 				</span>
@@ -80,7 +78,7 @@
 		>
 			<span class="control-panel-subtab-inner">
 				<span class="control-panel-subtab-icon-slot">
-					{#if node.isLoading}
+					{#if SelectedNode.isLoading}
 						<LoadingIcon />
 					{/if}
 				</span>
@@ -120,7 +118,7 @@
 			class="col-start-1 row-start-1 h-full min-h-0 {activeTab !== 'related-entities' ? 'hidden' : ''}"
 		>
 			<ControlPanelContent helperText={CONTROL_PANEL_INFO_TEXT.discover.related}>
-				{#key node.id}
+				{#key SelectedNode.id}
 					<ControlPanelRelatedEntities />
 				{/key}
 			</ControlPanelContent>

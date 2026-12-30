@@ -10,4 +10,4 @@ class FetchError {
 	}
 }
 
-export const fetchError = new FetchError();
+export default new FetchError();

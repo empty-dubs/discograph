@@ -1,6 +1,6 @@
 import { getDiscogsApiUrl, getDiscogsWebsiteUrl, getEntityId, getYouTubeSearchUrl, stripDiscogsDisambiguation } from '../compositions';
 import { BLOCKED_DISCOGS_IDS } from '../constants';
-import { documentStore } from '../session';
+import { documents } from '../session';
 
 import type {
 	Artist,
@@ -46,7 +46,7 @@ function getReleaseArtistName(release: PagedRelease | ReleaseDocument | MasterDo
 	if ('artists' in release) return release.artists?.map((artist) => artist.name?.trim()).join(' / ');
 
 	// for master versions, we need to get the artists from the master document
-	const parentDocument = parentId ? documentStore.get(parentId) as MasterDocument : undefined;
+	const parentDocument = parentId ? documents.get(parentId) as MasterDocument : undefined;
 
 	if (!parentDocument || !('artists' in parentDocument) || !parentDocument.artists) return undefined;
 

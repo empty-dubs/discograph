@@ -72,7 +72,7 @@ export async function seedFromGraphNode(representation: IEntityRepresentation) {
 
 	const entityId = representation.id;
 
-	source.session.documentStore.set(entityId, document);
+	source.session.documents.set(entityId, document);
 	source.session.fetchStatus.set(entityId, 'loaded');
 
 	const patch = nodePatch(representation);

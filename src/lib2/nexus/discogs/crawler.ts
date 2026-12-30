@@ -1,7 +1,8 @@
 import { graph } from '../../graph/graph';
 import { plugin as source } from '../../plugins/discogs';
 import { runAdHocPatch } from './loader';
-import { crawlState } from './stores/CrawlState.svelte';
+
+import Crawler from './stores/CrawlState.svelte';
 
 import type { EntityDocument, EntityType, IEntityRepresentation, NeighborGroup } from '../../plugins/discogs';
 
@@ -45,7 +46,7 @@ export function getCrawlNeighbors(document: EntityDocument, entityType: EntityTy
 }
 
 export async function runBFSCrawl(seed: IEntityRepresentation): Promise<void> {
-	crawlState.beginCrawl();
+	Crawler.beginCrawl();
 
 	const queue: QueueItem[] = [{ nodeId: seed.id, depth: 0 }];
 	const visited = new Set<string>([seed.id]);
@@ -55,13 +56,13 @@ export async function runBFSCrawl(seed: IEntityRepresentation): Promise<void> {
 	try {
 		while (queue.length > 0) {
 			// exit if the crawl is cancelled
-			if (crawlState.cancelRequested) break;
+			if (Crawler.cancelRequested) break;
 
 			// get the next node from the queue
 			const { nodeId, depth } = queue.shift()!;
 
 			// continue if the depth is greater than the maximum depth
-			if (depth >= crawlState.depth) continue;
+			if (depth >= Crawler.depth) continue;
 
 			// get the node from the graph
 			const node = graph.data.nodes.get(nodeId);
@@ -98,6 +99,6 @@ export async function runBFSCrawl(seed: IEntityRepresentation): Promise<void> {
 	} catch (err) {
 		source.session.fetchError.set(err instanceof Error ? err.message : 'Crawl failed');
 	} finally {
-		crawlState.finishCrawl();
+		Crawler.finishCrawl();
 	}
 }

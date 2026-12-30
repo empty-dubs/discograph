@@ -19,4 +19,4 @@ class FetchStatusStore {
         this.status = new SvelteMap();
     }
 }
-export const fetchStatus = new FetchStatusStore();
+export default new FetchStatusStore();

@@ -10,14 +10,13 @@
 	import NodePanelTrackList from './NodePanelTrackList.svelte';
 	import NodePanelUrlList from './NodePanelUrlList.svelte';
 
-	import SelectedNodeState from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
+	import SelectedNode from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
 
 	type TabId = 'info' | 'notes' | 'links' | 'tracks';
 
 	setAccordion(NODE_PANEL_ACCORDION_KEY);
 
-	const node = $derived(SelectedNodeState);
-	const entityInfo = $derived(node.entityInfo);
+	const entityInfo = $derived(SelectedNode.info);
 
 	const notes = $derived(entityInfo?.notes);
 	const profile = $derived(entityInfo?.profile);
@@ -51,17 +50,17 @@
 	function selectTab(id: TabId) {
 		activeTab = id;
 
-		if (id === 'notes' && showProfile && !node.isEntityDocumentLoading) {
-			void node.fetchProfile();
+		if (id === 'notes' && showProfile && !SelectedNode.isEntityDocumentLoading) {
+			void SelectedNode.fetchProfile();
 		}
 	}
 </script>
 
-{#if node.isEntityDocumentLoading && !entityInfo}
+{#if SelectedNode.isEntityDocumentLoading && !entityInfo}
 	<p class="text-muted m-0 text-sm">Loading node information...</p>
-{:else if node.isEntityDocumentFailed || node.isBlocked}
+{:else if SelectedNode.isEntityDocumentFailed || SelectedNode.isBlocked}
 	<p class="text-muted m-0 text-sm">Failed to load information.</p>
-{:else if !node.isEntityDocumentLoaded}
+{:else if !SelectedNode.isEntityDocumentLoaded}
 	<p class="text-muted m-0 text-sm">Select a node to view information.</p>
 {:else}
 	<div

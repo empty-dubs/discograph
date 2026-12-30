@@ -4,8 +4,8 @@
 	import { isNeighborCrawlable } from '../../nexus/discogs/crawler';
 	import { plugin as source } from '../../plugins/discogs';
 
-	import { crawlState } from '../../nexus/discogs/stores/CrawlState.svelte';
-	import SelectedNodeState from '../../nexus/discogs/stores/SelectedNodeState.svelte';
+	import Crawler from '../../nexus/discogs/stores/CrawlState.svelte';
+	import SelectedNode from '../../nexus/discogs/stores/SelectedNodeState.svelte';
 	import NavigationButton from './NavigationButton.svelte';
 
 	import type { IEntityRepresentation } from '../../plugins/discogs';
@@ -18,28 +18,26 @@
 
 	let { representation, layout = 'panel', onAction }: Props = $props();
 
-	const node = $derived(SelectedNodeState);
-
 	const isActionDisabled = $derived(
 		!representation
 		|| !representation.externalId
 		|| !representation.type
 		|| representation.isBlocked
-		|| node.isLoading
-		|| crawlState.isRunning
+		|| SelectedNode.isLoading
+		|| Crawler.isRunning
 		|| source.session.rateLimit.isRateLimited
 	);
 
 	const isAddToGraphDisabled = $derived(
 		isActionDisabled
-		|| !node.id
-		|| !isNeighborCrawlable(node.id, representation)
+		|| !SelectedNode.id
+		|| !isNeighborCrawlable(SelectedNode.id, representation)
 	);
 
 	function handleAddToGraph() {
 		if (isAddToGraphDisabled) return;
 
-		node.runPatch(representation.neighborGroup!, representation);
+		SelectedNode.runPatch(representation.neighborGroup!, representation);
 		onAction?.();
 	}
 

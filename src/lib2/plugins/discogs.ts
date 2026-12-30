@@ -36,14 +36,14 @@ import { getReleases, getTotalReleasesCount, hasReleaseData, isReleaseParentType
 import { clear } from '../sources/discogs/session';
 
 import {
-	documentStore,
+	documents,
 	fetchError,
 	fetchSettings,
 	fetchStatus,
-	pagedDocumentStore,
-	profileState,
+	pagedDocuments,
+	profiles,
 	rateLimit,
-	releasesStore
+	releases
 } from '../sources/discogs/session';
 
 export type {
@@ -109,13 +109,13 @@ export const plugin = {
 	},
 	session: {
 		clear,
-		documentStore,
+		documents,
 		fetchError,
 		fetchSettings,
 		fetchStatus,
-		pagedDocumentStore,
-		profileState,
+		pagedDocuments,
+		profiles,
 		rateLimit,
-		releasesStore,
+		releases,
 	}
 };

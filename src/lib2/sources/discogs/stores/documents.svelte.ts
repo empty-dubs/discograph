@@ -36,4 +36,4 @@ class DocumentStore {
 	}
 }
 
-export const documentStore = new DocumentStore();
+export default new DocumentStore();

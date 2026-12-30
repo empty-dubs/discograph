@@ -90,4 +90,4 @@ class RateLimitStore {
 	}
 }
 
-export const rateLimit = new RateLimitStore();
+export default new RateLimitStore();
