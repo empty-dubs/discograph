@@ -4,7 +4,6 @@ import { runAdHocPatch } from './loader';
 import { crawlState } from './stores/CrawlState.svelte';
 
 import type { EntityDocument, EntityType, IEntityRepresentation, NeighborGroup } from '../../plugins/discogs';
-import type { GraphNode } from '../../graph/types';
 
 type QueueItem = { nodeId: string; depth: number };
 
@@ -45,7 +44,7 @@ export function getCrawlNeighbors(document: EntityDocument, entityType: EntityTy
 	return neighbors;
 }
 
-export async function runBFSCrawl(seed: GraphNode): Promise<void> {
+export async function runBFSCrawl(seed: IEntityRepresentation): Promise<void> {
 	crawlState.beginCrawl();
 
 	const queue: QueueItem[] = [{ nodeId: seed.id, depth: 0 }];

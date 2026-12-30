@@ -5,7 +5,6 @@ import { nodePatch } from './patches/graph';
 import { AD_HOC_PATCH_ROUTER, BATCH_PATCH_ROUTER } from './patch-router';
 
 import type { EntityDocument, EntityType, IEntityRepresentation, NeighborGroup, PagedDocument } from '../../plugins/discogs';
-import type { GraphPatch } from '../../graph/types';
 
 export function runAdHocPatch(
 	entityId: string,
@@ -31,7 +30,7 @@ export function runBatchPatch(
 
 	if (!patchRouter) return;
 
-	let patch: GraphPatch | undefined;
+	let patch;
 
 	switch (patchRouter.source) {
 		case 'document':
