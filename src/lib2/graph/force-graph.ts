@@ -405,11 +405,7 @@ export class ForceGraph {
 			const my = (y1 + y2) / 2;
 			const angleDeg = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
 
-			arrow
-				.style('display', null)
-				.attr('transform', `translate(${mx},${my}) rotate(${angleDeg})`)
-				.attr('fill', '#999')
-				.attr('fill-opacity', 0.6);
+			arrow.style('display', null).attr('transform', `translate(${mx},${my}) rotate(${angleDeg})`);
 		});
 	}
 
@@ -421,16 +417,34 @@ export class ForceGraph {
 			.attr('stroke-width', (d) => (d.id === this.selectedId ? 2 : 0));
 
 		const highlightedType = this.highlightedLinkType;
+		const linkGroups = this.gLinks?.selectAll<SVGGElement, SimulationLink>('g.link');
 
-		this.gLinks
-			?.selectAll<SVGGElement, SimulationLink>('g.link')
-			.select('line.link-visible')
+		linkGroups
+			?.select('line.link-visible')
 			.attr('stroke', (d) => {
 				if (!highlightedType) return '#999';
 
 				return d.type === highlightedType ? '#ffffff' : '#555555';
 			})
 			.attr('stroke-opacity', (d) => {
+				if (!highlightedType) return 0.6;
+
+				return d.type === highlightedType ? 1 : 0.15;
+			})
+			.attr('stroke-width', (d) => {
+				if (!highlightedType) return 1.5;
+
+				return d.type === highlightedType ? 1.5 : 1;
+			});
+
+		linkGroups
+			?.select('path.link-arrow')
+			.attr('fill', (d) => {
+				if (!highlightedType) return '#999';
+
+				return d.type === highlightedType ? '#ffffff' : '#555555';
+			})
+			.attr('fill-opacity', (d) => {
 				if (!highlightedType) return 0.6;
 
 				return d.type === highlightedType ? 1 : 0.15;
