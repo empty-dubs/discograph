@@ -15,7 +15,7 @@
 		|| !SelectedNode.document
 		|| !SelectedNode.representation
 		|| SelectedNode.isBlocked
-		|| !SelectedNode.isEntityDocumentLoaded
+		|| !SelectedNode.isEntityDocumentFetched
 		|| SelectedNode.isLoading
 		|| !isCrawlableEntityType
 		|| crawlNeighbors.length === 0

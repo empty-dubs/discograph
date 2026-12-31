@@ -31,12 +31,12 @@ class SelectedNodeState {
 	hasChildren = $derived(this.id ? (graph.expansion.parentChildAdjacencyList.get(this.id) ?? new Set()).size > 0 : false);
 	hasReleaseData = $derived(this.id ? source.queries.hasReleaseData(this.id) : false);
 	hasReleaseParentType = $derived(this.representation ? source.queries.isReleaseParentType(this.representation.type) : false);
-	isEntityDocumentLoading = $derived(this.entityDocumentStatus === 'loading');
-	isEntityDocumentLoaded = $derived(this.entityDocumentStatus === 'loaded');
 	isEntityDocumentFailed = $derived(this.entityDocumentStatus === 'failed');
-	isProfileLoading = $derived(this.profileStatus === 'loading');
-	isProfileFetched = $derived(this.profileStatus === 'fetched');
+	isEntityDocumentFetched = $derived(this.entityDocumentStatus === 'fetched');
+	isEntityDocumentLoading = $derived(this.entityDocumentStatus === 'loading');
 	isProfileFailed = $derived(this.profileStatus === 'failed');
+	isProfileFetched = $derived(this.profileStatus === 'fetched');
+	isProfileLoading = $derived(this.profileStatus === 'loading');
 
 	relatedEntities(neighborGroup: NeighborGroup): IEntityRepresentation[] {
 		if (!this.document || !this.representation) return [];

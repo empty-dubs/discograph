@@ -1,16 +1,16 @@
 import { SvelteMap } from 'svelte/reactivity';
 
-type ProfileStatus = 'idle' | 'loading' | 'fetched' | 'failed';
+import type { FetchStatus } from '../types';
 
 type ProfileState = {
-	status: ProfileStatus;
+	status: FetchStatus;
 	text?: string;
 };
 
-class ProfileStateStore {
+class ProfileStore {
 	profiles = $state<SvelteMap<string, ProfileState>>(new SvelteMap());
 
-	getStatus(id: string): ProfileStatus {
+	getStatus(id: string): FetchStatus {
 		return this.profiles.get(id)?.status ?? 'idle';
 	}
 
@@ -43,4 +43,4 @@ class ProfileStateStore {
 	}
 }
 
-export default new ProfileStateStore();
+export default new ProfileStore();

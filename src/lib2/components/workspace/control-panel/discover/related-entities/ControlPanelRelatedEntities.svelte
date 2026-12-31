@@ -6,29 +6,34 @@
 
 	import CollapsibleSection from '../../../../shared/CollapsibleSection.svelte';
 	import NavigationList from '../../../../shared/NavigationList.svelte';
+	import NavigationHelperText from '../../../../shared/NavigationHelperText.svelte';
 
 	setAccordion(RELATED_ENTITIES_ACCORDION_KEY);
 </script>
 
-{#if !SelectedNode.attributes && !SelectedNode.document}
-	<p class="text-muted m-0 text-sm">Select a node to browse related entities.</p>
-{:else if SelectedNode.isEntityDocumentLoading}
-	<p class="text-muted m-0 text-sm">Loading...</p>
-{:else if SelectedNode.isEntityDocumentFailed}
-	<p class="text-muted m-0 text-sm">Failed to load entity data.</p>
-{:else if SelectedNode.isBlocked || SelectedNode.relatedEntityGroups.length === 0}
-	<p class="text-muted m-0 text-sm">No entity groups for this node.</p>
-{:else}
-	{#each SelectedNode.relatedEntityGroups as group}
-		{const relatedEntities = $derived(SelectedNode.relatedEntities(group.id))}
+<div class="flex h-full min-h-0 flex-col">
+	{#if !SelectedNode.attributes && !SelectedNode.document}
+		<NavigationHelperText message="Select a node to browse related entities." />
+	{:else if SelectedNode.isEntityDocumentLoading}
+		<NavigationHelperText message="Loading..." />
+	{:else if SelectedNode.isEntityDocumentFailed}
+		<NavigationHelperText message="Failed to load entity data." />
+	{:else if !SelectedNode.isEntityDocumentFetched || SelectedNode.isBlocked || SelectedNode.relatedEntityGroups.length === 0}
+		<NavigationHelperText message="No entity groups for this node." />
+	{:else}
+		<div class="min-h-0 flex-1 overflow-y-auto">
+			{#each SelectedNode.relatedEntityGroups as group}
+				{const relatedEntities = $derived(SelectedNode.relatedEntities(group.id))}
 
-		<CollapsibleSection
-			id={group.id}
-			title={group.title}
-			count={relatedEntities.length}
-			useRelatedEntitiesAccordion
-		>
-			<NavigationList representations={relatedEntities} />
-		</CollapsibleSection>
-	{/each}
-{/if}
+				<CollapsibleSection
+					id={group.id}
+					title={group.title}
+					count={relatedEntities.length}
+					useRelatedEntitiesAccordion
+				>
+					<NavigationList representations={relatedEntities} />
+				</CollapsibleSection>
+			{/each}
+		</div>
+	{/if}
+</div>

@@ -11,8 +11,8 @@
 </script>
 
 { const isLoading = $derived(SelectedNode.isLoading || Crawler.isRunning) }
-{ const collapseDisabled = $derived(!SelectedNode.isEntityDocumentLoaded || SelectedNode.isBlocked || !SelectedNode.hasChildren || isLoading) }
-{ const resetDisabled = $derived(!SelectedNode.isEntityDocumentLoaded || SelectedNode.isBlocked || !SelectedNode.attributes || isLoading || source.session.rateLimit.isRateLimited) }
+{ const collapseDisabled = $derived(!SelectedNode.isEntityDocumentFetched || SelectedNode.isBlocked || !SelectedNode.hasChildren || isLoading) }
+{ const resetDisabled = $derived(!SelectedNode.isEntityDocumentFetched || SelectedNode.isBlocked || !SelectedNode.attributes || isLoading || source.session.rateLimit.isRateLimited) }
 { const clearDisabled = $derived(graph.data.isEmpty || isLoading) }
 <div class="flex flex-col gap-2" role="group" aria-label="Global graph actions">
 	<NodeLoadButton disabled={collapseDisabled} onclick={() => SelectedNode.collapseNode()}>
