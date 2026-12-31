@@ -1,6 +1,6 @@
 import { graph } from '../../graph/graph';
 import { plugin as source } from '../../plugins/discogs';
-import { resetWorkspace } from '../session';
+import { resetSession } from '../session';
 import { nodePatch } from './patches/graph';
 import { AD_HOC_PATCH_ROUTER, BATCH_PATCH_ROUTER } from './patch-router';
 
@@ -46,7 +46,7 @@ export function runBatchPatch(
 
 
 export async function seedFromSearchResult(representation: IEntityRepresentation) {
-	resetWorkspace();
+	resetSession();
 
 	const document = await source.queries.getEntityDocument(representation);
 
@@ -68,7 +68,7 @@ export async function seedFromGraphNode(representation: IEntityRepresentation) {
 
 	if (!document) return;
 
-	resetWorkspace();
+	resetSession();
 
 	const entityId = representation.id;
 
