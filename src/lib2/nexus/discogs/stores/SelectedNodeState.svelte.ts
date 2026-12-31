@@ -17,7 +17,7 @@ class SelectedNodeState {
 	info = $derived(this.document && this.representation ? source.queries.getEntityInformation(this.document, this.representation.type) : undefined);
 
 	isBlocked = $derived(this.representation?.isBlocked ?? true);
-	entityDocumentStatus = $derived(this.id ? source.session.fetchStatus.get(this.id) ?? 'idle' : undefined);
+	entityDocumentStatus = $derived(this.id ? source.session.documents.getStatus(this.id) : undefined);
 	profileStatus = $derived(this.id ? source.session.profiles.getStatus(this.id) : undefined);
 
 	neighborTypes = $derived(this.representation && !this.isBlocked ? source.constants.neighborTypes[this.representation.type] : []);
@@ -80,7 +80,6 @@ class SelectedNodeState {
 		source.session.releases.delete(descendants);
 		source.session.pagedDocuments.delete(descendants);
 		source.session.documents.delete(descendants);
-		source.session.fetchStatus.delete(descendants);
 		source.session.profiles.delete(descendants);
 
 		source.session.pagedDocuments.delete(new Set([this.id]));

@@ -12,7 +12,6 @@ import {
 	documents,
 	fetchError,
 	fetchSettings,
-	fetchStatus,
 	pagedDocuments,
 	releases
 } from './session';
@@ -74,11 +73,11 @@ const PAGED_DOCUMENT_FETCH_PARAMS: Partial<Record<EntityType, PagedDocumentFetch
 };
 
 export async function fetchEntityDocument(entityId: string, representation: IEntityRepresentation) {
-	const status = fetchStatus.get(entityId);
+	const status = documents.getStatus(entityId);
 
 	if (status === 'loading' || status === 'fetched') return;
 
-	fetchStatus.set(entityId, 'loading');
+	documents.setLoading(entityId);
 
 	try {
 		const fetch = DOCUMENT_FETCH_METHOD[representation.type];
@@ -87,12 +86,11 @@ export async function fetchEntityDocument(entityId: string, representation: IEnt
 
 		if (!payload) throw new Error(`No payload returned for ${representation.type}:${representation.externalId}`);
 
-		documents.set(entityId, payload);
-		fetchStatus.set(entityId, 'fetched');
+		documents.setFetched(entityId, payload);
 	} catch (err){
 		const errorMessage = DOCUMENT_FETCH_ERROR_MESSAGE[representation.type] ?? 'Failed to load document';
 
-		fetchStatus.set(entityId, 'failed');
+		documents.setFailed(entityId);
 		fetchError.set(errorMessage);
 
 		console.error(err instanceof Error ? err.message : errorMessage);

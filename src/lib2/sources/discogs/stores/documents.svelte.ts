@@ -1,25 +1,46 @@
 import { SvelteMap } from 'svelte/reactivity';
 
-import type { EntityDocument } from '../types';
+import type { EntityDocument, FetchStatus } from '../types';
+
+type EntityDocumentState = {
+	status: FetchStatus;
+	document?: EntityDocument;
+};
 
 class DocumentStore {
-	documents = $state<SvelteMap<string, EntityDocument>>(new SvelteMap());
+	documents = $state<SvelteMap<string, EntityDocumentState>>(new SvelteMap());
 
-	get(id: string) {
-		return this.documents.get(id);
+	getStatus(id: string): FetchStatus {
+		return this.documents.get(id)?.status ?? 'idle';
 	}
 
-	has(id: string) {
-		return this.documents.has(id);
+	get(id: string): EntityDocument | undefined {
+		const entry = this.documents.get(id);
+
+		if (entry?.status !== 'fetched') return;
+
+		return entry.document;
 	}
 
-	set(id: string, document: EntityDocument) {
-		this.documents.set(id, document);
+	has(id: string): boolean {
+		const entry = this.documents.get(id);
+
+		return entry?.status === 'fetched' && entry.document !== undefined;
 	}
 
-	delete(ids: Set<string>) {
-		if (ids.size === 0) return;
+	setLoading(id: string) {
+		this.documents.set(id, { status: 'loading' });
+	}
 
+	setFetched(id: string, document: EntityDocument) {
+		this.documents.set(id, { status: 'fetched', document });
+	}
+
+	setFailed(id: string) {
+		this.documents.set(id, { status: 'failed' });
+	}
+
+	delete(ids: Iterable<string>) {
 		for (const id of ids) this.documents.delete(id);
 	}
 

@@ -7,7 +7,7 @@
 	import SelectedNode from '../../../../../nexus/discogs/stores/SelectedNodeState.svelte';
 </script>
 
-<div class="flex h-full min-h-0 flex-col">
+<div class="flex h-full min-h-0 flex-col gap-2">
 	<div class="flex w-full min-w-0 shrink-0 flex-col gap-2">
 		<NodeLoadActions
 			neighborGroups={source.constants.releasesTabNeighborGroups}
