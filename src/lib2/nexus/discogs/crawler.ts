@@ -46,14 +46,15 @@ export function getCrawlNeighbors(document: EntityDocument, entityType: EntityTy
 }
 
 export async function runBFSCrawl(seed: IEntityRepresentation): Promise<void> {
-	Crawler.beginCrawl();
-
+	const entityType = seed.type;
 	const queue: QueueItem[] = [{ nodeId: seed.id, depth: 0 }];
 	const visited = new Set<string>([seed.id]);
 
 	source.session.fetchError.clear();
 
 	try {
+		Crawler.beginCrawl();
+
 		while (queue.length > 0) {
 			// exit if the crawl is cancelled
 			if (Crawler.cancelRequested) break;
@@ -70,11 +71,9 @@ export async function runBFSCrawl(seed: IEntityRepresentation): Promise<void> {
 			// continue if the node is not found
 			if (!node) continue;
 
-			const representation = node as IEntityRepresentation;
-
 			// get the document for the node
 			const document = await source.queries.getEntityDocument(
-				representation,
+				source.queries.getEntityRepresentation({id: node.externalId}, entityType),
 				() => source.session.rateLimit.acquireCrawlSlot()
 			);
 
@@ -82,7 +81,7 @@ export async function runBFSCrawl(seed: IEntityRepresentation): Promise<void> {
 			if (!document) continue;
 
 			// get the neighbors for the node
-			const neighbors = getCrawlNeighbors(document, representation.type);
+			const neighbors = getCrawlNeighbors(document, entityType);
 
 			// run the ad hoc patches for the neighbors and add them to the queue
 			for (const neighbor of neighbors) {
@@ -90,7 +89,7 @@ export async function runBFSCrawl(seed: IEntityRepresentation): Promise<void> {
 
 				if (visited.has(neighborId)) continue;
 
-				runAdHocPatch(nodeId, representation.type, neighbor);
+				runAdHocPatch(nodeId, entityType, neighbor);
 
 				visited.add(neighborId);
 				queue.push({ nodeId: neighborId, depth: depth + 1 });
