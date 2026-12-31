@@ -67,7 +67,7 @@
 			|| SelectedNode.isBlocked
 			|| SelectedNode.isLoading
 			|| Crawler.isRunning
-			|| !SelectedNode.isEntityDocumentLoaded
+			|| !SelectedNode.isEntityDocumentFetched
 			|| !SelectedNode.neighborTypes.includes(buttonState.type)
 			|| source.session.rateLimit.isRateLimited
 		) return true;

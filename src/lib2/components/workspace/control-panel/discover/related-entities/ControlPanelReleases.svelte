@@ -2,11 +2,12 @@
 	import { plugin as source } from '../../../../../plugins/discogs';
 
 	import NodeLoadActions from '../../../../shared/NodeLoadActions.svelte';
+	import NavigationHelperText from '../../../../shared/NavigationHelperText.svelte';
 	import NavigationList from '../../../../shared/NavigationList.svelte';
 	import SelectedNode from '../../../../../nexus/discogs/stores/SelectedNodeState.svelte';
 </script>
 
-<div class="flex h-full min-h-0 flex-col gap-4">
+<div class="flex h-full min-h-0 flex-col">
 	<div class="flex w-full min-w-0 shrink-0 flex-col gap-2">
 		<NodeLoadActions
 			neighborGroups={source.constants.releasesTabNeighborGroups}
@@ -16,15 +17,15 @@
 		/>
 	</div>
 
-	<div class="text-muted m-0 min-h-0 flex-1 overflow-y-auto text-sm">
+	<div class="flex flex-col flex-1 text-muted m-0 min-h-0 overflow-y-auto text-sm">
 		{#if !SelectedNode.attributes}
-			<p>Select an artist, label, or master and load masters or releases to begin.</p>
+			<NavigationHelperText message="Select an artist, label, or master and load masters or releases to begin."/>
 		{:else if !SelectedNode.hasReleaseParentType}
-			<p>Selected node must be an artist, label, or master.</p>
+			<NavigationHelperText message="Selected node must be an artist, label, or master."/>
 		{:else if SelectedNode.isLoading && !SelectedNode.hasReleaseData}
-			<p>Loading releases...</p>
+			<NavigationHelperText message="Loading releases..."/>
 		{:else if !SelectedNode.hasReleaseData}
-			<p>Use buttons above to fetch releases.</p>
+			<NavigationHelperText message="Use buttons above to fetch releases."/>
 		{:else}
 			<NavigationList representations={SelectedNode.releases} />
 		{/if}

@@ -4,6 +4,7 @@
 
 	import { NODE_PANEL_ACCORDION_KEY } from '../../shared/accordion-context';
 	import { setAccordion } from '../../shared/accordion.svelte';
+	import NavigationHelperText from '../../shared/NavigationHelperText.svelte';
 
 	import NodePanelInfo from './NodePanelInfo.svelte';
 	import NodePanelNotes from './NodePanelNotes.svelte';
@@ -56,18 +57,12 @@
 	}
 </script>
 
-{#snippet nodePanelText(message: string)}
-	<div class="flex min-h-0 flex-1 flex-col items-center justify-center px-4 text-center">
-		<p class="text-muted m-0 text-sm">{message}</p>
-	</div>
-{/snippet}
-
 {#if SelectedNode.isEntityDocumentLoading && !entityInfo}
-	{@render nodePanelText('Loading node information...')}
+	<NavigationHelperText message="Loading node information..."/>
 {:else if SelectedNode.isEntityDocumentFailed || SelectedNode.isBlocked}
-	{@render nodePanelText('Failed to load information.')}
-{:else if !SelectedNode.isEntityDocumentLoaded}
-	{@render nodePanelText('Select a node to view information.')}
+	<NavigationHelperText message="Failed to load information."/>
+{:else if !SelectedNode.isEntityDocumentFetched}
+	<NavigationHelperText message="Select a node to view information."/>
 {:else}
 	<div
 		class="border-border bg-panel sticky top-0 z-10 -mx-1 mb-2 shrink-0 border-b px-1 {visibleTabs.length > 1

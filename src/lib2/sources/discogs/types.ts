@@ -199,7 +199,7 @@ export type PagedDocument =
 	| LabelReleasesDocument
 	| MasterVersionsDocument;
 
-export type SourceDocumentStatus = 'idle' | 'loading' | 'loaded' | 'failed';
+export type FetchStatus = 'idle' | 'loading' | 'fetched' | 'failed';
 
 // representation
 export interface ExternalUrl {

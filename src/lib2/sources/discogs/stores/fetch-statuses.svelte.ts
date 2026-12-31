@@ -1,13 +1,15 @@
 import { SvelteMap } from "svelte/reactivity";
 
+import type { FetchStatus } from '../types';
+
 class FetchStatusStore {
-	status = $state<SvelteMap<string, string>>(new SvelteMap());
+	status = $state<SvelteMap<string, FetchStatus>>(new SvelteMap());
 
     get(id: string): string | undefined {
         return this.status.get(id)
     }
 
-    set(id: string, state: string) {
+    set(id: string, state: FetchStatus) {
         this.status.set(id, state);
     }
 
