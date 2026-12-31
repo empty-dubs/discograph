@@ -2,58 +2,44 @@ import { SvelteMap } from 'svelte/reactivity';
 
 type ProfileStatus = 'idle' | 'loading' | 'fetched' | 'failed';
 
+type ProfileState = {
+	status: ProfileStatus;
+	text?: string;
+};
+
 class ProfileStateStore {
-	status = $state<SvelteMap<string, ProfileStatus>>(new SvelteMap());
-	text = $state<SvelteMap<string, string>>(new SvelteMap());
+	profiles = $state<SvelteMap<string, ProfileState>>(new SvelteMap());
 
 	getStatus(id: string): ProfileStatus {
-		return this.status.get(id) ?? 'idle';
+		return this.profiles.get(id)?.status ?? 'idle';
 	}
 
 	getText(id: string): string | undefined {
-		return this.text.get(id);
+		const profile = this.profiles.get(id);
+
+		if (profile?.status !== 'fetched') return;
+
+		return profile.text;
 	}
 
 	setLoading(id: string) {
-		const nextStatus = new SvelteMap(this.status);
-
-		nextStatus.set(id, 'loading');
-		this.status = nextStatus;
+		this.profiles.set(id, { status: 'loading' });
 	}
 
 	setFetched(id: string, text: string) {
-		const nextStatus = new SvelteMap(this.status);
-		const nextText = new SvelteMap(this.text);
-
-		nextStatus.set(id, 'fetched');
-		nextText.set(id, text);
-		this.status = nextStatus;
-		this.text = nextText;
+		this.profiles.set(id, { status: 'fetched', text });
 	}
 
 	setFailed(id: string) {
-		const nextStatus = new SvelteMap(this.status);
-
-		nextStatus.set(id, 'failed');
-		this.status = nextStatus;
+		this.profiles.set(id, { status: 'failed' });
 	}
 
 	delete(ids: Iterable<string>) {
-		const nextStatus = new SvelteMap(this.status);
-		const nextText = new SvelteMap(this.text);
-
-		for (const id of ids) {
-			nextStatus.delete(id);
-			nextText.delete(id);
-		}
-
-		this.status = nextStatus;
-		this.text = nextText;
+		for (const id of ids) this.profiles.delete(id);
 	}
 
 	clear() {
-		this.status = new SvelteMap();
-		this.text = new SvelteMap();
+		this.profiles = new SvelteMap();
 	}
 }
 

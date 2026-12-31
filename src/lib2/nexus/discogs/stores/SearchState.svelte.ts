@@ -99,8 +99,7 @@ class SearchState {
 			const response = await source.client.search(trimmed, this.entityType || undefined);
 
 			this.results = response.results.map(result => source.queries.getSearchResultRepresentation(result));
-			this.showEmptyResultsMessage =
-				this.results.length === 0 && !this.globalError && !this.searchError;
+			this.showEmptyResultsMessage = this.results.length === 0 && !this.globalError && !this.searchError;
 		} catch (err) {
 			this.results = [];
 			this.searchError = err instanceof Error ? err.message : 'Search failed';

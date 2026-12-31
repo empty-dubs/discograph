@@ -56,12 +56,18 @@
 	}
 </script>
 
+{#snippet nodePanelText(message: string)}
+	<div class="flex min-h-0 flex-1 flex-col items-center justify-center px-4 text-center">
+		<p class="text-muted m-0 text-sm">{message}</p>
+	</div>
+{/snippet}
+
 {#if SelectedNode.isEntityDocumentLoading && !entityInfo}
-	<p class="text-muted m-0 text-sm">Loading node information...</p>
+	{@render nodePanelText('Loading node information...')}
 {:else if SelectedNode.isEntityDocumentFailed || SelectedNode.isBlocked}
-	<p class="text-muted m-0 text-sm">Failed to load information.</p>
+	{@render nodePanelText('Failed to load information.')}
 {:else if !SelectedNode.isEntityDocumentLoaded}
-	<p class="text-muted m-0 text-sm">Select a node to view information.</p>
+	{@render nodePanelText('Select a node to view information.')}
 {:else}
 	<div
 		class="border-border bg-panel sticky top-0 z-10 -mx-1 mb-2 shrink-0 border-b px-1 {visibleTabs.length > 1

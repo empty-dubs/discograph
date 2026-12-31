@@ -7,15 +7,13 @@
 
 	import NumberInput from '../../../../shared/NumberInput.svelte';
 
-	import type { EntityType, IEntityRepresentation } from '../../../../../plugins/discogs';
-
-	const isCrawlableEntityType = $derived(source.constants.crawlableEntityTypes.has(SelectedNode.attributes?.type as EntityType));
-	const crawlNeighbors = $derived(getCrawlNeighbors(SelectedNode.document!, SelectedNode.attributes!.type as EntityType));
+	const isCrawlableEntityType = $derived(source.constants.crawlableEntityTypes.has(SelectedNode.representation!.type));
+	const crawlNeighbors = $derived(getCrawlNeighbors(SelectedNode.document!, SelectedNode.representation!.type));
 
 	const isCrawlDisabled = $derived(
 		!SelectedNode.id
 		|| !SelectedNode.document
-		|| !SelectedNode.attributes
+		|| !SelectedNode.representation
 		|| SelectedNode.isBlocked
 		|| !SelectedNode.isEntityDocumentLoaded
 		|| SelectedNode.isLoading
@@ -26,11 +24,11 @@
 	);
 
 	const crawlButtonLabel = $derived(
-		SelectedNode.attributes?.type === 'artist'
-		? 'Crawl artists'
-		: SelectedNode.attributes?.type === 'label'
-			? 'Crawl labels'
-			: 'Crawl'
+		SelectedNode.representation?.type === 'artist'
+			? 'Crawl artists'
+			: SelectedNode.representation?.type === 'label'
+				? 'Crawl labels'
+				: 'Crawl'
 	);
 </script>
 
@@ -57,7 +55,7 @@
 				type="button"
 				class="ui-button"
 				disabled={isCrawlDisabled}
-				onclick={async () => { await runBFSCrawl(SelectedNode.attributes! as IEntityRepresentation) }}
+				onclick={async () => { await runBFSCrawl(SelectedNode.representation!) }}
 			>
 				{crawlButtonLabel}
 			</button>
