@@ -14,25 +14,17 @@ class PagedDocumentStore {
 	}
 
 	set(id: string, document: PagedDocument, neighborGroup: NeighborGroup) {
-		const existing = new SvelteMap(this.pagedDocuments);
+		const existing = this.pagedDocuments.get(id) ?? new SvelteMap();
 
-		const existingDocumentGroups = existing.get(id) ?? new SvelteMap();
+		existing.set(neighborGroup, document);
 
-		existingDocumentGroups.set(neighborGroup, document);
-
-		existing.set(id, existingDocumentGroups);
-
-		this.pagedDocuments = existing;
+		this.pagedDocuments.set(id, existing);
 	}
 
 	delete(ids: Set<string>) {
 		if (ids.size === 0) return;
 
-		const nextPaged = new SvelteMap(this.pagedDocuments);
-
-		for (const id of ids) nextPaged.delete(id);
-
-		this.pagedDocuments = nextPaged;
+		for (const id of ids) this.pagedDocuments.delete(id);
 	}
 
 	clear() {

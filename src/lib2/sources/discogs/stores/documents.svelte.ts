@@ -14,21 +14,13 @@ class DocumentStore {
 	}
 
 	set(id: string, document: EntityDocument) {
-		const existing = new SvelteMap(this.documents);
-
-		existing.set(id, document);
-
-		this.documents = existing;
+		this.documents.set(id, document);
 	}
 
 	delete(ids: Set<string>) {
 		if (ids.size === 0) return;
 
-		const next = new SvelteMap(this.documents);
-
-		for (const id of ids) next.delete(id);
-
-		this.documents = next;
+		for (const id of ids) this.documents.delete(id);
 	}
 
 	clear() {

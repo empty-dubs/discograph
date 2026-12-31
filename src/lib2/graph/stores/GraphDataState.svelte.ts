@@ -24,30 +24,22 @@ class GraphDataState {
 		const prevNodeSize = this.nodes.size;
 		const prevLinkSize = this.links.size;
 
-		// create a new map for the nodes and links
-		const nextNodes = new SvelteMap(this.nodes);
-		const nextLinks = new SvelteMap(this.links);
-
 		// apply the patch to the nodes and links
 		for (const node of patch.nodes) {
-			const existing = nextNodes.get(node.id);
+			const existing = this.nodes.get(node.id);
 
-			nextNodes.set(node.id, existing ? { ...existing, ...node } : node);
+			this.nodes.set(node.id, existing ? { ...existing, ...node } : node);
 		}
 
 		for (const link of patch.links) {
 			// prevent link overwrites
-			if (nextLinks.has(link.id)) continue;
+			if (this.links.has(link.id)) continue;
 
-			nextLinks.set(link.id, link);
+			this.links.set(link.id, link);
 		}
 
-		// update the nodes and links
-		this.nodes = nextNodes;
-		this.links = nextLinks;
-
 		// increment the revision counter if the size of the nodes or links has changed
-		if (nextNodes.size !== prevNodeSize || nextLinks.size !== prevLinkSize) {
+		if (this.nodes.size !== prevNodeSize || this.links.size !== prevLinkSize) {
 			this.revisionCounter++;
 		}
 	}
@@ -57,40 +49,28 @@ class GraphDataState {
 
 		if (!existing) return;
 
-		const nextNodes = new SvelteMap(this.nodes);
-
-		nextNodes.set(nodeId, { ...existing, ...patch });
-		this.nodes = nextNodes;
+		this.nodes.set(nodeId, { ...existing, ...patch });
 	}
 
 	removeChildLinks(parentNodeId: string) {
-		const nextLinks = new SvelteMap(this.links);
-
-		for (const [linkId, link] of nextLinks) {
-			if (link.parent && link.parent === parentNodeId) nextLinks.delete(linkId);
+		for (const [linkId, link] of this.links) {
+			if (link.parent && link.parent === parentNodeId) this.links.delete(linkId);
 		}
-
-		this.links = nextLinks;
 	}
 
 	removeNodes(nodeIds: Set<string>) {
 		if (nodeIds.size === 0) return;
 
-		const nextNodes = new SvelteMap(this.nodes);
-		const nextLinks = new SvelteMap(this.links);
-
 		for (const id of nodeIds) {
-			nextNodes.delete(id);
+			this.nodes.delete(id);
 		}
 
-		for (const [linkId, link] of nextLinks) {
+		for (const [linkId, link] of this.links) {
 			if (nodeIds.has(link.parent) || nodeIds.has(link.child)) {
-				nextLinks.delete(linkId);
+				this.links.delete(linkId);
 			}
 		}
 
-		this.nodes = nextNodes;
-		this.links = nextLinks;
 		this.revisionCounter++;
 	}
 

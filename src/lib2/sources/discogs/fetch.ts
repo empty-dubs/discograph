@@ -131,8 +131,9 @@ export async function fetchPagedDocument(
 
 		if (!payload) throw new Error(`No payload returned for ${representation.type}:${representation.externalId}`);
 
-		pagedDocuments.set(entityId, payload, neighborGroup);
+		// set releases before paged documents to avoid failed fetches
 		releases.set(entityId, payload, neighborGroup, representation.type);
+		pagedDocuments.set(entityId, payload, neighborGroup);
 
 		return payload;
 	} catch (err) {
