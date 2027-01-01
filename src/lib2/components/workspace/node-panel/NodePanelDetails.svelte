@@ -162,7 +162,7 @@
 			role="tabpanel"
 			aria-labelledby="node-panel-tab-trigger-info"
 			tabindex="0"
-			class="overflow-y-auto"
+			class="scroll-pane min-h-0 min-w-0 flex-1"
 		>
 			<NodePanelInfo/>
 		</div>
@@ -174,7 +174,7 @@
 			role="tabpanel"
 			aria-labelledby="node-panel-tab-trigger-tracks"
 			tabindex="0"
-			class="overflow-y-auto"
+			class="scroll-pane"
 		>
 			<NodePanelTrackList/>
 		</div>
@@ -186,7 +186,7 @@
 			role="tabpanel"
 			aria-labelledby="node-panel-tab-trigger-notes"
 			tabindex="0"
-			class="overflow-y-auto"
+			class="scroll-pane min-h-0 min-w-0 flex-1"
 		>
 			<NodePanelNotes />
 		</div>
@@ -198,7 +198,7 @@
 			role="tabpanel"
 			aria-labelledby="node-panel-tab-trigger-links"
 			tabindex="0"
-			class="overflow-y-auto"
+			class="scroll-pane min-h-0 min-w-0 flex-1"
 		>
 			<NodePanelUrlList/>
 		</div>

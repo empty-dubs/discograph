@@ -21,7 +21,7 @@
 	{:else if !SelectedNode.isEntityDocumentFetched || SelectedNode.isBlocked || SelectedNode.relatedEntityGroups.length === 0}
 		<NavigationHelperText message="No entity groups for this node." />
 	{:else}
-		<div class="min-h-0 flex-1 overflow-y-auto">
+		<div class="scroll-pane min-h-0 min-w-0 flex-1">
 			{#each SelectedNode.relatedEntityGroups as group}
 				{const relatedEntities = $derived(SelectedNode.relatedEntities(group.id))}
 

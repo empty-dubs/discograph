@@ -41,6 +41,12 @@
 	.scrollbar-hidden::-webkit-scrollbar {
 		display: none;
 	}
+
+	/* Reserve gutter for overlay scrollbars; pair with min-h-0 min-w-0 in flex layouts */
+	.scroll-pane {
+		overflow-y: auto;
+		scrollbar-gutter: stable;
+	}
 }
 
 @layer components {

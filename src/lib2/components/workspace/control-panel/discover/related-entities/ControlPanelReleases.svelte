@@ -7,7 +7,7 @@
 	import SelectedNode from '../../../../../nexus/discogs/stores/SelectedNodeState.svelte';
 </script>
 
-<div class="flex h-full min-h-0 flex-col">
+<div class="flex h-full min-h-0 flex-col gap-2">
 	<div class="flex w-full min-w-0 shrink-0 flex-col gap-2">
 		<NodeLoadActions
 			neighborGroups={source.constants.releasesTabNeighborGroups}
@@ -17,7 +17,7 @@
 		/>
 	</div>
 
-	<div class="flex flex-col flex-1 text-muted m-0 min-h-0 overflow-y-auto text-sm">
+	<div class="scroll-pane flex min-h-0 min-w-0 flex-1 flex-col m-0 text-muted text-sm">
 		{#if !SelectedNode.attributes}
 			<NavigationHelperText message="Select an artist, label, or master and load masters or releases to begin."/>
 		{:else if !SelectedNode.hasReleaseParentType}

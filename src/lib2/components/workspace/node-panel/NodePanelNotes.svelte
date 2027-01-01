@@ -1,4 +1,5 @@
 <script lang="ts">
+	import NavigationHelperText from '../../shared/NavigationHelperText.svelte';
 	import SelectedNode from '../../../nexus/discogs/stores/SelectedNodeState.svelte';
 </script>
 
@@ -7,13 +8,13 @@
 {const showProfile = $derived(Boolean(SelectedNode.info?.profile))}
 
 {#if showProfile}
-	<div class="m-0 text-sm">
+	<div class="flex h-full min-h-0 flex-col text-sm">
 		{#if SelectedNode.isProfileLoading}
-			<p class="text-muted">Loading profile…</p>
+			<NavigationHelperText message="Loading profile…" />
 		{:else if SelectedNode.isProfileFailed}
-			<p class="text-muted">Could not load profile.</p>
+			<NavigationHelperText message="Could not load profile." />
 		{:else}
-			<p class="whitespace-pre-wrap">{SelectedNode.profileText}</p>
+			<p class="whitespace-pre-wrap pr-3">{SelectedNode.profileText}</p>
 		{/if}
 	</div>
 {/if}
