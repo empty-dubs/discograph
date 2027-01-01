@@ -30,7 +30,7 @@ class SelectedNodeState {
 
 	hasChildren = $derived(this.id ? (graph.expansion.parentChildAdjacencyList.get(this.id) ?? new Set()).size > 0 : false);
 	hasReleaseData = $derived(this.id ? source.queries.hasReleaseData(this.id) : false);
-	hasReleaseParentType = $derived(this.representation ? source.queries.isReleaseParentType(this.representation.type) : false);
+	hasReleaseParentType = $derived(this.attributes ? source.queries.isReleaseParentType(this.attributes.type as EntityType) : false);
 	isEntityDocumentFailed = $derived(this.entityDocumentStatus === 'failed');
 	isEntityDocumentFetched = $derived(this.entityDocumentStatus === 'fetched');
 	isEntityDocumentLoading = $derived(this.entityDocumentStatus === 'loading');
