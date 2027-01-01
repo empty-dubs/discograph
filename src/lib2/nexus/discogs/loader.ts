@@ -45,12 +45,14 @@ export function runBatchPatch(
 }
 
 
-export async function seedFromSearchResult(representation: IEntityRepresentation) {
+export async function seedFromSearchResult(searchResult: IEntityRepresentation) {
 	resetSession();
 
-	const document = await source.queries.getEntityDocument(representation);
+	const document = await source.queries.getEntityDocument(searchResult);
 
 	if (!document) return;
+
+	const representation = source.queries.getEntityRepresentation(document, searchResult.type);
 
 	const patch = nodePatch(representation);
 
