@@ -112,7 +112,7 @@
 
 			{#if Search.results.length > 0}
 				<ul
-					class="border-border bg-panel absolute top-full right-0 left-0 z-50 mt-2 max-h-40 overflow-y-auto rounded-md border shadow-lg"
+					class="border-border bg-panel scroll-pane absolute top-full right-0 left-0 z-50 mt-2 max-h-40 rounded-md border shadow-lg"
 				>
 					{#each Search.results as result}
 						<li class="border-border border-t first:border-t-0">

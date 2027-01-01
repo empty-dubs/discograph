@@ -149,7 +149,7 @@
 				role="listbox"
 				aria-labelledby={label ? menuLabel : id}
 				tabindex="-1"
-				class="border-border bg-panel fixed z-[200] max-h-48 overflow-y-auto rounded-md border py-1 shadow-lg"
+				class="border-border bg-panel scroll-pane fixed z-[200] max-h-48 rounded-md border py-1 shadow-lg"
 				style:top="{menuPosition.top}px"
 				style:left="{menuPosition.left}px"
 				style:width="{menuPosition.width}px"

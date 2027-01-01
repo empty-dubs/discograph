@@ -36,12 +36,14 @@
 	<div class="border-border/50 border-b py-1.5 text-sm last:border-b-0">
 		<button
 			type="button"
-			class="text-muted flex w-full cursor-pointer items-center justify-between gap-2 border-none bg-transparent p-0 text-left text-sm select-none"
+			class="text-muted flex w-full cursor-pointer items-center justify-between gap-2 border-none bg-transparent pr-3 text-left text-sm select-none"
 			aria-expanded={open}
 			onclick={() => accordion.toggle(id)}
 		>
-			<span>{title} {#if count !== undefined && count > 0} ({count.toLocaleString()}){/if}</span>
-			<Icon data={open ? chevronDown : chevronRight} />
+			<span class="min-w-0 flex-1 truncate">
+				{title} {#if count !== undefined && count > 0} ({count.toLocaleString()}){/if}
+			</span>
+			<Icon data={open ? chevronDown : chevronRight} class="shrink-0" />
 		</button>
 
 		{#if open}

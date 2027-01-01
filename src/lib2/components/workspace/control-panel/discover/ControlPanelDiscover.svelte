@@ -16,7 +16,7 @@
 </script>
 
 <div class="flex h-full min-h-0 gap-4">
-	<div role="tablist" aria-label="Discover sections" class="control-panel-subtabs overflow-y-auto overflow-x-hidden">
+	<div role="tablist" aria-label="Discover sections" class="control-panel-subtabs scroll-pane overflow-x-hidden">
 		<button
 			type="button"
 			role="tab"
