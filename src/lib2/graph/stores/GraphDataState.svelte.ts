@@ -44,14 +44,6 @@ class GraphDataState {
 		}
 	}
 
-	updateNode(nodeId: string, patch: Partial<GraphNode>) {
-		const existing = this.nodes.get(nodeId);
-
-		if (!existing) return;
-
-		this.nodes.set(nodeId, { ...existing, ...patch });
-	}
-
 	removeChildLinks(parentNodeId: string) {
 		for (const [linkId, link] of this.links) {
 			if (link.parent && link.parent === parentNodeId) this.links.delete(linkId);

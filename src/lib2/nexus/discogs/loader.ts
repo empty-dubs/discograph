@@ -45,37 +45,61 @@ export function runBatchPatch(
 }
 
 
-export async function seedFromSearchResult(representation: IEntityRepresentation) {
+export async function seedFromSearchResult(searchResult: IEntityRepresentation) {
 	resetSession();
 
-	const document = await source.queries.getEntityDocument(representation);
+	try {
+		const document = await source.queries.getEntityDocument(searchResult);
 
-	if (!document) return;
+		if (!document) throw new Error('Failed to load entity data.');
 
-	const patch = nodePatch(representation);
+		const representation = source.queries.getEntityRepresentation(document, searchResult.type);
 
-	const node = patch.nodes[0];
+		const patch = nodePatch(representation);
 
-	if (!node) return;
+		const node = patch.nodes[0];
 
-	graph.applyPatch(patch);
+		if (!node) throw new Error('Could not add entity to the graph.');
 
-	graph.presentation.selectNode(node.id);
+		graph.applyPatch(patch);
+
+		source.session.fetchError.clear();
+
+		graph.presentation.selectNode(node.id);
+	} catch (err) {
+		const errorMessage = err instanceof Error ? err.message : 'Failed to load entity data.';
+
+		source.session.fetchError.set(errorMessage);
+
+		console.error(errorMessage);
+	}
 }
 
-export async function seedFromGraphNode(representation: IEntityRepresentation) {
-	const document = await source.queries.getEntityDocument(representation);
+export async function seedFromGraphNode(node: IEntityRepresentation) {
+	try {
+		const document = await source.queries.getEntityDocument(node);
 
-	if (!document) return;
+		if (!document) throw new Error('Failed to load entity data.');
 
-	resetSession();
+		resetSession();
 
-	const entityId = representation.id;
+		const entityId = node.id;
 
-	source.session.documents.setFetched(entityId, document);
+		source.session.documents.setFetched(entityId, document);
 
-	const patch = nodePatch(representation);
+		const patch = nodePatch(node);
 
-	graph.applyPatch(patch);
-	graph.presentation.selectNode(entityId);
+		graph.applyPatch(patch);
+
+		source.session.fetchError.clear();
+
+		graph.presentation.selectNode(entityId);
+	} catch (err) {
+		const errorMessage = err instanceof Error ? err.message : 'Failed to load entity data.';
+
+		source.session.fetchError.set(errorMessage);
+
+
+		console.error(errorMessage);
+	}
 }
