@@ -96,7 +96,11 @@ export async function runBFSCrawl(seed: IEntityRepresentation): Promise<void> {
 			}
 		}
 	} catch (err) {
-		source.session.fetchError.set(err instanceof Error ? err.message : 'Crawl failed');
+		const errorMessage = err instanceof Error ? err.message : 'Crawl failed';
+
+		source.session.fetchError.set(errorMessage);
+
+		console.error(errorMessage);
 	} finally {
 		Crawler.finishCrawl();
 	}
